@@ -1,6 +1,6 @@
 # Introduction to Large Language Models, RAG, and Agentic AI
 
-A complete English undergraduate textbook first draft: **416 student-book pages**, **15 chapters in three parts**, three appendices, 300 exercises, 45 selected answers, and fifteen offline labs. The parts are Large Language Models (1–6), Retrieval-Augmented Generation (7–11), and Agentic AI (12–15). The explanations use intuition, worked calculations, failure cases, and a running fictional campus-assistant project.
+A complete English undergraduate textbook first draft: **428 student-book pages**, **15 chapters in three parts**, three appendices, 300 exercises, 45 selected answers, and fifteen offline labs. The parts are Large Language Models (1–6), Retrieval-Augmented Generation (7–11), and Agentic AI (12–15). The explanations use intuition, worked calculations, failure cases, and a running fictional campus-assistant project.
 
 - [Student book](output/pdf/llm-rag-agentic-ai.pdf)
 - [Companion solutions — 47 pages, 300 sketches](output/pdf/companion-solutions.pdf)
