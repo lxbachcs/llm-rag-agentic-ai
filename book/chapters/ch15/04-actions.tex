@@ -1,0 +1,41 @@
+\section{Follow an action from request to verification}
+\index{integration testing}\index{reconciliation}
+The booking route begins with structured fields: start, end, group size, accessibility requirement, and idempotency key. It reuses the reservation tool's scalar and time validation before selecting a room. A temporary room identifier is used only to invoke that shared validator; it is removed before the controller starts and is never submitted as a reservation. Reusing validation avoids maintaining two subtly different definitions of a valid interval or integer field.
+
+Next, the application constructs a current booking-policy question using the trusted account role and the service's fixed current date. The accessible evidence must yield an answer before booking proceeds. This gate makes the source dependency observable. With a zero-word evidence budget, all booking cases stop here, before any room search or write.
+
+The policy excerpt is not a complete execution authorization. Knowing the seven-day window does not establish that tomorrow's room is available, the group fits, or the account remains eligible. Nor does the implementation derive every service rule from prose at runtime. The service retains explicit executable checks. This project therefore demonstrates a sourced policy prerequisite alongside service enforcement; it does not prove equivalence between all documents and all code rules.
+
+\subsection{The normal trace}
+The normal case requests an accessible room for six people from 10:00 to 11:00 on 4 December 2026. The trusted caller is a student. The source gate returns the current student horizon. The controller then searches with the interval, minimum capacity six, and accessibility required. The service returns eligible matching rooms ordered by capacity and identifier, so Alder is selected.
+
+The controller forms a complete proposal, including room and operation key, and passes a copy to the approval callback. In the fixture, the callback is the service's trusted approval method. It simulates the result of an approval interaction; it does not model a real user reading a screen. If approval is supplied, the controller submits the exact proposal through the transport and gateway. The service verifies the grant and current preconditions, creates one active record, and returns an operation receipt.
+
+The third tool call reads the reservation by its identifier. The controller compares owner, room, interval, group size, accessibility requirement, and active status with the intended operation. Only then does it enter the completed state. The trace has three attempted tool calls: search, reserve, and verify. Source retrieval and the approval callback are outside this particular tool-call budget.
+
+That budget convention must be explicit. A future cost comparison cannot treat three tool calls as the application's entire resource use. Retrieval consumes computation, a real approval interaction consumes time, and a model extension could add generation tokens. Here the budget bounds controller attempts, including attempts that fail before reaching the service. It is a control-flow limit, not a complete accounting model.
+
+\subsection{Two losses with the same caller symptom}
+The interrupted cases inject a fault on the second tool attempt. In the lost-reply case, the service creates the reservation, then the transport hides its response. In the lost-request case, the transport raises the same unknown-outcome exception before dispatch, so the service has not seen the write. The controller cannot distinguish these cases from the exception alone.
+
+It therefore queries \code{get\_operation} with the stable idempotency key. After a lost reply, the operation is found, and the controller obtains the original receipt before verifying the current reservation. This requires four attempts in total. After a lost request, the operation is absent, so the controller retries the same proposal with the same key, then verifies. This requires five attempts. Both finish with one matching active reservation.
+
+\begin{example}[Different logs, consistent evidence]
+In the lost-request case, the controller counts five attempts, but the gateway has four events. The missing event is the second attempt, which failed before dispatch. The gateway sees search, operation lookup, reserve, and verification. In the lost-reply case, the gateway sees the initial successful write even though the controller records that attempt as an unknown outcome.
+
+There is no contradiction. The logs describe observations at different boundaries. A useful investigator follows the operation key and state version rather than assuming that every caller attempt has a matching server event.
+\end{example}
+
+\subsection{An uncertain result can be correct}
+The budget case permits only two calls. Search succeeds, the approved write succeeds, and one active record exists. The controller then reaches verification with no calls remaining. It reports uncertainty and preserves the known receipt. The test passes because uncertainty is the declared correct outcome under this budget and reporting contract.
+
+This result is stricter than saying that a successful write reply is enough. A receipt records what the operation returned; the controller's completion claim additionally requires a current matching reservation. In a more complex service, another actor might change state between those events. The simulator makes the distinction visible even though its normal execution is simple.
+
+An uncertain result should support follow-up rather than encourage a fresh operation key. A new key could create another record if the first write committed. A durable extension would retain the original key, receipt, proposal, and verified observations so recovery can continue after process restart. The current in-memory project loses that recovery context when the process exits, which is a material limit of the demonstration.
+
+\subsection{Definite negative outcomes}
+Three other booking cases exercise distinct boundaries. A request eight calendar days ahead exceeds the student's seven-day horizon and fails during search. A group of nine has no matching room in the fictional inventory and fails without a write. A request executed under read-only task scope can search but cannot reserve, even when the harness supplies a valid service grant. The gateway denies the write as outside the mode's capability.
+
+The no-approval case has a fourth negative outcome. It searches and constructs a proposal, then stops in the awaiting-approval state. The application has enough information to ask for a decision but no authority to execute. This is not the same as a user declining approval, an invalid interval, or an unavailable room. Preserving the state lets a future interface explain the actual next step.
+
+The controller does not apply Chapter~\ref{chap:ch13}'s conflict-repair graph in this capstone route. It uses the simpler Chapter~\ref{chap:ch12} workflow with transport reconciliation. These are different recovery problems: repairing a definite conflict may require a new room and new approval; resolving an unknown outcome first asks what happened to the original operation. Combining them without preserving that distinction can turn a retry into an unintended new action.

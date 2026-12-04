@@ -1,0 +1,72 @@
+\section{Retrieval supplies evidence to an answerer}
+\index{retrieval-augmented generation!pipeline}
+Imagine answering a policy question with a librarian beside you. The librarian locates relevant pages; you read them and formulate a response. The pages can change without changing your ability to read. Yet the arrangement can fail if the librarian finds the wrong edition, if you overlook a condition, or if you add a detail from memory that the pages do not support. Retrieval-augmented generation has the same separation of responsibilities.
+
+A model's parameters contain patterns learned during training. An external corpus contains records that the application can retrieve at request time. The corpus is sometimes called non-parametric memory: its contents can be replaced without directly rewriting the model's parameter values. That name does not mean retrieval is parameter-free. A learned retriever can have many parameters, and a change to its document encoder may require rebuilding the index.
+
+\subsection{A useful decomposition}
+For question $q$, request context $u$, and corpus snapshot $\mathcal D$, write
+\begin{align}
+ \mathcal D_u &= \operatorname{eligible}(\mathcal D,u),\\
+ R &= \operatorname{retrieve}(q,\mathcal D_u),\\
+ E &= \operatorname{assemble}(q,R,B),\\
+ a &= \operatorname{answer}(q,E,u),
+\end{align}
+where $R$ is a candidate list, $E$ is selected evidence, and $B$ is a context budget. A final validation step decides whether the proposed answer meets the application's contract. These functions name responsibilities, not a required library architecture. They may be implemented in one program or several services. Figure~\ref{fig:ch09:pipeline} draws the same path; in this chapter's offline baseline, the ``generate'' step is an exact sentence extractor rather than a language model.
+
+Request context includes the requested date and trusted access information. It is distinct from evidence. A sentence in a retrieved page saying ``this user is staff'' cannot grant staff access. Similarly, a model's answer cannot turn a missing reservation receipt into proof of a booking. The data flow must preserve those boundaries.
+
+\begin{figure}[htbp]
+\centering
+\input{book/figures/tikz/ch09-pipeline}
+\caption{Evidence moves through several decisions before reaching the reader. The final check decides between a cited answer and an abstention.}
+\label{fig:ch09:pipeline}
+\end{figure}
+
+A pipeline that retrieves passages and concatenates them into a prompt is a common practical arrangement. Its generator sees the assembled context and produces an answer conditioned on that context. This arrangement does not automatically implement the probabilistic model in the original RAG paper. Understanding that earlier model helps us distinguish two meanings of ``combining documents'': combining answer probabilities and jointly reading their text.
+
+\subsection{A document can be a latent variable}
+\index{latent variable!retrieved document}
+Let $x$ denote the input (for us, the question), $z$ a retrieved document, and $y=(y_1,\ldots,y_T)$ an answer sequence. A latent variable is a variable used inside a model whose value is not supplied as the observed output. We observe the answer, but need not label which document should be responsible for it.
+
+For a fixed retrieved set $Z$, let $w_z$ be nonnegative retrieval weights summing to one over $Z$. For this teaching calculation, we explicitly normalize within the retrieved set. The probability assigned by document-conditioned generator $z$ to the whole answer is
+\begin{equation}
+ P_z(y\mid x)=\prod_{t=1}^{T}p_\theta(y_t\mid x,z,y_{<t}).
+\end{equation}
+A sequence-level mixture uses one latent document for the entire sequence:
+\begin{equation}
+ P_{\mathrm{seq}}(y\mid x)=\sum_{z\in Z}w_z
+ \prod_{t=1}^{T}p_\theta(y_t\mid x,z,y_{<t}).
+ \label{eq:ch09:sequence}
+\end{equation}
+We calculate a complete sequence probability under each document and then average those probabilities using the retrieval weights. The RAG-Sequence formulation in \citet{rag} uses this structure, approximating the sum over all documents by a sum over the top few retrieved ones. Normalizing within our fixed set makes the example a self-contained probability model; it does not account for evidence omitted by retrieval.
+
+A token-level mixture instead combines the document-conditioned next-token distributions at each step:
+\begin{equation}
+ P_{\mathrm{tok}}(y\mid x)=\prod_{t=1}^{T}
+ \left[\sum_{z\in Z}w_z p_\theta(y_t\mid x,z,y_{<t})\right].
+ \label{eq:ch09:token}
+\end{equation}
+This is the RAG-Token pattern. The prefix $y_{<t}$ is still present: the formula is not a bag-of-words model. A different document can contribute at each step. Neither formula is the probability obtained merely by placing all documents in one ordinary prompt.
+
+\begin{example}[Average before or after multiplying]
+Suppose two documents have weights $(0.6,0.4)$. For a particular two-token answer, their conditional token probabilities along that answer's prefix are $(0.8,0.5)$ and $(0.3,0.9)$. Sequence mixing gives
+\[
+ 0.6(0.8\cdot0.5)+0.4(0.3\cdot0.9)=0.348.
+\]
+Token mixing gives
+\[
+ (0.6\cdot0.8+0.4\cdot0.3)
+ (0.6\cdot0.5+0.4\cdot0.9)=0.396.
+\]
+The difference comes from allowing cross-document contributions between token positions. These are probabilities of one specified sequence in a hypothetical model, not factual-confidence scores. They do not include an end-of-sequence token unless one is explicitly among the two positions.
+\end{example}
+
+For one output token, the formulas agree. For multiple tokens, moving a sum through a product changes the model. This is a useful general lesson: apparently minor rearrangements in a probabilistic equation can encode different assumptions about shared hidden causes.
+
+\subsection{Joint reading is another architecture}
+Fusion-in-Decoder, or FiD, encodes each question--passage pair separately and lets the decoder attend across the combined encoder representations~\cite{fid}. Evidence fusion therefore happens inside the decoder. This differs from calculating an independent whole-answer probability for each passage and then mixing the results.
+
+Separate encoding also changes where attention work occurs. If there are $m$ passages of approximately $\ell$ positions each, separate encoder self-attention forms roughly $m\ell^2$ within-passage score entries per head and layer, whereas one concatenated encoder sequence forms roughly $(m\ell)^2$. This comparison isolates attention-score counts and ignores repeated question tokens and other operations. The decoder still accesses the combined representations; the comparison is not a claim that total runtime is divided by $m$.
+
+For our first implementation, we choose a simpler contract: retrieve evidence, extract an explicitly stated fact, and attach its source span. A generative replacement could paraphrase or combine facts, but would introduce additional questions about support. Architectural sophistication is useful only when it helps the task under evaluation. Before choosing it, we need a corpus whose contents and boundaries are understood.

@@ -1,0 +1,102 @@
+\section{BM25: saturation and length normalization}
+\index{BM25}\index{term-frequency saturation}\index{length normalization}
+BM25 combines IDF with a saturating term-frequency contribution and an explicit document-length adjustment. It is a useful lexical baseline in many retrieval studies, including the heterogeneous evaluations discussed by \citet{beir}. That empirical usefulness does not mean it is best for every collection or query type.
+
+\subsection{State the exact variant}
+For this chapter, define a positive IDF variant
+\begin{equation}
+\operatorname{IDF}(t)=\log\left(1+
+\frac{N-\operatorname{df}(t)+0.5}{\operatorname{df}(t)+0.5}\right).
+\label{eq:ch07:bm25-idf}
+\end{equation}
+For query terms present in the vocabulary, the score is
+\begin{equation}
+\operatorname{BM25}(q,d)=\sum_{t\in\operatorname{unique}(q)}
+\operatorname{IDF}(t)
+\frac{f(t,d)(k_1+1)}
+{f(t,d)+k_1\left(1-b+b\frac{|d|}{\overline L}\right)}.
+\label{eq:ch07:bm25}
+\end{equation}
+Here $|d|$ is analyzed document length, $\overline L$ is average analyzed length, $k_1\ge0$ controls frequency saturation, and $0\le b\le1$ controls length adjustment. A missing term contributes zero. Our default values are $k_1=1.2$ and $b=0.75$, chosen as teaching settings rather than tuned claims about Northbridge.
+
+The sum uses each distinct query term once. Other variants include query-frequency weights or different IDF formulas. In particular, the log-ratio IDF without the added one can become negative for a term present in more than half the documents. The positive variant above does not. Neither should be silently substituted for the other when reproducing scores. The general BM25 form and its probabilistic-retrieval background are discussed in \citet{neuralir}; our equations specify the exact numerical convention used here.
+
+\subsection{Understand saturation first at average length}
+When $|d|=\overline L$, the frequency factor simplifies to
+\[
+\frac{f(k_1+1)}{f+k_1}.
+\]
+At $f=1$, the factor is one. As $f$ grows, it approaches $k_1+1$ rather than growing without bound. With $k_1=1.2$, frequencies one, two, and four give factors approximately 1, 1.375, and 1.6923. Repetition helps, but each additional occurrence has less influence.
+
+A smaller positive $k_1$ makes saturation faster. At $k_1=0$, any present term contributes its IDF once, independent of its frequency or document length under this formula. For absent terms, define the contribution as zero rather than evaluating a possible $0/0$ expression. The lab iterates only over postings with positive frequency.
+
+\begin{example}[Why repeated words should not win indefinitely]
+A short policy mentions booking twice. A copied footer repeats booking twenty times but adds no useful rule. Raw frequency can give the footer a large advantage. Saturation limits the extra contribution from repeated occurrences. It does not determine whether the text is trustworthy; it only changes how repetition affects the lexical score.
+\end{example}
+
+\subsection{Length adjustment is a controlled penalty}
+Let
+\[
+K_d=k_1\left(1-b+b\frac{|d|}{\overline L}\right).
+\]
+For fixed frequency, a document longer than average has a larger $K_d$ and a smaller contribution. A shorter document has the opposite adjustment. At $b=0$, length is ignored; at $b=1$, the adjustment uses the full length ratio. Intermediate values interpolate between those choices.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{book/figures/ch07-bm25.pdf}
+\caption{The BM25 factor that multiplies IDF. Left: at average length, repetition helps less and less and never exceeds $k_1+1$; the marked points are the values for frequencies 1, 2, and 4. Right: for one occurrence, longer documents receive a smaller factor, and $b$ sets how strongly.}
+\label{fig:ch07:bm25}
+\end{figure}
+
+Figure~\ref{fig:ch07:bm25} plots both effects; the thick curves use the chapter's defaults, $k_1=1.2$ and $b=0.75$, and the vertical line labeled D1 in the right panel marks D1's length ratio $4/(19/6)\approx1.26$. All curves in the right panel cross at the average length, where the factor for one occurrence is exactly one.
+
+The intuition is that one occurrence in a short focused document can be more informative than one occurrence in a very long document. But a long manual may still be the authoritative source. Length normalization models a tendency, not a rule that short documents are inherently better. Evaluate it with the chosen retrieval units and task labels.
+
+\subsection{Calculate the main query}
+For the six-document corpus, $\overline L=19/6$. D1 has length four, so
+\[
+K_{\mathrm{D1}}=1.2\left(0.25+0.75\frac{4}{19/6}\right)
+\approx1.43684.
+\]
+Room appears in three documents and student in two, giving
+\[
+\operatorname{IDF}(\texttt{room})=\log2\approx0.69315,
+\qquad
+\operatorname{IDF}(\texttt{student})=\log2.8\approx1.02962.
+\]
+D1 contains room twice and student once. Its contributions are approximately
+\begin{align*}
+\texttt{room}:&\quad0.69315\frac{2(2.2)}{2+1.43684}\approx0.88740,\\
+\texttt{student}:&\quad1.02962\frac{1(2.2)}{1+1.43684}\approx0.92955.
+\end{align*}
+The total is approximately 1.81695. These values can be traced to postings, counts, and corpus statistics without inspecting an opaque embedding model.
+
+\begin{center}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Document & BM25 score & Matching query terms\\
+\midrule
+D1 & 1.81695 & student, room\\
+D5 & 1.05228 & student\\
+D2 & 0.70840 & room\\
+D4 & 0.70840 & room\\
+D3 & 0 & none\\
+D6 & 0 & none\\
+\bottomrule
+\end{tabular}
+\end{center}
+D2 and D4 tie because they have the same length and the same frequency for the only matched query term. The lab orders tied scores by document ID, placing D2 first. This deterministic convention is not a relevance judgment between them.
+
+\subsection{Interpret parameters through counterexamples}
+If a relevant short record repeats a critical code and a long unrelated record mentions it once, saturation and length normalization may help the short record. If a long authoritative document contains the answer only once, a strong length penalty may hurt it. Use such examples to predict the direction of a parameter change before tuning.
+
+Tune parameters on development data, not the final test set. A grid search on a tiny collection can overfit its labels. Report the search space, selection metric, and chosen values. If a comparison uses tuned parameters for one method and untuned defaults for another, explain that asymmetry.
+
+\subsection{Collection changes can move rankings}
+Both IDF and average length depend on the collection. Adding many documents that contain student reduces that term's discriminative weight. Adding long documents increases average length and changes the length adjustment for existing documents. Scores can therefore change without any edit to the scored text.
+
+This is normal for a corpus-relative model, but it means that a cached score belongs to an index version. A threshold calibrated before a large corpus update may need reassessment. Store enough index metadata to reproduce the version used in an experiment.
+
+\begin{checkpoint}
+For one BM25 score, identify the IDF variant, query-frequency convention, $k_1$, $b$, analyzed lengths, average length, and tie rule. If these are unspecified, a numerical disagreement may be a convention mismatch rather than a bug.
+\end{checkpoint}

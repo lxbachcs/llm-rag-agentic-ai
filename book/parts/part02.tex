@@ -1,0 +1,17 @@
+\bookpart{Retrieval-Augmented Generation}
+\label{part:rag}
+A model's parameters are not a convenient database for a university's changing policies. Retrieval gives an application access to explicit records that can be searched, inspected, versioned, and updated. RAG combines that evidence with generation, but each stage introduces choices that affect what an answer can legitimately claim.
+
+The central task in this part is to answer a student using the right policy for the right date, with a source that actually supports the response. We begin with information retrieval before adding a generator. That order makes it possible to distinguish a search failure from a generation failure and to compare neural methods with useful lexical baselines.
+
+\begin{description}
+\item[Chapter 7] Builds an inverted index and ranked lexical search, with calculations and evaluation of ranked lists.
+\item[Chapter 8] Introduces learned retrieval representations, vector search, reranking, and hybrid ranking.
+\item[Chapter 9] Constructs a complete evidence pipeline from document ingestion to cited answers and abstention.
+\item[Chapter 10] Investigates improvements through failure analysis, query changes, context selection, and bounded retrieval loops.
+\item[Chapter 11] Evaluates retrieval, answers, attribution, uncertainty, resource use, and the complete system.
+\end{description}
+
+Keep the original question, source version, selected passages, and final claims visible as you study a run. A relevant passage can be obsolete, a correct answer can have an unsupported citation, and a missing document can make confident generation inappropriate. Worked examples and counterexamples will show why these outcomes need different diagnoses.
+
+By the end of this part, you should be able to build an inspectable RAG baseline, identify its bottlenecks, and report what an evaluation establishes. The third part extends the application from answering questions to choosing and checking actions.

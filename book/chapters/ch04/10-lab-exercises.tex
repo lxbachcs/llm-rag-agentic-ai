@@ -1,0 +1,108 @@
+\section{Laboratory: inspect a tiny causal decoder}
+\label{sec:ch04:lab}
+The chapter lab is a complete forward implementation of a small causal decoder, together with the four-vector attention example. It is intentionally untrained. The aim is to inspect the architecture and its invariants, not to demonstrate language understanding with random weights.
+
+Run:
+\begin{lstlisting}[language=bash]
+.venv/bin/python code/ch04_transformer.py
+\end{lstlisting}
+The script first computes Equation~\ref{eq:ch04:toy-output} and saves the attention heatmap. It checks that permitted weights sum to one and future weights are zero. Its \code{allowed} argument is a Boolean or binary mask, with one meaning permitted; it rejects the additive zero/negative-infinity mask used in the mathematical notation. The decoder likewise requires integer token IDs and rejects fractional values instead of rounding or truncating them. Then it constructs a two-block decoder with width eight, two heads, feed-forward width 16, vocabulary size 12, and a maximum position-table length of 32. Its 1,472 parameters are initialized with seed 11.
+
+The full forward pass takes token IDs $(1,3,4,2,7)$. The script changes the last two IDs and verifies that the first three rows of logits remain unchanged. It separately processes the original sequence one token at a time with per-layer KV caches and compares every row of logits against the full forward pass. The reference run's maximum cache discrepancy is approximately $6.7\times10^{-16}$. Both checks use tolerances rather than demanding bitwise equality.
+
+Inspect the cache after five tokens. Each of two layers stores two arrays, keys and values, with two heads, five positions, and four coordinates. The total is $2(2)(2)(5)(4)=160$ numbers. These are transient inference state, not learned parameters. The script reports both counts to make the distinction concrete.
+
+Work through the implementation in the same order as the chapter. Confirm the row-wise normalization in attention, the head-axis transpose, the residual additions, the local layer normalization, and the vocabulary projection. Then follow one new token through the cached path. At each layer, its current key and value are appended to the layer-specific cache before the current query reads the available prefix.
+
+For a controlled failure experiment, remove the causal mask from a copy of the full forward pass. Repeat the future-token perturbation check. Next, restore the mask but deliberately reset cached position indices to zero. The implementation should reject the cache-position mismatch; if that check is removed too, the cache comparison should expose a changed computation. These experiments show why a plausible output shape is not enough.
+
+Finally, replace the learned-style position table with all zeros and compare the outputs. The code should still execute, but its behavior changes because an input component has changed. Do not interpret that change as evidence about trained language-model quality. A fair architecture comparison requires training and evaluation under an explicit resource and data protocol.
+
+\section{Exercises}
+Show shapes and intermediate values. Use the chapter's simplified conventions unless an exercise explicitly asks for a variation. Numerical approximations may be rounded to six decimal places.
+
+\begin{exercise}[Attention shapes]\label{ex:ch04:e01}
+Let $Q\in\R^{3\times4}$, $K\in\R^{5\times4}$, and $V\in\R^{5\times6}$. Give the shapes of scores, weights, and outputs. What scale divides the dot products? Which axis does softmax normalize?
+\end{exercise}
+
+\begin{exercise}[One query]\label{ex:ch04:e02}
+Use query $(1,0)$, keys $(1,0)$ and $(0,1)$, and values $(2,0)$ and $(0,4)$. Compute scaled scores, weights, and output without a mask. Explain why the output need not equal either value vector.
+\end{exercise}
+
+\begin{exercise}[A causal row]\label{ex:ch04:e03}
+Recalculate the third row of the four-vector example. Show how the weight on the third value contributes to both output coordinates. What structural change would be needed for that row to use the fourth value?
+\end{exercise}
+
+\begin{exercise}[A zero is not a prohibition]\label{ex:ch04:e04}
+Two scores are both zero, but the second key is forbidden. Compare setting the forbidden score to zero, setting it to negative infinity before softmax, and zeroing its weight after an unmasked softmax without renormalization.
+\end{exercise}
+
+\begin{exercise}[Target alignment]\label{ex:ch04:e05}
+Construct the input and next-token target arrays for the sequence \code{room seats six}, using beginning and end tokens. Explain why a causal mask with an allowed diagonal does not expose the target at a position.
+\end{exercise}
+
+\begin{exercise}[Loss mask]\label{ex:ch04:e06}
+Four target losses are $(0.2,0.4,0.8,1.2)$ and the response-only mask is $(0,0,1,1)$. Calculate the masked mean. Explain why removing the first two tokens from attention is not equivalent to removing their target losses.
+\end{exercise}
+
+\begin{exercise}[Heads and parameters]\label{ex:ch04:e07}
+For width 96, six heads, and ten input positions, give the per-head width and the main projected-array shapes. Count the query, key, value, and output projection parameters without biases. Would twelve equal-width heads change that total?
+\end{exercise}
+
+\begin{exercise}[Concatenation]\label{ex:ch04:e08}
+Two head outputs at one position are $(1,2)$ and $(3,4)$. Concatenate them and multiply by $W_O=\begin{bmatrix}1&0\\0&1\\1&0\\0&1\end{bmatrix}$. Compare this operation with averaging the heads before any output projection.
+\end{exercise}
+
+\begin{exercise}[Feed-forward and residual]\label{ex:ch04:e09}
+Use the matrices from the feed-forward example with input $(2,1)$, zero biases, and ReLU. Compute the feed-forward output and the result after adding the input as a residual.
+\end{exercise}
+
+\begin{exercise}[Layer normalization]\label{ex:ch04:e10}
+For $(1,1,3,3)$, calculate the feature mean and variance using divisor four. Give the normalized vector with identity scale and zero offset, first ignoring $\epsilon$ and then expressing the result with $\epsilon>0$.
+\end{exercise}
+
+\begin{exercise}[Normalization axis]\label{ex:ch04:e11}
+Explain how normalizing over all token positions could allow future tokens to influence earlier outputs even when attention is causal. Design a small perturbation test for this error.
+\end{exercise}
+
+\begin{exercise}[Permutation and position]\label{ex:ch04:e12}
+Explain the difference between permutation equivariance of unmasked self-attention without positions and the behavior of a causally masked layer. Why is it inaccurate to conclude that a causal mask contains no order information?
+\end{exercise}
+
+\begin{exercise}[Rotary calculation]\label{ex:ch04:e13}
+Let $\vect q=\vect k=(1,0)^\mathsf T$ and rotation increment $\theta=\pi/3$. Compute their dot product when positions differ by zero, one, and three. Explain why adding the same offset to both positions leaves these values unchanged.
+\end{exercise}
+
+\begin{exercise}[Cross-attention]\label{ex:ch04:e14}
+An encoder produces seven source states and a decoder has a three-token target prefix. Give the per-head cross-attention score shape and explain why it generally uses a different mask from target self-attention.
+\end{exercise}
+
+\begin{exercise}[Weight tying]\label{ex:ch04:e15}
+In the lab architecture, what is the parameter count if the input embeddings and vocabulary projection are tied and all other choices remain unchanged? Explain why tying an arbitrary existing pair of matrices need not preserve outputs.
+\end{exercise}
+
+\begin{exercise}[Quadratic storage]\label{ex:ch04:e16}
+For 2,048 positions, 16 heads, and two-byte scores, calculate the storage of one materialized score matrix per head for one sequence. How does it change at 4,096 positions? State what is excluded from the estimate.
+\end{exercise}
+
+\begin{exercise}[KV storage]\label{ex:ch04:e17}
+A hypothetical decoder has 12 layers, batch size two, 1,024 retained positions, four KV heads of width 64, and two-byte cache entries. Calculate cache bytes and MiB. Explain the leading factor of two in the formula.
+\end{exercise}
+
+\begin{exercise}[Cache invalidation]\label{ex:ch04:e18}
+A user edits the third token of a ten-token prefix. Which cached prefix can potentially be retained, and which dependent states must be recomputed? State the assumptions needed for your answer.
+\end{exercise}
+
+\begin{exercise}[Challenge: causal invariant]\label{ex:ch04:e19}
+Give an inductive argument that stacking causally masked attention, position-wise feed-forward layers, local normalization, and residual additions preserves the property that position $i$ depends only on input positions at most $i$. Identify one operation that would break the argument.
+\end{exercise}
+
+\begin{exercise}[Challenge: interpret an attention plot]\label{ex:ch04:e20}
+A head assigns weight 0.9 to a policy token and the model gives the wrong answer. List at least four reasons the weight alone does not identify the cause. Propose a controlled intervention and explain what its outcome would and would not establish.
+\end{exercise}
+
+\section{Reading notes}
+The original Transformer paper~\cite{attention} introduces the architecture and scaled multi-head attention. Compare its encoder--decoder and post-normalization choices with the explicitly simplified pre-normalization decoder in this chapter. \citet{bert} provide a contrasting encoder objective. The geometric construction in \citet{rope} and the implementation strategy in \citet{flashattention} extend position handling and efficiency in different ways. Their inclusion does not imply that the NumPy lab implements those full systems.
+
+\section{Summary}
+Attention mixes value vectors with query-dependent weights. Shapes and masks specify information flow; shifted targets specify prediction. Heads, feed-forward layers, residuals, normalization, and position information form the Transformer block. A final projection supplies token scores, while decoding chooses outputs. KV caches reuse a fixed prefix's computation. Efficient attention reduces memory traffic without removing dense interactions. These mechanisms explain computation; next we examine how training makes parameters useful.

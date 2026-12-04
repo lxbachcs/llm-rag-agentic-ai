@@ -1,0 +1,42 @@
+\section{Rerank a small candidate set with richer interactions}
+\index{cross encoder}\index{reranking}\index{candidate recall}
+A dual encoder makes corpus-wide search efficient by scoring independently computed vectors. A cross encoder processes the query and passage together, allowing token-level interactions before producing a relevance score. Because the passage representation depends on the query, the same simple precomputed-vector lookup is no longer available for the full pair computation.
+
+A common two-stage design retrieves a moderately large candidate set cheaply, then applies a more expensive reranker to those candidates. The first stage emphasizes finding plausible evidence; the second spends more computation distinguishing it. This division appears in many retrieval systems and is discussed in the neural-IR literature~\cite{neuralir}.
+
+\begin{figure}[htbp]
+\centering
+\input{book/figures/tikz/ch08-two-stage}
+\caption{Two-stage retrieval. A dual encoder compares one query vector with precomputed passage vectors to form a candidate set; a cross encoder then reads each query--passage pair together to reorder it.}
+\label{fig:ch08:two-stage}
+\end{figure}
+
+Figure~\ref{fig:ch08:two-stage} summarizes the division of labor. The arrow from the candidates to the warning box anticipates the next subsection: the second stage can only reorder what the first stage supplies.
+
+\subsection{What joint processing can examine}
+A cross encoder can compare an exact query phrase with a specific passage phrase, track a negation near a rule, or relate an audience label to the requested user group. Whether it learns those distinctions depends on training and evaluation. Joint attention supplies a computational opportunity, not a guarantee of semantic correctness.
+
+For a student booking question, two candidates may share most words but differ in ``students'' versus ``staff.'' A reranker trained on such distinctions may prefer the correct audience. Metadata filters can enforce known audience constraints directly; the reranker need not be asked to infer a condition already available reliably in structured form.
+
+\subsection{Candidate recall limits the reranker}
+If the relevant passage is missing from the candidate set, a reranker that only reorders candidates cannot add it. This gives a simple upper bound: final relevance recall cannot exceed the recall of the supplied candidate set, assuming the final set is a subset and the relevance definition is unchanged.
+
+\begin{example}[A perfect reranker with missing evidence]
+There are four relevant passages in the corpus, but the first stage retrieves only two of them among twenty candidates. Even an ideal reranker can return at most those two, so its final recall cannot exceed one half. Improving the order of the candidates does not repair the missing two passages. Increase or improve candidate generation before attributing every miss to reranking.
+\end{example}
+
+A larger candidate set can improve the opportunity for recall while increasing reranking cost and exposing the reranker to more distractors. Choose candidate depth on development data and measure the full pipeline. A corpus-wide cross-encoder score may be a useful small-scale reference, but it can be too expensive for a large interactive workload.
+
+\subsection{Scores need an interpretation}
+A reranker might output a logit, a softmax probability over a provided list, or another scalar. These values need not be calibrated across queries. A listwise probability changes when the candidate set changes. A score threshold that works on one candidate distribution can fail on another.
+
+Preserve candidate IDs and source metadata through the reranking step. If a reranker truncates long passages internally, record the effective input limit and test whether important exceptions or headings are lost. A high score computed from a truncated prefix may not reflect the complete document.
+
+\subsection{Compare stages with an ablation}
+Evaluate the first-stage ranking, the candidate set's recall, and the final reranked list separately. If candidate recall is high but final quality falls, inspect the reranker or its input formatting. If candidate recall is low, inspect query analysis, representation, filters, or approximate search. If retrieval improves but answers do not, inspect context assembly and generation.
+
+For the teaching lab, the dense and lexical rankings are fully inspectable, but no cross encoder is trained or executed. Students can supply an authored reranking table to test pipeline order, provided it is labeled as a fixture. It cannot establish that a learned reranker would make those decisions.
+
+\begin{checkpoint}
+A reranking result should state candidate depth, candidate-generation method, input truncation, scoring model, and final cutoff. The final score alone hides whether useful evidence was ever available to the model.
+\end{checkpoint}

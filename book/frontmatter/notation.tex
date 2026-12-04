@@ -1,0 +1,24 @@
+\chapter*{Notation at a glance}
+\addcontentsline{toc}{chapter}{Notation at a glance}
+\markboth{Notation at a glance}{Notation at a glance}
+Symbols are defined again where they are first used. This page is a navigation aid, not a prerequisite test.
+
+\begin{longtable}{@{}p{0.19\textwidth}p{0.75\textwidth}@{}}
+\toprule
+Symbol & Meaning \\\midrule
+$x_1,\ldots,x_T$ & A sequence of $T$ tokens; $x_{<t}$ is the prefix before position $t$.\\
+$\mathcal V$ & A vocabulary of token types; $|\mathcal V|$ is its size.\\
+$p_\theta$ & A model probability distribution with parameters $\theta$.\\
+$\vect{x}\in\R^d$ & A vector with $d$ real entries.\\
+$H\in\R^{T\times d}$ & A matrix with one representation row per token.\\
+$Q,K,V$ & Query, key, and value matrices in an attention calculation; these are locally defined and $V$ is not the vocabulary $\mathcal V$.\\
+$q,d_i,\mathcal D$ & A retrieval query, document or passage, and corpus.\\
+$s(q,d_i)$ & A retrieval score; it need not be a probability.\\
+$k$ & A stated retrieval or ranking cutoff.\\
+$s_t,a_t,o_t$ & Agent state, action, and observation at step $t$.\\
+$\log$ & Natural logarithm, unless another base is written.\\
+$\E[X]$ & Expected value of a random variable $X$.\\
+\bottomrule
+\end{longtable}
+A few letters are reused with a local meaning that is always defined on the spot. The most common are $N$ (vocabulary size, parameter count, number of documents, or number of chunk windows), $d$ (vector width or a document), $s$ (a score, a similarity between passages, or the controller state $s_t$), $b$ (the BM25 length parameter or an interval endpoint), $B$ (a batch size or a context budget), and $X$ (a design matrix or a random variable). When in doubt, read the definition in the surrounding paragraph.
+We distinguish token probabilities, retrieval scores, evaluator judgments, and application success rates. Their numerical values cannot be compared as if they measured the same thing. All reported denominators, units, and experimental conditions should accompany the corresponding quantities.

@@ -1,0 +1,46 @@
+\section{Learning parameters and using a trained model}
+\label{sec:ch01:learning}
+\index{training}\index{inference}\index{parameters}\index{generalization}
+The parameters $\theta$ determine how a model transforms its input into predictions. Training changes these parameters using data and an objective. Inference uses a selected parameter setting to compute an output for an input. This distinction is simple to state but easy to lose in an interactive application, where each new message appears to change what the system knows.
+
+Suppose a chat starts with ``In this exercise, the East Library closes at six.'' A model may use that statement in its next answer. The statement has changed the context. It has not necessarily changed any model parameter. If the next request is processed without that context, the behavior may disappear. By contrast, fine-tuning changes parameters using additional training examples. The resulting change can affect later requests even when those examples are absent from the input.
+
+\subsection{A training example is a prediction problem}
+Take the token sequence ``students borrow books''. A training procedure can ask the model to predict ``borrow'' after ``students'' and ``books'' after ``students borrow''. The observed next token supplies the target. This is often called \emph{self-supervised learning}: labels are constructed from the data itself rather than separately assigned for every example.
+
+A common objective penalizes a model for assigning low probability to the observed token. If the observed token receives probability $p$, its log loss (the negative log-probability) is $-\log p$. A probability near one produces a small loss; a probability near zero produces a large loss. We develop the calculation and its gradients in the next chapter. For now, notice what the target does and does not say. The target is the next token in a document, not an independently verified statement that the document is true.
+
+This distinction explains why training-data quality matters. A collection can contain errors, contradictions, outdated facts, biased descriptions, and text whose purpose is fiction or persuasion. The training objective alone does not label all these roles. Data filtering and documentation, post-training, retrieval, evaluation, and application constraints address different parts of the resulting problem.
+
+\begin{example}[Changing three different kinds of state]
+\label{ex:ch01:state}
+A student reports that a policy changed yesterday. Three interventions are possible.
+\begin{enumerate}
+\item Add the report to the current conversation. The model can condition on it during that conversation, but its truth has not been checked.
+\item Update an authorized document in the retrieval corpus after verification. Later queries can retrieve the new version without changing the language model's parameters.
+\item Train a model on new examples. This changes parameters and requires a training and evaluation procedure.
+\end{enumerate}
+All three can change an answer. They differ in persistence, provenance, cost, and how the change can be reversed. The application should record which one occurred.
+\end{example}
+
+A fourth possibility is to store a summary in persistent application memory. That memory may later be included in the context or searched like a document collection. It is still external state unless a learning procedure uses it to update parameters. The term ``learning'' is sometimes used informally for all these changes. In technical discussion, name the actual mechanism.
+
+\subsection{Training performance and new inputs}
+A model can perform well on examples it has seen and poorly on new ones. \emph{Generalization} concerns performance beyond the observations used to make model choices. To investigate it, we separate training data, development data, and test data. Training data fit parameters. Development data guide choices such as prompt format, retrieval settings, or model selection. Test data assess the resulting procedure after those choices are fixed.
+
+The same principle applies when no model is trained locally. If you repeatedly revise a prompt after looking at a set of questions, those questions have become development data. Calling them a test set does not make the final score an untouched evaluation. If duplicates or near-duplicates cross the split, performance may also appear stronger than it is. Chapter 11 studies these issues in detail.
+
+\begin{example}[An apparently perfect assistant]
+A developer writes ten questions and their answers, includes all ten pairs in a prompt, and asks the system to answer the same ten questions. It answers every one correctly. This verifies that the application can use those examples in that setting. It does not establish that the system can answer new questions, recognize an outdated policy, or abstain when evidence is missing.
+
+A better next experiment holds out different questions before choosing the prompt. Some should paraphrase the same facts; others should require combining facts or recognizing missing information. The evaluation should state which abilities it tests rather than compressing all success into the phrase ``understands campus policy.''
+\end{example}
+
+\subsection{A brief route to current architectures}
+Language modeling can begin with counts: estimate how often one token follows another in a corpus. Count-based models make the relationship between observations and probabilities visible, but their context and representation choices can be restrictive. Neural models use learned numerical representations and shared parameters to express more complex dependencies. The broader historical development is discussed in standard language-processing texts~\cite{slp}.
+
+The Transformer introduced an architecture built around attention rather than recurrent sequence processing in its original translation setting~\cite{attention}. BERT investigated bidirectional representations trained with masked-token prediction~\cite{bert}. GPT-3 examined broad task behavior through language-model prompting at large scale~\cite{gpt3}. These systems share important components but use different training objectives and interfaces. A masked encoder and a causal generator should not be treated as interchangeable simply because both contain attention.
+
+Retrieval-augmented generation connected learned generation with explicit retrievable passages in a primary 2020 formulation~\cite{rag}. ReAct later investigated interleaving language-based reasoning with actions and observations~\cite{react}. These are useful milestones for our progression from prediction to evidence to interaction. They do not form a claim that each new method replaces the previous one. A lexical retriever can remain valuable inside an agent; a simple workflow can be a better fit than a flexible controller.
+
+The lesson from this history is methodological. New components create new possibilities, but they also create new interfaces to specify and evaluate. Understanding the component's original task helps us avoid carrying a result into a different setting without checking its assumptions.

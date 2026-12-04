@@ -1,0 +1,80 @@
+\section{Probability, conditioning, and expectation}
+\label{sec:ch02:probability}
+\index{probability}\index{Bayes' rule}\index{expectation}\index{variance}
+Probability provides a language for uncertain outcomes. In a finite setting, a sample space lists possible outcomes, and a probability distribution assigns each outcome a nonnegative weight such that the weights sum to one. An \emph{event} is a set of outcomes. Its probability is the sum of the weights of its members.
+
+A \emph{random variable} maps an outcome to a value. If $X$ records the next token, then $P(X=v)$ is the probability assigned to token $v$. If $Y$ records whether a retrieved document is relevant, it can take values zero and one. Uppercase letters name random variables; lowercase letters name particular values. In model formulas, $p_\theta(v\mid x)$ denotes the distribution supplied by a parameterized model, while $P$ can describe a probability law assumed for the problem.
+
+A probability model is an assumption about a process. Observed frequencies can inform and test it, but a small sample does not uniquely determine the underlying distribution. When a toy example says that a token has probability $0.3$, that value is part of the example's specification unless we explicitly describe an estimation procedure.
+
+\subsection{Conditional probability changes the reference set}
+For events $A$ and $B$ with $P(B)>0$, conditional probability is
+\[
+P(A\mid B)=\frac{P(A\cap B)}{P(B)}.
+\]
+The symbol $A\cap B$ means that both events occur. Conditioning restricts attention to outcomes in $B$ and renormalizes their total probability to one. It is not generally symmetric: $P(A\mid B)$ and $P(B\mid A)$ answer different questions.
+
+\begin{example}[A relevance flag and its base rate]
+\label{ex:ch02:bayes}
+Imagine 100 query--document pairs in a synthetic collection. In ten of them, the document is relevant to its query. A flagging procedure marks eight of those ten and also marks 18 of the 90 irrelevant pairs.
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ & Flagged & Not flagged & Total\\\midrule
+Relevant & 8 & 2 & 10\\
+Irrelevant & 18 & 72 & 90\\\midrule
+Total & 26 & 74 & 100\\\bottomrule
+\end{tabular}
+\end{center}
+Among relevant pairs, the flag rate is $8/10=0.8$. Among flagged pairs, the relevant fraction is $8/26\approx0.308$. The values differ because the second calculation includes the 18 false flags. An 80\% flag rate on relevant items does not imply that 80\% of flagged items are relevant.
+\end{example}
+
+Let $R$ mean relevant and $F$ mean flagged. Bayes' rule rewrites the second calculation as
+\[
+P(R\mid F)=\frac{P(F\mid R)P(R)}{P(F)}.
+\]
+Using the partition into relevant and irrelevant cases,
+\[
+P(F)=P(F\mid R)P(R)+P(F\mid \neg R)P(\neg R).
+\]
+Here $P(R)=0.1$, $P(F\mid R)=0.8$, and $P(F\mid\neg R)=0.2$, so the denominator is $0.08+0.18=0.26$. The symbol $\neg R$ means not relevant. This calculation highlights the \emph{base rate}, the prevalence of relevance before observing the flag.
+
+The table uses finite counts, so its fractions are empirical frequencies. If we use them as estimates for future queries, we add a generalization assumption. A different query distribution or corpus can change the base rate and the error rates. Later evaluation must specify which population the sample is intended to represent.
+
+\subsection{Products, sums, and independence}
+Rearranging the definition of conditional probability gives
+\[
+P(A\cap B)=P(A\mid B)P(B).
+\]
+Repeated application yields the chain rule for a token sequence, as used in Chapter~\ref{chap:ch01}. It is an identity and does not require independence. Independence is the stronger condition $P(A\cap B)=P(A)P(B)$. Under independence and positive denominators, learning that $B$ occurred does not change the probability of $A$.
+
+Language tokens are generally dependent. The probability of ``closes'' after ``the library'' differs from its probability after many other prefixes. An autoregressive model expresses such dependence through its conditioning context. A count-based approximation may restrict the context to a short suffix; a Transformer can represent a richer dependence within its available context.
+
+Do not assume that repeated model outputs are independent merely because they came from separate calls. They may share a prompt, model, retrieval result, and systematic error. Even with independent sampling conditional on those shared elements, their correctness can be strongly related through the common task difficulty. This matters when combining answers or estimating uncertainty.
+
+\subsection{Expectation is a weighted average}
+For a finite-valued random variable $X$, its expectation is
+\[
+\E[X]=\sum_x xP(X=x).
+\]
+If $X$ is an indicator that equals one on success and zero on failure, then $\E[X]=P(X=1)$. This explains why averaging success indicators produces an empirical success rate. The expectation is a property of the specified distribution; the sample mean is a statistic calculated from observed values.
+
+\begin{example}[Expected retrieval cost]
+A workflow always performs one search. With probability $0.3$, it performs one additional search and then stops. If $C$ counts searches, $P(C=1)=0.7$ and $P(C=2)=0.3$. Therefore
+\[
+\E[C]=1(0.7)+2(0.3)=1.3.
+\]
+No individual run uses 1.3 searches. The expectation summarizes the distribution of integer-valued costs.
+\end{example}
+
+Expectation is linear: $\E[X+Y]=\E[X]+\E[Y]$ when the expectations exist. Independence is not required for this identity. If two stages have expected costs of 1.3 and 2.1 units, their total expected cost is 3.4 units even if expensive cases tend to be expensive in both stages. The distribution of the total, including its tail, depends on their joint behavior.
+
+Variance measures spread around the mean:
+\[
+\operatorname{Var}(X)=\E[(X-\E[X])^2].
+\]
+The standard deviation is its square root. For a Bernoulli success indicator with success probability $p$, variance is $p(1-p)$. If $n$ such indicators are independent and identically distributed, the sample mean has variance $p(1-p)/n$. These assumptions are important: duplicated questions and correlated tasks can invalidate a calculation that treats every row as independent evidence.
+
+\begin{checkpoint}
+A system's mean latency is two seconds. Does that tell you whether 5\% of users wait more than twenty seconds? No. A mean does not determine the tail of a distribution. Record quantiles or the full empirical distribution when long waits matter.
+\end{checkpoint}

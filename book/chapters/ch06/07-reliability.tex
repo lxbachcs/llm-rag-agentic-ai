@@ -1,0 +1,44 @@
+\section{Bound failures and keep the interface explicit}
+\index{retry budget}\index{model adapter}\index{cache key}
+A system must decide what happens after an invalid, incomplete, or unavailable response. Repeating a request can help with some transient failures. It can also repeat the same mistake, consume a budget, or produce a superficially acceptable answer that still violates the task. Failure handling should be a bounded procedure with observable outcomes.
+
+\subsection{Classify before retrying}
+A transport timeout, malformed JSON, missing evidence, and an unauthorized action are different conditions. A timeout may justify a retry under a defined transport policy. A malformed search proposal may justify one attempt with a concise validation error. Missing evidence may require retrieval or abstention. An unauthorized operation should remain unauthorized after every retry.
+
+A retry instruction should identify the failed contract without introducing new task facts. For example, ``The limit must be an integer from one to ten'' communicates a schema error. ``Use six because that is the established group size'' communicates a trusted constraint if the application actually has that value. Letting a model invent a new group size simply to satisfy validation changes the task.
+
+\begin{example}[A bounded repair sequence]
+The first response sets limit to 999. The validator rejects it and the application permits one repair attempt with the allowed range. The second response sets limit to three and preserves the other trusted constraints. If it passes all required checks, the search can proceed. If it fails again, the application returns a defined failure or asks for clarification. It does not loop until some output happens to pass.
+\end{example}
+
+Set limits on attempts, output tokens, elapsed time, and any downstream operations. These limits address different resources. Two very long attempts can exceed a token budget even when the attempt count is small. A timeout can prevent progress despite a large remaining token budget. Record which limit ended the procedure.
+
+\subsection{A simple reliability calculation has assumptions}
+If each attempt independently succeeds with probability $s$, then at least one success in $n$ attempts has probability $1-(1-s)^n$. With $s=0.8$ and two independent attempts, that is 0.96. The formula is a useful calculation, but repeated model errors are often correlated because the same prompt, data, and misconception remain.
+
+A system that always misinterprets ``at most six'' as ``at least six'' may repeat that error on every attempt. Retrying with a different random sample does not make the error independent. Measure the actual retry policy and its failure categories rather than estimating production reliability from the independence formula alone.
+
+The selector matters as well. ``At least one candidate is correct'' does not imply that the application can identify the correct one. A validator that checks syntax only can accept the wrong semantic result. Reliability combines candidate generation with the quality of the acceptance rule.
+
+\subsection{A provider-independent boundary}
+Keep application code separate from a provider's request format. A small model adapter can accept a serialized prompt and a generation configuration, then return text plus finish and usage metadata. The companion module \texttt{code/model\_interface.py} defines a teaching boundary with a \texttt{TextModel} protocol and two records: \texttt{GenerationConfig} and \texttt{ModelResult}.
+
+The result includes text, a finish reason, a model revision, and optional token counts. Unknown token counts are represented as unknown, not zero. Zero would falsely claim that no tokens were processed. A real adapter must map its provider's statuses into the application's meanings and preserve information needed to distinguish normal stopping from truncation or error.
+
+The module also provides \texttt{FixtureModel}, which replays authored results and records calls. It is useful for testing whether application code rejects a truncated output or respects a retry budget. It does not implement a language model and cannot establish model accuracy. A real integration can implement the same protocol without changing the validator's contract, but it requires its own authentication, data-handling, and evaluation work.
+
+\subsection{Version the complete decision context}
+A model name alone does not identify a run. Record the model revision when available, prompt-template version, selected example identifiers, input or evidence versions, generation settings, validation rules, and application code version. If the service does not expose an immutable revision, record that limitation instead of inventing one.
+
+This information also informs caching. Reusing a response for the same visible question may be wrong if the user permissions, policy version, prompt, or model changed. A cache key should reflect the conditions under which reuse is valid. Avoid placing raw private text in a shared key or log when a scoped identifier or protected digest suffices.
+
+\begin{example}[An apparently identical request]
+Two students ask, ``Which rooms can I reserve?'' One is eligible for a restricted laboratory room and the other is not. A cache keyed only by the question can return the first student's result to the second. The relevant identity or permission scope must be part of the reuse policy, and the application should recheck access where required.
+\end{example}
+
+Caching a validated result can save work, but validation is tied to a versioned contract and context. A result accepted under an old capacity rule may need revalidation after a policy change. The RAG chapters will extend this idea to document and index versions.
+
+\subsection{Log enough to diagnose, but not everything by default}
+A useful trace can record request identifiers, component versions, timings, token counts, finish reason, validation outcomes, and the selected path through failure handling. Raw prompts and responses may contain private information. Choose logging and retention rules appropriate to the application rather than copying every field into a shared debug file.
+
+For the synthetic labs, full fixture text is safe to inspect because it was authored for teaching. In a real deployment, debugging convenience does not justify broad access to user data. A trace should make a failure explainable while respecting the same data boundaries as the application itself.

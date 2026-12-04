@@ -1,0 +1,80 @@
+\section{Direct preference optimization}
+\index{DPO}\index{reference policy}
+Direct Preference Optimization, or DPO, derives a loss on policy probabilities from a preference model and a reference-regularized objective~\cite{dpo}. Its central calculation is small enough to derive. The result avoids fitting a separate explicit reward model and running the usual reward-driven policy-optimization loop for the basic offline training procedure. It does not eliminate the need for sound preference data or evaluation.
+
+\subsection{A finite-response derivation}
+Fix one prompt and imagine a finite set of possible responses. Assume the reference assigns positive probability to each response in this set and that all rewards are finite. We want to maximize Equation~\ref{eq:ch05:reward-kl} over distributions $\pi$ whose probabilities sum to one.
+
+Expanding the objective gives
+\[
+J(\pi)=\sum_y\pi(y)r(y)-\beta\sum_y\pi(y)\log\frac{\pi(y)}{\pi_{\mathrm{ref}}(y)}.
+\]
+Introduce a multiplier $\lambda$ for the normalization constraint. Differentiating with respect to a positive $\pi(y)$ gives the stationary condition
+\[
+r(y)-\beta\left(\log\frac{\pi(y)}{\pi_{\mathrm{ref}}(y)}+1\right)+\lambda=0.
+\]
+Solving and normalizing yields
+\begin{equation}
+\pi^*(y)=\frac{\pi_{\mathrm{ref}}(y)e^{r(y)/\beta}}{Z},
+\qquad Z=\sum_{y'}\pi_{\mathrm{ref}}(y')e^{r(y')/\beta}.
+\label{eq:ch05:optimal-policy}
+\end{equation}
+To verify that this stationary point is the unique global optimum, write $\log(\pi(y)/\pi_{\mathrm{ref}}(y))=\log(\pi(y)/\pi^*(y))+r(y)/\beta-\log Z$ and substitute into the objective. For any feasible $\pi$, the reward terms cancel and
+\[
+J(\pi)=\beta\log Z-\beta D_{\mathrm{KL}}(\pi\|\pi^*).
+\]
+Chapter~\ref{chap:ch02} introduced KL divergence as nonnegative; it is zero only when the two distributions agree. Thus no feasible distribution improves on $\pi^*$, including a distribution on the boundary with some zero probabilities. The calculation optimizes freely over probabilities; a parameterized neural model may not represent that distribution exactly.
+
+\begin{example}[Reward reweights a reference]
+Let the reference probabilities for two responses be $(0.5,0.5)$, the rewards be $(\log3,0)$, and $\beta=1$. The unnormalized weights are $(1.5,0.5)$, so the optimal probabilities are $(0.75,0.25)$. A larger $\beta$ weakens the reward's reweighting and moves this optimum closer to the reference for the fixed rewards.
+\end{example}
+
+The intuition is that the reference supplies the starting relative mass, while exponentiated reward tilts that mass toward preferred outcomes. A zero reference probability would require separate support considerations; the stated derivation deliberately excludes that case. This support assumption is one reason to be careful when transferring a finite calculation to an enormous response space.
+
+\subsection{The normalizer cancels in a comparison}
+Rearrange Equation~\ref{eq:ch05:optimal-policy}:
+\[
+r(y)=\beta\log\frac{\pi^*(y)}{\pi_{\mathrm{ref}}(y)}+\beta\log Z.
+\]
+For two responses to the same prompt, subtract their rewards. The $\beta\log Z$ term cancels. Substituting the result into the Bradley--Terry comparison model motivates the policy loss
+\begin{align}
+L_{\mathrm{DPO}}&=-\log\sigma(m_\theta),\\
+m_\theta&=\beta\left[
+\log\frac{\pi_\theta(y_w\mid x)}{\pi_{\mathrm{ref}}(y_w\mid x)}
+-\log\frac{\pi_\theta(y_l\mid x)}{\pi_{\mathrm{ref}}(y_l\mid x)}
+\right].
+\label{eq:ch05:dpo}
+\end{align}
+Training averages this loss over observed preferred pairs. The margin compares how the policy has changed each candidate's probability relative to the reference.
+
+\begin{example}[Calculate a DPO loss]
+For a two-response teaching distribution, let $\pi_{\mathrm{ref}}=(0.5,0.5)$, $\pi_\theta=(0.75,0.25)$, and $\beta=1$, with the first response preferred. Then
+\[
+m_\theta=\log(0.75/0.5)-\log(0.25/0.5)=\log3.
+\]
+Thus $\sigma(m_\theta)=0.75$ and $L_{\mathrm{DPO}}=-\log0.75\approx0.287682$. At the reference policy, the margin would be zero and the loss $\log2\approx0.693147$. These are preference-model losses for the pair, not factual-accuracy measurements.
+\end{example}
+
+The probabilities of two selected responses need not sum to one in a real language model; other possible responses also carry mass. The two-response distribution is a closed teaching example. In actual training, compute each candidate's conditional sequence log probability from the model's token probabilities.
+
+\subsection{Sequence probability and masking matter}
+For a response $y$, use
+\[
+\log\pi_\theta(y\mid x)=\sum_{t=1}^{|y|}
+\log p_\theta(y_t\mid x,y_{<t}),
+\]
+with the chosen end-marker and tokenization convention stated. Score the response under its prompt; do not accidentally include different prompt losses in the preferred and dispreferred terms. The reference probabilities should use a compatible response representation.
+
+Averaging token log probabilities by response length changes the basic DPO objective. Such a variation may be worth studying, but it must be named and evaluated as a changed objective. The usual sequence sum also means that response length and the data's length preferences can matter. Inspect the length distribution and use evaluation cases that distinguish useful detail from unnecessary verbosity.
+
+\subsection{Read the gradient without overclaiming}
+Since $d[-\log\sigma(m)]/dm=\sigma(m)-1$, minimizing the loss pushes the margin upward for a labeled preferred pair. The magnitude is larger when the current margin strongly disagrees with the label and smaller when the label is already well represented. This explains why mislabeled or unrepresentative comparisons can produce undesirable updates.
+
+An increasing relative margin does not necessarily mean that the preferred response's absolute probability rises on every update. A shared neural parameter change affects many sequences, and the margin involves both candidates. It can improve partly because the rejected candidate's probability falls. Track actual task outcomes and relevant probabilities rather than interpreting the scalar loss as an unconditional improvement guarantee.
+
+In the ideal reward-regularized derivation, $\beta$ controls closeness to the reference for fixed rewards. In finite-data DPO training it also changes the margin scale and optimization dynamics. Selecting it requires development experiments; the derivation does not remove that practical choice.
+
+\subsection{The assumptions remain visible}
+DPO connects a particular preference model to a particular regularized optimization problem. Human comparisons need not follow that model exactly. The training pairs may omit difficult prompts, the neural policy may have limited capacity, and optimization may stop far from an ideal solution. A lower pairwise training loss therefore supports a narrow claim about fitting those comparisons. General behavior requires held-out evidence.
+
+For Northbridge, compare the adapted system on supported answers, unanswerable questions, policy updates, and unauthorized-action requests. If a preference-trained model becomes more pleasing but less willing to admit missing evidence, the change fails a core requirement even if raters liked its tone on the training set.

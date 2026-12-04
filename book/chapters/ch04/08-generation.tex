@@ -1,0 +1,67 @@
+\section{From hidden states to generated tokens}
+\label{sec:ch04:generation}
+\index{vocabulary projection}\index{weight tying}\index{autoregressive generation}
+After the final Transformer block, each position has a hidden vector of width $d$. A vocabulary projection converts it to one score per possible next token. If the vocabulary size is $N=|\mathcal V|$, use $W_U\in\R^{d\times N}$ and, optionally, a bias $\vect b_U\in\R^N$:
+\[
+Z=H_{\mathrm{final}}W_U+\vect1\vect b_U^\mathsf T.
+\]
+The logit matrix has shape $T\times N$. Applying softmax along the vocabulary axis gives one next-token distribution per input position. At generation time, the final prefix position's distribution is used to choose the next token.
+
+\subsection{One forward pass, end to end}
+The teaching decoder follows this sequence:
+\begin{enumerate}
+\item Validate token IDs and position indices.
+\item Look up token vectors and add position vectors.
+\item For each block, normalize, apply masked multi-head attention, and add the residual.
+\item Normalize the intermediate state, apply the position-wise feed-forward network, and add another residual.
+\item Apply final normalization and the vocabulary projection.
+\item Select the next token from the final row under a specified decoding rule.
+\end{enumerate}
+Every operation has an input shape and an information boundary. A model checkpoint supplies the parameters, while the inference procedure supplies the context, mask, position indices, and decoding settings. Reproducing an output requires both.
+
+\begin{example}[Counting the tiny decoder]
+The lab uses vocabulary size 12, width eight, two heads, feed-forward width 16, two blocks, and a position table of length 32. It omits biases and uses fixed normalization scale and offset. Parameter counts are:
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Component & Parameters\\\midrule
+Token embeddings: $12\times8$ & 96\\
+Position table: $32\times8$ & 256\\
+Attention projections: $2\times4\times8^2$ & 512\\
+Feed-forward matrices: $2\times2\times8\times16$ & 512\\
+Vocabulary projection: $8\times12$ & 96\\\midrule
+Total & 1,472\\\bottomrule
+\end{tabular}
+\end{center}
+Attention weights for a particular input are computed activations, not additional learned parameters. A longer input changes activation sizes without changing this parameter count.
+\end{example}
+
+Some models tie the vocabulary projection to the transpose of the input embedding table. With $E\in\R^{N\times d}$, setting $W_U=E^\mathsf T$ shares parameters between input and output roles. In the toy count, tying would remove the separate 96-entry output matrix. It would also constrain the computation; it is not merely a storage trick that preserves an arbitrary untied model's outputs.
+
+\subsection{The generation loop}
+Let the initial tokenized prompt be $x_1,\ldots,x_T$. A simple loop computes the last-position logits, chooses $x_{T+1}$, appends it, and repeats. It stops on an end token, a specified output budget, or another application rule. A maximum output length is important even when the model usually emits an end token; a particular run may not do so.
+
+\begin{lstlisting}
+ids = list(prompt_ids)
+for _ in range(max_new_tokens):
+    logits = model.forward(ids)[-1]
+    next_id = int(np.argmax(logits))
+    if next_id == end_id:
+        break
+    ids.append(next_id)
+\end{lstlisting}
+This is explanatory pseudocode for greedy decoding. It omits cache use and interface-specific checks. A complete implementation must check context capacity, valid IDs, decoding of special tokens, and the desired treatment of the end token. Chapter~\ref{chap:ch06} examines sampling and output contracts in more detail.
+
+The loop conditions on its own chosen outputs after the first step. An early error can therefore change later contexts. Teacher-forced training evaluates predictions on observed prefixes, whereas free-running generation may encounter prefixes created by the model's mistakes. This difference is one reason application evaluation must examine generated sequences rather than training loss alone.
+
+\subsection{Determinism and reproducibility}
+A fixed parameter set, input, and mathematical computation define logits. An actual implementation can add sources of variation through sampling, dropout, nondeterministic kernels, reduced precision, or service changes. Greedy selection removes the deliberate sampling step, but it does not guarantee bitwise equality across every implementation and hardware platform.
+
+Our NumPy decoder uses fixed random initialization, double-precision arrays, no dropout, and deterministic greedy selection. For the specified five-token input, its observed next-token greedy ID is one. This is a reproducible output of an untrained numerical system. It demonstrates correct data flow, not a meaningful answer to a language question.
+
+A useful experiment records model parameters or their generation seed, tokenizer configuration, prompt IDs, position convention, numerical precision, and decoding settings. If a result changes, these records let us ask whether the change came from the model, the input, or the procedure.
+
+\subsection{Prediction does not perform an external action}
+The vocabulary projection can produce tokens that spell a function call or a statement such as ``reserved.'' That output is still a token sequence. An application may parse it as a proposed action, but the model's forward pass has not itself created a reservation. The distinction established in Chapter~\ref{chap:ch01} remains true even after we understand the internals of the generator.
+
+Similarly, a generated source identifier is a string, not proof that the model consulted the corresponding document. The application must verify that the identifier belongs to supplied evidence and supports the relevant claim. Architectural knowledge helps us understand what the model computes; system-level contracts determine how that computation may be used.

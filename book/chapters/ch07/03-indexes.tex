@@ -1,0 +1,63 @@
+\section{Build an inverted index}
+\index{inverted index}\index{postings}\index{document frequency}
+A direct scan can tokenize every document for every query, but repeated work grows with collection size. An inverted index organizes information by term: for each term, store which documents contain it, often with counts or positions. The name reflects the reversal from document-to-terms to term-to-documents.
+
+\subsection{Postings make matches explicit}
+A posting is an entry linking a term to a document and optional occurrence information. For room in our corpus, the positional postings are
+\[
+\texttt{room}\longrightarrow
+\{\mathrm{D1}:[0,3],\;\mathrm{D2}:[0],\;\mathrm{D4}:[1]\}.
+\]
+There are four total occurrences across three documents. The term frequency in D1 is two, while the document frequency of room is three.
+
+\begin{figure}[htbp]
+\centering
+\input{book/figures/tikz/ch07-index}
+\caption{Inverting the six-document corpus. Each posting records a document and the zero-based positions of the term in its analyzed tokens. Document frequency counts postings, not occurrences.}
+\label{fig:ch07:index}
+\end{figure}
+
+Figure~\ref{fig:ch07:index} shows the inversion for four terms. Reading across one row answers ``which documents contain this term, and where?'' without scanning any document text.
+
+\begin{definition}[Term and document frequency]
+For term $t$ and document $d$, let $f(t,d)$ be the number of occurrences of $t$ in $d$. Let $\operatorname{df}(t)$ be the number of documents with $f(t,d)>0$. Collection frequency sums occurrences over documents; document frequency counts distinct matching documents.
+\end{definition}
+
+Confusing these quantities changes weighting. A term repeated one hundred times in one document has collection frequency one hundred but document frequency one. Its prevalence across the collection is different from a term that appears once in each of one hundred documents.
+
+\subsection{Construct the index in one pass}
+For each document, apply the analyzer, count terms, record length, and append the document's occurrences to the corresponding postings. Store a mapping from document ID to its original text and metadata. After processing the collection, each posting list's number of distinct IDs gives the document frequency.
+
+\begin{lstlisting}
+for document in documents:
+    tokens = analyze(document.text)
+    length[document.id] = len(tokens)
+    for position, term in enumerate(tokens):
+        postings[term][document.id].append(position)
+\end{lstlisting}
+The pseudocode assumes missing containers are created as needed. The executable lab supplies that initialization and rejects duplicate document identifiers. Duplicate IDs would otherwise overwrite content or combine unrelated occurrences under one label.
+
+For the six documents, $\operatorname{df}(\texttt{student})=2$, $\operatorname{df}(\texttt{booking})=3$, and $\operatorname{df}(\texttt{library})=2$. A query term absent from the vocabulary has an empty posting list. The system should handle that case explicitly rather than inventing a nonzero match.
+
+\subsection{Positions support phrase and proximity checks}
+Document-level postings tell us whether terms occur, not whether they occur next to each other. For an exact analyzed phrase $t_1,t_2$, look for positions $p$ and $p+1$ in the same document. Longer phrases extend this alignment condition.
+
+\begin{example}[Phrase order matters]
+D1 contains room at positions zero and three and booking at position one. The phrase ``room booking'' matches positions zero and one. The phrase ``booking room'' does not match because room is not at position two. An AND query for the two terms matches D1 either way, because it ignores order.
+\end{example}
+
+A proximity query can relax adjacency, for example allowing at most two intervening terms. Specify whether order matters and how the distance is measured. Different definitions can produce different matches, especially after stop-word removal or multi-token normalization.
+
+\subsection{Storage and query work}
+The index stores a dictionary of terms plus postings and associated document information. Keeping positions uses more space than keeping only document IDs or counts, but enables richer matching and highlighting. Compression and disk layouts matter at scale; the teaching implementation uses ordinary Python structures to make contents visible.
+
+For a query with a few terms, candidate documents can be obtained from their postings rather than by examining every document's text. Ranked retrieval can accumulate term contributions only for matching candidates. Our small lab still initializes a score for every document for clarity, then uses postings for BM25 contributions. It is an educational implementation, not a production throughput claim.
+
+\subsection{Updates change statistics as well as content}
+Adding a document changes $N$, may change document frequencies, and changes average length. Deleting or replacing a document requires removing its old contributions as well as adding new ones. An index that keeps stale postings can return deleted text or compute incorrect scores.
+
+Use stable document identifiers with explicit versions or replacement rules. A policy update might replace a current version while retaining the previous text in an archive. The retrieval layer must distinguish historical availability from current eligibility. Simply storing both versions under different IDs does not ensure that the current one ranks first.
+
+\begin{checkpoint}
+Inspect one term end to end: its occurrences in source text, analyzed tokens, positional postings, document frequency, and contribution to a query score. This trace is a practical debugging tool for both simple and sophisticated retrieval systems.
+\end{checkpoint}

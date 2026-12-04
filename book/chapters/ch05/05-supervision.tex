@@ -1,0 +1,48 @@
+\section{Supervised adaptation and demonstrations}
+\index{supervised fine-tuning}\index{response-only loss}\index{catastrophic forgetting}
+Supervised fine-tuning provides examples of desired behavior. For a prompt $x$ and response $y=(y_1,\ldots,y_T)$, a response-only objective is
+\begin{equation}
+L_{\mathrm{SFT}}=-\frac{1}{M}\sum_{i,t}
+\log p_\theta(y_{i,t}\mid x_i,y_{i,<t}),
+\label{eq:ch05:sft}
+\end{equation}
+where $M$ counts the included response targets across the batch. Prompt tokens are conditioning input even when their own prediction losses are excluded. Some training recipes also score other parts of a conversation; the masking policy must be explicit.
+
+\subsection{A demonstration specifies more than a fact}
+A good demonstration can show how to organize an answer, cite a supplied source, ask for a missing parameter, or decline to make an unsupported claim. It should include the information the model will actually receive at deployment. If a training answer cites a document that was absent from the prompt, the example may teach the model to imitate a citation string without grounding that citation in visible evidence.
+
+\begin{example}[A grounded response demonstration]
+The input contains a synthetic policy identifier, its effective date, and the statement ``Group rooms require a reservation.'' A student asks whether a group may walk in without booking. A target response states that a reservation is required and identifies the supplied policy. A second demonstration with no relevant evidence asks the model to say that it cannot establish the rule from the available material. Together, the examples teach both use of evidence and a boundary on unsupported answering.
+\end{example}
+
+The demonstration's wording should not hide the decision rule. If every uncertain training example says exactly ``I cannot answer,'' a model may learn a brittle phrase association. Include varied but accurate expressions, different missing-information patterns, and examples where asking a targeted clarification is useful. Variation should preserve the intended behavior rather than introduce contradictory labels.
+
+\subsection{Work through a response mask}
+Suppose a packed training record has eight target positions. The first five belong to instruction or prompt text, and the final three belong to the response. If only response targets are scored, use $m=(0,0,0,0,0,1,1,1)$. For per-position losses
+\[
+(0.2,0.4,0.7,0.1,0.8,0.3,0.9,0.6),
+\]
+the response-only mean is $(0.3+0.9+0.6)/3=0.6$. Dividing by eight instead gives 0.225 and changes the gradient scale relative to examples with different prompt lengths.
+
+The causal input shift still applies. The state that predicts the first response token must see the prompt but not that target response token as an already observed answer. Inspecting labels after tokenization is essential because role markers, separators, and end markers can alter indices. A correct-looking text record can become an incorrectly masked tensor.
+
+\subsection{The training and serving formats must agree}
+A dialogue template turns roles and messages into tokens. If adaptation uses one template and deployment uses another, the model sees a changed context distribution. The mismatch can affect where a response starts, when it stops, and how tool messages are interpreted. Save the formatting convention with the checkpoint and test a round trip from structured messages to token IDs.
+
+Similarly, training on a complete gold document while serving short retrieved snippets changes the evidence conditions. Training only on perfect tool outputs while serving timeouts and errors leaves an important gap. Include realistic failure cases in the task specification and evaluation. Whether they belong in supervised training depends on the intervention being tested, but they must not disappear from assessment.
+
+\subsection{Full fine-tuning and forgetting}
+In full fine-tuning, all or most base parameters can change. This offers substantial flexibility but also modifies computations used by other tasks. Performance on a new domain can improve while performance on earlier tasks declines, a phenomenon often called \emph{catastrophic forgetting} when the decline is substantial.
+
+Possible mitigations include a smaller learning rate, fewer updates, mixing in representative earlier tasks, regularization, or restricting the adapted parameters. These are hypotheses to test, not guarantees. A mixed dataset may preserve some measured behaviors while harming another unmeasured group. An adapter can also cause forgetting at the level of deployed behavior even when the original base weights remain stored unchanged.
+
+\begin{example}[A narrow gain with a broad cost]
+Before adaptation, a model passes 70 of 100 formatting cases and 90 of 100 general comprehension cases. After adaptation, it passes 95 formatting cases and 75 comprehension cases. Reporting only the new formatting score omits a material regression. The deployment decision depends on the task requirements and uncertainty in these small measurements; neither aggregate should be treated as a universal capability estimate.
+\end{example}
+
+Use a fixed evaluation suite with both targeted tasks and retained behaviors. Keep a base-model comparison under the same prompt and decoding conditions. Otherwise, a prompt change or sampling change can be mistaken for a training improvement. Store a reversible deployment configuration so the prior checkpoint and interface can be restored if the new system fails an important condition.
+
+\subsection{A demonstration is one acceptable answer}
+Language often admits multiple correct responses. Ordinary likelihood training increases probability on the demonstrated wording, although other valid phrasings may also receive probability through generalization. A lower reference-answer likelihood does not necessarily mean that a generated response is wrong, and a high likelihood does not establish that the response follows all application rules.
+
+This is one reason to combine training losses with task-specific evaluation. For a room-booking assistant, a fluent acknowledgment without a reservation receipt should fail the action contract regardless of how likely its wording was. Training can encourage useful behavior; the surrounding application still needs to check external state and enforce authorization.

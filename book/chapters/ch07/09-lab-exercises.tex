@@ -1,0 +1,92 @@
+\section{Laboratory: build and inspect a lexical retriever}
+Run:
+\begin{lstlisting}
+.venv/bin/python code/ch07_lexical.py
+\end{lstlisting}
+The corpus is stored in \texttt{data/ch07\_documents.json}. The script builds positional postings and counts, computes Boolean matches, TF-IDF cosine scores, and BM25 scores, then evaluates the declared toy ranking. It writes all intermediate summaries to \texttt{audit/ch07-lexical.json}. No model, external search service, or downloaded embedding is used.
+
+First, inspect the room posting list. Confirm that D1 contains positions zero and three, D2 position zero, and D4 position one. Explain why the document frequency is three rather than four. Verify the total of nineteen analyzed tokens and the average length $19/6$.
+
+Second, compare AND and OR results for \texttt{student room}. AND returns only D1; OR returns D1, D2, D4, and D5. An unknown query term produces no positive-ranked BM25 result. An empty analyzed query returns no Boolean matches. These boundary choices are explicit parts of the teaching interface.
+
+Third, reproduce D1's TF-IDF cosine score and its two BM25 term contributions. The implementation uses natural logarithms, log-frequency TF-IDF with IDF $\log(N/\operatorname{df})$, the positive BM25 IDF from Equation~\ref{eq:ch07:bm25-idf}, distinct query terms for BM25, and document-ID tie breaking. The main BM25 order is D1, D5, D2, D4, with scores approximately 1.81695, 1.05228, 0.70840, and 0.70840.
+
+Fourth, evaluate the main ranking at cutoff three. With D1 grade three, D5 grade one, and all others grade zero, precision is $2/3$, recall is one, reciprocal rank is one, AP is one, and nDCG is one. Explain why the nonrelevant third item lowers precision but not AP or nDCG in this particular arrangement. Then inspect the deliberately poorer order D2, D1, D4, D5, whose nDCG at four is approximately 0.63520.
+
+Fifth, change one condition at a time. Increase repetitions of room in D1, append unrelated words to D1, set $b=0$, or repeat a query term. Predict the direction or absence of a change before running it. Remember that modifying a document also changes average length and can change collection statistics; that is part of the experiment, not a hidden constant. To isolate a single formula term, use a separate numerical calculation with other values held fixed.
+
+Finally, add an analyzer regression case involving an identifier and one involving a negation. The lab preserves hyphenated ASCII identifiers but has deliberate language limitations. Do not describe a passing English fixture as multilingual coverage. Document any analyzer change and rebuild both query and document representations consistently.
+
+For an optional extension, implement phrase matching using stored positions and compare it with AND matching. Another extension can return term-level score explanations, showing each contribution before summation. These additions should preserve the original score conventions and tests. A useful report includes one correct ranking, one diagnosed failure, and a clear statement of what the tiny corpus cannot establish.
+
+\section{Exercises}
+Use natural logarithms for TF-IDF and BM25, and base-two logarithms for the stated DCG discount. Unless specified otherwise, use the six-document corpus and this chapter's exact conventions.
+
+\begin{exercise}[Foundations: need and query]\label{ex:ch07:e01}
+Give two different information needs that could produce the query ``room booking.'' Explain how each would change the relevance rubric. Distinguish a relevant document from a document that supports a particular answer claim.
+\end{exercise}
+\begin{exercise}[Calculation: counts and postings]\label{ex:ch07:e02}
+Find room's term frequency in D1, document frequency, and collection frequency. List its positional postings. Compute the corpus average length and explain which quantities change if another room occurrence is appended to D1.
+\end{exercise}
+\begin{exercise}[Calculation: Boolean retrieval]\label{ex:ch07:e03}
+Compute AND and OR matches for \texttt{booking student}. Then compute documents containing booking but not staff, using the full six-document corpus as the eligible universe. How would a restricted eligible universe affect the complement operation?
+\end{exercise}
+\begin{exercise}[Application: phrase matching]\label{ex:ch07:e04}
+Which of ``room booking,'' ``booking student,'' and ``booking room'' occur as exact analyzed phrases in D1? Explain the positional test and why matching both terms with AND does not establish phrase occurrence.
+\end{exercise}
+\begin{exercise}[Application: analyzer consistency]\label{ex:ch07:e05}
+Design three analyzer tests covering ENG-101, a negation, and a word with an accented character. State the deliberate limitations of the lab analyzer. Explain why changing only query analysis can invalidate an existing index.
+\end{exercise}
+\begin{exercise}[Calculation: TF-IDF weights]\label{ex:ch07:e06}
+Calculate the log-TF-IDF weights of room, booking, and student in D1. Calculate the query weights for \texttt{student room}. Which D1 coordinate contributes to the document norm but not the numerator of the cosine score?
+\end{exercise}
+\begin{exercise}[Calculation: cosine normalization]\label{ex:ch07:e07}
+For query vector $(1,1,0)$ and document vectors $a=(2,0,0)$ and $b=(1,1,2)$, calculate both cosine similarities. Explain why adding an unmatched coordinate can lower a score even when matching coordinates are unchanged.
+\end{exercise}
+\begin{exercise}[Boundary: zero vectors]\label{ex:ch07:e08}
+Under IDF $\log(N/\operatorname{df})$, what weight does a term present in every document receive? Give two ways a query vector can have zero norm, and state the lab's scoring convention in that case.
+\end{exercise}
+\begin{exercise}[Calculation: BM25 IDF]\label{ex:ch07:e09}
+With $N=10$, compute the positive BM25 IDF for document frequencies two and eight. Compare the signs with the log-ratio formula lacking the added one. Why must an implementation state which convention it uses?
+\end{exercise}
+\begin{exercise}[Calculation: saturation]\label{ex:ch07:e10}
+At average document length and $k_1=1.2$, calculate the BM25 frequency factor for $f=1,2,4$. Find its limit as $f$ grows. What happens for present terms at $k_1=0$?
+\end{exercise}
+\begin{exercise}[Calculation: length adjustment]\label{ex:ch07:e11}
+Let $k_1=1.2$, $b=0.75$, average length ten, and term frequency two. Calculate the frequency factor for document lengths five and twenty. Repeat with $b=0$ and explain the change.
+\end{exercise}
+\begin{exercise}[Calculation: main BM25 score]\label{ex:ch07:e12}
+Reproduce D5's score for \texttt{student room}. Explain why it receives a positive score despite lacking room, and why D2 and D4 tie under BM25 but not under the stated TF-IDF cosine variant.
+\end{exercise}
+\begin{exercise}[Application: query frequency]\label{ex:ch07:e13}
+Compare \texttt{student room} and \texttt{student student room} under the lab's BM25 and TF-IDF rules. Which rule ignores the repetition, and which changes the query vector? Does a changed vector guarantee a changed ranking?
+\end{exercise}
+\begin{exercise}[Calculation: precision and recall]\label{ex:ch07:e14}
+A relevant set contains four documents. A top-five ranking contains three of them. Calculate precision and recall at five. If only three results were returned and all were relevant, calculate precision at five under our unfilled-slot convention and contrast it with precision among returned items.
+\end{exercise}
+\begin{exercise}[Calculation: reciprocal rank and AP]\label{ex:ch07:e15}
+There are three relevant documents, appearing at ranks two, three, and six. Compute reciprocal rank, AP at six, and AP at three under our denominator convention. State recall at three.
+\end{exercise}
+\begin{exercise}[Calculation: graded ranking]\label{ex:ch07:e16}
+A ranking's first three grades are $(1,0,2)$, and the judgment set contains exactly those two positive-grade items. Calculate DCG, IDCG, and nDCG at three with gain $2^g-1$. Explain how swapping the first and third items changes the result.
+\end{exercise}
+\begin{exercise}[Boundary: judgments and duplicates]\label{ex:ch07:e17}
+Explain why duplicate result IDs can inflate naive retrieval metrics. How does the lab handle them? State its no-positive-judgment convention and explain why unjudged documents in a real collection should not automatically be described as proven nonrelevant.
+\end{exercise}
+\begin{exercise}[Diagnosis: locate a miss]\label{ex:ch07:e18}
+A current policy exists in the source repository but never appears in the top ten. Propose checks for ingestion, eligibility, analysis, candidate generation, scoring, and truncation. Give one finding that increasing top-$k$ would not fix.
+\end{exercise}
+\begin{exercise}[Design: compare retrieval methods]\label{ex:ch07:e19}
+Design a comparison of TF-IDF and BM25 that includes exact identifiers, paraphrases, and version-sensitive questions. Specify corpus and query splits, analyzer settings, parameter selection, labels, metrics, and one downstream property that retrieval metrics cannot establish.
+\end{exercise}
+\begin{exercise}[Challenge: corpus-relative scores]\label{ex:ch07:e20}
+A document's text is unchanged, but many new long documents containing student are added to the corpus. Explain how both IDF and average length can change its BM25 score. Why is the direction of the total change not determined by the IDF change alone? Propose a reproducible before/after experiment.
+\end{exercise}
+
+\section{Reading notes}
+\citet{slp} develop lexical retrieval and its relationship to retrieval-based language systems. \citet{neuralir} introduce retrieval goals, evaluation, and classical baselines alongside neural methods; compare their IDF presentation with our explicitly positive variant. \citet{beir} motivate heterogeneous evaluation and strong lexical baselines. The six-document corpus, query labels, numerical examples, and implementation are original teaching fixtures rather than a reproduction of those papers' benchmarks.
+
+\section{Summary}
+Retrieval starts with an information need, a collection, and an explicit notion of relevance. Analysis determines which terms can match; an inverted index makes those matches efficient and inspectable. Boolean operators define sets, while TF-IDF and BM25 rank candidates using different combinations of frequency, rarity, and normalization.
+
+Metrics reveal different properties of the ordered list and depend on judgments and conventions. Diagnose failures by stage and preserve exact-match strengths when considering a new method. The next chapter adds learned representations, vector search, and hybrid ranking to address vocabulary mismatch while retaining the need for evidence and evaluation.

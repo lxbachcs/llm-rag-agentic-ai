@@ -1,0 +1,31 @@
+\begin{tikzpicture}[x=1cm,y=1cm,
+  extra/.style={softflow,draw=figMuted!80,line width=0.65pt},
+  key/.style={minimum width=0.42cm,minimum height=0.28cm,rounded corners=1pt,line width=0.5pt,inner sep=0pt}]
+\node[databox,text width=2.05cm] (policy) at (0,0.65) {Policy};
+\node[inbox,text width=2.05cm] (req) at (0,-0.65) {Requirements};
+\node[databox,text width=2.05cm] (avail) at (3.15,0) {Availability};
+\node[modelbox,text width=2.05cm] (select) at (6.3,0) {Selection};
+\node[checkbox,text width=2.05cm] (approve) at (9.45,0) {Approval};
+\node[box,draw=figBlue,fill=figBlueL,line width=0.9pt,text width=2.05cm] (reserve) at (9.45,-2.6) {Reservation};
+\node[checkbox,text width=2.05cm] (verify) at (6.3,-2.6) {Verification};
+\node[outbox,text width=2.05cm] (brief) at (3.15,-2.6) {Verified brief};
+% main path
+\draw[flow] (policy)--(avail);
+\draw[flow] (req)--(avail);
+\draw[flow] (avail)--(select);
+\draw[flow] (select)--(approve);
+\draw[flow] (approve)--(reserve);
+\draw[flow] (reserve)--(verify);
+\draw[flow] (verify)--(brief);
+% additional data edges
+\draw[extra] (req.south east) to[out=-20,in=-130] (select.south west);
+\draw[extra] (req.south)|-([yshift=4pt]brief.west);
+\draw[extra] (policy.west)--++(-0.35,0)|-([yshift=-6pt]brief.west);
+% legend
+\begin{scope}[shift={(-1.05,-3.95)},font=\scriptsize,text=figInk]
+\foreach \x/\d/\f/\w/\t in {0/figBlue/figBlueL/0.5pt/request,1.7/figOchre/figOchreL/0.5pt/read,3.0/figPlum/figPlumL/0.5pt/decide,4.55/figTeal/figTealL/0.5pt/check,6.05/figBlue/figBlueL/0.9pt/write,7.35/figInk!80/figGrayL/0.5pt/report}{
+  \node[key,draw=\d,fill=\f,line width=\w] at (\x,0) {};\node[anchor=west] at (\x+0.25,0) {\t};}
+\draw[flow] (8.85,0)--++(0.55,0);\node[anchor=west] at (9.45,0) {main path};
+\draw[extra] (11.0,0)--++(0.55,0);\node[anchor=west] at (11.6,0) {also uses};
+\end{scope}
+\end{tikzpicture}

@@ -1,0 +1,40 @@
+\section{Examples teach a task through context}
+\index{few-shot prompting}\index{in-context learning}\index{zero-shot prompting}
+A zero-shot prompt describes a task without including worked input--output demonstrations. A one-shot prompt adds one demonstration, and a few-shot prompt adds several. These terms count demonstrations in the inference context; they do not specify how much data the model saw during training. The GPT-3 paper helped establish the study of such task specification at scale~\cite{gpt3}.
+
+\subsection{Conditioning is different from updating weights}
+In ordinary in-context use, the model parameters remain fixed. Adding an example changes the input and therefore the conditional distribution. The next request does not automatically inherit that example unless the application includes it again or retains it in some explicit state. Calling this learning describes adaptation through context, not a gradient update like Chapter~\ref{chap:ch05}'s fine-tuning.
+
+The distinction has practical consequences. An example can be changed quickly and inspected directly in a prompt. It also consumes context space and must be included consistently. A parameter update can affect many future requests but requires a training and release process. Neither mechanism is universally preferable; they change different parts of the system.
+
+\begin{example}[Two demonstrations and one boundary]
+A demonstration maps ``A room for four, no accessibility preference'' to capacity four and an accessibility flag of false under the stated interface convention. A second maps ``An accessible room for two'' to capacity two and true. A boundary example shows that ``A room for our group'' requires clarification when group size is mandatory. The boundary example teaches when the task cannot be completed from the supplied information.
+\end{example}
+
+If the interface distinguishes ``no preference'' from ``does not require accessibility,'' a Boolean is insufficient to preserve that distinction. Use an explicit three-valued field or a separate availability indicator. The Boolean in our lab has a narrow meaning: true restricts results to accessible rooms, while false applies no accessibility restriction. It never means that accessible rooms should be excluded.
+
+\subsection{Choose examples for coverage}
+A set of examples should expose the decisions the model needs to make. Five nearly identical requests for six-person rooms may teach a template but provide little evidence about missing capacity, negation, or an upper bound. A small diverse set can be more informative for a particular task than a larger redundant set, although the effect must be measured on the intended model and workload.
+
+Include examples that preserve important distinctions. ``At least six seats'' and ``exactly six seats'' are different constraints. ``No more than three results'' is a result-limit constraint, not a room-capacity constraint. ``Do not reserve yet'' should not be discarded as irrelevant politeness. If the output schema cannot express a distinction needed by the task, adding more examples cannot repair the schema itself.
+
+\subsection{Demonstrations can introduce accidental rules}
+Suppose every example uses the room name Alder. A model may copy that name into unrelated queries. If every positive example is longer than every negative example, length can become a shortcut. If all clarification examples contain the word ``group,'' the model may overassociate that word with missing information.
+
+Inspect demonstration sets for such correlations. Vary names, wording, order, and values while preserving the intended mapping. Do not add artificial diversity that changes the meaning: a paraphrase that turns ``at least'' into ``exactly'' is a new constraint, not merely a stylistic variant.
+
+\begin{example}[A misleading label convention]
+A classifier is asked to output A for a booking question and B for a policy question. Every demonstration presents A first and B second. A test should include both classes in varied positions and formulations. Better still, use descriptive labels if the application permits them, then test whether any performance difference comes from the label wording. A single favorable prompt arrangement is weak evidence of a robust task interface.
+\end{example}
+
+\subsection{Select examples without leaking the answer}
+Selecting demonstrations similar to the current input can make a prompt more relevant. It can also leak evaluation information if the demonstrations are drawn from the same held-out set being scored. Keep the demonstration pool separate from final evaluation cases, and group related examples when splitting. Near-duplicate questions can leak the intended mapping even when their strings differ.
+
+If the application retrieves demonstrations dynamically, record the selected example identifiers and their order. They are part of the effective prompt. A change in the example index can change model behavior without any edit to the template file.
+
+\subsection{Worked reasoning and external checks}
+For a calculation or comparison, it can help to request intermediate results that can be checked: the extracted quantities, the formula used, and the final value. For example, a room-selection explanation can list capacity six, accessibility required, and the remaining candidate identifiers. This creates observables for a verifier or reader.
+
+An explanation is still generated text. It may omit a decisive factor, rationalize an incorrect answer, or contain arithmetic errors. Treat it as a proposed justification, not direct access to the model's internal causal process. Where possible, recompute the arithmetic or test the constraints independently. A calculator's result and a model's narrated calculation are different sources of evidence.
+
+For the undergraduate labs, predict the intermediate values before running the code. That practice develops understanding of the mechanism. In a deployed assistant, ask only for intermediate outputs that serve the user or the validator; unnecessary narration can consume context and introduce additional unsupported claims.

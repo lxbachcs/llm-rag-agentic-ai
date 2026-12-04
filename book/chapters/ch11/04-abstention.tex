@@ -1,0 +1,84 @@
+\section{Evaluate answering and abstaining together}
+\index{selective prediction}
+A system can improve the accuracy of its answered cases by answering fewer questions. That may be useful when unsupported answers are costly, but it can also hide a loss of usefulness. Report how often the system answers and how often those answers are correct.
+
+Let $n$ be the number of requests, $m$ the number answered, and $c$ the number correctly answered. Define
+\begin{equation}
+ \operatorname{coverage}=\frac mn,\qquad
+ \operatorname{answer\ precision}=\frac cm,\qquad
+ \operatorname{selective\ risk}=1-\frac cm,
+ \label{eq:ch11:selective}
+\end{equation}
+where the latter two quantities are undefined when $m=0$. Here coverage means answer coverage, not Chapter~\ref{chap:ch10}'s evidence coverage. The shared word needs its qualifier.
+
+\subsection{An abstention can be right or wrong}
+The main fixture has sixteen answerable cases and eight requiring abstention or clarification. A answers nineteen requests, of which twelve are correct; it also abstains appropriately on three. B answers eighteen, of which thirteen are correct, and abstains appropriately on five.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Outcome & A & B\\
+\midrule
+Correct factual answers & 12 & 13\\
+Incorrect factual answers & 7 & 5\\
+Appropriate abstentions & 3 & 5\\
+Unnecessary abstentions & 2 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A's answer coverage is $19/24\approx0.792$, and B's is $18/24=0.75$. Their answer precisions are $12/19\approx0.632$ and $13/18\approx0.722$. B answers fewer total requests but more of the answerable ones: fifteen of sixteen versus A's fourteen. A's larger total coverage partly comes from answering requests that should not receive a factual answer.
+
+Task-success fraction counts correct answers and appropriate abstentions under this contract. It is $(12+3)/24=0.625$ for A and $(13+5)/24=0.75$ for B. This is why task success, answer precision, and answer coverage should not be used interchangeably.
+
+\subsection{Thresholds trade coverage for selective risk}
+Suppose a system assigns confidence $p_i$ to each proposed answer and answers only when $p_i\ge\tau$. Increasing threshold $\tau$ cannot increase the number answered for a fixed set of proposals. It does not guarantee that their precision increases: an imperfect confidence ranking can retain a wrong high-confidence answer while removing a correct lower-confidence one.
+
+The separate ten-proposal fixture has confidence values
+\[
+ (0.95,0.90,0.85,0.80,0.70,0.60,0.55,0.40,0.30,0.20)
+\]
+and correctness labels
+\[
+ (1,1,0,1,1,0,1,0,0,0).
+\]
+At threshold zero, all ten are answered and five are correct. At 0.5, seven are answered and five are correct. At 0.8, four are answered and three are correct. Raising the threshold again to 0.85 leaves three answers with only two correct, so precision falls from $3/4$ to $2/3$ despite lower coverage.
+
+This example separates a monotonic property of the selection rule from an empirical property of the confidence scores. Plotting risk against coverage can reveal whether confidence usefully ranks cases. Selecting a threshold from that curve is a development decision; evaluate the chosen threshold on separate cases.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.76\linewidth]{book/figures/ch11-risk-coverage.pdf}
+\caption{Selective risk against answer coverage for the ten-proposal fixture, one point per distinct confidence threshold. The circled step shows a higher threshold giving both lower coverage and higher risk.}
+\label{fig:ch11:risk-coverage}
+\end{figure}
+
+Figure~\ref{fig:ch11:risk-coverage} plots that curve for the fixture. A perfect confidence ranking would keep risk at zero until every correct answer had been admitted, here up to coverage 0.5. Instead, risk rises from zero at coverage 0.2 to $1/3$ at coverage 0.3: the third-ranked proposal (confidence 0.85) is wrong, yet three correct proposals rank below it.
+
+\subsection{Calibration asks whether probabilities mean what they say}
+\index{calibration}
+A confidence of 0.8 is calibrated for a specified correctness event if, over comparable cases assigned that confidence, about eighty percent are correct. Calibration is a property of groups of predictions and their outcomes, not proof that one particular answer is true.
+
+The event must be defined. Probability of the next token, probability that a multiple-choice selection is correct, probability that every claim in a paragraph is supported, and probability that a tool action will succeed are different targets. A model's average token probability is not automatically a confidence score for factual correctness.
+
+A reliability diagram groups predictions into bins and compares each bin's mean confidence with its observed accuracy. In our fixture, bins $[0,0.5)$, $[0.5,0.8)$, and $[0.8,1]$ contain three, three, and four cases. Their mean confidences are $0.30$, approximately $0.6167$, and $0.875$; their observed accuracies are zero, $2/3$, and $3/4$.
+
+One summary is expected calibration error under the declared bins:
+\begin{equation}
+ \operatorname{ECE}=\sum_b\frac{n_b}{n}
+ \left|\operatorname{accuracy}(b)-\operatorname{confidence}(b)\right|.
+\end{equation}
+The fixture gives $0.155$. This bin-based statistic depends on bin choices and sample size. Empty bins contribute nothing; small bins can fluctuate greatly. A low ECE also does not imply a useful classifier: predicting the same base rate for every case can be calibrated while failing to distinguish easy and hard requests.
+
+The Brier score instead averages squared probability error:
+\begin{equation}
+ \operatorname{Brier}=\frac1n\sum_{i=1}^n(p_i-y_i)^2.
+\end{equation}
+It is $0.17175$ for the fixture. Lower values reward probabilistic predictions that align with observed binary outcomes. The score combines aspects of calibration and discrimination; it is not simply another name for accuracy.
+
+\subsection{Choose thresholds from consequences and evidence}
+Suppose a correct answer has utility one, an incorrect answer utility minus five, and abstention utility zero. If $p$ is a trustworthy probability of correctness, expected answer utility is $p-5(1-p)=6p-5$. Answering is preferable under this simplified model when $p>5/6$.
+
+This calculation clarifies a tradeoff rather than prescribing a universal threshold. Costs vary by task, and the confidence must be validated for the actual event and distribution. A system cannot obtain a risk guarantee merely by printing a high confidence value or choosing a conservative-looking threshold.
+
+Evaluate unnecessary abstentions as carefully as unsupported answers. A useful system should recognize when evidence is enough as well as when it is missing. The target is a measured balance under the application's contract, not maximal confidence language or maximal refusal.

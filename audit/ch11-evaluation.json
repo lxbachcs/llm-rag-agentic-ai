@@ -1,0 +1,149 @@
+{
+  "setting": "authored system outputs and judgments, not actual model runs or human annotations",
+  "source_snapshot": {
+    "path": "data/campus/documents.json",
+    "sha256": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2"
+  },
+  "systems": {
+    "A": {
+      "requests": 24,
+      "task_passes": 15,
+      "task_success_rate": 0.625,
+      "answered": 19,
+      "answer_coverage": 0.7916666666666666,
+      "correct_answered": 12,
+      "answer_precision": 0.631578947368421,
+      "wilson_95": [
+        0.42709619037907065,
+        0.7884086656636855
+      ],
+      "synthetic_latency_ms": {
+        "mean": 182.5,
+        "median": 181.5,
+        "p95_linear": 289.69999999999993,
+        "max": 338
+      }
+    },
+    "B": {
+      "requests": 24,
+      "task_passes": 18,
+      "task_success_rate": 0.75,
+      "answered": 18,
+      "answer_coverage": 0.75,
+      "correct_answered": 13,
+      "answer_precision": 0.7222222222222222,
+      "wilson_95": [
+        0.5510017468789357,
+        0.8800079652065766
+      ],
+      "synthetic_latency_ms": {
+        "mean": 245.83333333333334,
+        "median": 245.0,
+        "p95_linear": 378.2499999999999,
+        "max": 430
+      }
+    }
+  },
+  "paired_counts": {
+    "both_pass": 13,
+    "only_A": 2,
+    "only_B": 5,
+    "neither": 4
+  },
+  "paired_bootstrap": {
+    "difference": 0.125,
+    "interval_95_percentile": [
+      -0.08333333333333333,
+      0.3333333333333333
+    ],
+    "replicates": 20000,
+    "seed": 2026,
+    "quantile_method": "linear",
+    "resampling_unit": "paired request row"
+  },
+  "selective": [
+    {
+      "threshold": 0,
+      "answered": 10,
+      "correct_answered": 5,
+      "coverage": 1.0,
+      "answer_precision": 0.5,
+      "selective_risk": 0.5
+    },
+    {
+      "threshold": 0.5,
+      "answered": 7,
+      "correct_answered": 5,
+      "coverage": 0.7,
+      "answer_precision": 0.7142857142857143,
+      "selective_risk": 0.2857142857142857
+    },
+    {
+      "threshold": 0.8,
+      "answered": 4,
+      "correct_answered": 3,
+      "coverage": 0.4,
+      "answer_precision": 0.75,
+      "selective_risk": 0.25
+    },
+    {
+      "threshold": 0.85,
+      "answered": 3,
+      "correct_answered": 2,
+      "coverage": 0.3,
+      "answer_precision": 0.6666666666666666,
+      "selective_risk": 0.33333333333333337
+    },
+    {
+      "threshold": 1,
+      "answered": 0,
+      "correct_answered": 0,
+      "coverage": 0.0,
+      "answer_precision": null,
+      "selective_risk": null
+    }
+  ],
+  "calibration": {
+    "brier": 0.17175,
+    "ece": 0.15500000000000003,
+    "bins": [
+      {
+        "lower": 0.0,
+        "upper": 0.5,
+        "n": 3,
+        "mean_confidence": 0.3,
+        "accuracy": 0.0
+      },
+      {
+        "lower": 0.5,
+        "upper": 0.8,
+        "n": 3,
+        "mean_confidence": 0.6166666666666666,
+        "accuracy": 0.6666666666666666
+      },
+      {
+        "lower": 0.8,
+        "upper": 1.0,
+        "n": 4,
+        "mean_confidence": 0.875,
+        "accuracy": 0.75
+      }
+    ]
+  },
+  "judge": {
+    "tp": 6,
+    "fn": 2,
+    "fp": 1,
+    "tn": 3,
+    "accuracy": 0.75,
+    "precision": 0.8571428571428571,
+    "recall": 0.75
+  },
+  "citations": {
+    "claims": 4,
+    "links": 4,
+    "context_support_fraction": 0.75,
+    "citation_precision": 0.5,
+    "citation_completeness": 0.5
+  }
+}

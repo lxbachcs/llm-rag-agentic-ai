@@ -1,0 +1,582 @@
+[
+  {
+    "id": "R04",
+    "title": [
+      "Attention Is All You Need"
+    ],
+    "authors": [
+      "Vaswani, Ashish",
+      "Shazeer, Noam",
+      "Parmar, Niki",
+      "Uszkoreit, Jakob",
+      "Jones, Llion",
+      "Gomez, Aidan N.",
+      "Kaiser, Lukasz",
+      "Polosukhin, Illia"
+    ],
+    "date": [
+      "2017/06/12"
+    ],
+    "pdf": [
+      "https://arxiv.org/pdf/1706.03762"
+    ]
+  },
+  {
+    "id": "R05",
+    "title": [
+      "Language Models are Few-Shot Learners"
+    ],
+    "authors": [
+      "Brown, Tom B.",
+      "Mann, Benjamin",
+      "Ryder, Nick",
+      "Subbiah, Melanie",
+      "Kaplan, Jared",
+      "Dhariwal, Prafulla",
+      "Neelakantan, Arvind",
+      "Shyam, Pranav",
+      "Sastry, Girish",
+      "Askell, Amanda",
+      "Agarwal, Sandhini",
+      "Herbert-Voss, Ariel",
+      "Krueger, Gretchen",
+      "Henighan, Tom",
+      "Child, Rewon",
+      "Ramesh, Aditya",
+      "Ziegler, Daniel M.",
+      "Wu, Jeffrey",
+      "Winter, Clemens",
+      "Hesse, Christopher",
+      "Chen, Mark",
+      "Sigler, Eric",
+      "Litwin, Mateusz",
+      "Gray, Scott",
+      "Chess, Benjamin",
+      "Clark, Jack",
+      "Berner, Christopher",
+      "McCandlish, Sam",
+      "Radford, Alec",
+      "Sutskever, Ilya",
+      "Amodei, Dario"
+    ],
+    "date": [
+      "2020/05/28"
+    ],
+    "pdf": [
+      "https://arxiv.org/pdf/2005.14165"
+    ]
+  },
+  {
+    "id": "R06",
+    "title": [
+      "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding"
+    ],
+    "authors": [
+      "Devlin, Jacob",
+      "Chang, Ming-Wei",
+      "Lee, Kenton",
+      "Toutanova, Kristina"
+    ],
+    "date": [
+      "2018/10/11"
+    ],
+    "pdf": [
+      "https://arxiv.org/pdf/1810.04805"
+    ]
+  },
+  {
+    "id": "R07",
+    "title": [
+      "Training Compute-Optimal Large Language Models"
+    ],
+    "authors": [
+      "Hoffmann, Jordan",
+      "Borgeaud, Sebastian",
+      "Mensch, Arthur",
+      "Buchatskaya, Elena",
+      "Cai, Trevor",
+      "Rutherford, Eliza",
+      "Casas, Diego de Las",
+      "Hendricks, Lisa Anne",
+      "Welbl, Johannes",
+      "Clark, Aidan",
+      "Hennigan, Tom",
+      "Noland, Eric",
+      "Millican, Katie",
+      "Driessche, George van den",
+      "Damoc, Bogdan",
+      "Guy, Aurelia",
+      "Osindero, Simon",
+      "Simonyan, Karen",
+      "Elsen, Erich",
+      "Rae, Jack W.",
+      "Vinyals, Oriol",
+      "Sifre, Laurent"
+    ],
+    "date": [
+      "2022/03/29"
+    ],
+    "pdf": [
+      "https://arxiv.org/pdf/2203.15556"
+    ]
+  },
+  {
+    "id": "R08",
+    "title": [
+      "Training language models to follow instructions with human feedback"
+    ],
+    "authors": [
+      "Ouyang, Long",
+      "Wu, Jeff",
+      "Jiang, Xu",
+      "Almeida, Diogo",
+      "Wainwright, Carroll L.",
+      "Mishkin, Pamela",
+      "Zhang, Chong",
+      "Agarwal, Sandhini",
+      "Slama, Katarina",
+      "Ray, Alex",
+      "Schulman, John",
+      "Hilton, Jacob",
+      "Kelton, Fraser",
+      "Miller, Luke",
+      "Simens, Maddie",
+      "Askell, Amanda",
+      "Welinder, Peter",
+      "Christiano, Paul",
+      "Leike, Jan",
+      "Lowe, Ryan"
+    ],
+    "date": [
+      "2022/03/04"
+    ],
+    "pdf": [
+      "https://arxiv.org/pdf/2203.02155"
+    ]
+  },
+  {
+    "id": "R09",
+    "title": [
+      "LoRA: Low-Rank Adaptation of Large Language Models"
+    ],
+    "authors": [
+      "Hu, Edward J.",
+      "Shen, Yelong",
+      "Wallis, Phillip",
+      "Allen-Zhu, Zeyuan",
+      "Li, Yuanzhi",
+      "Wang, Shean",
+      "Wang, Lu",
+      "Chen, Weizhu"
+    ],
+    "date": [
+      "2021/06/17"
+    ],
+    "pdf": [
+      "https://arxiv.org/pdf/2106.09685"
+    ]
+  },
+  {
+    "id": "R10",
+    "title": [
+      "Direct Preference Optimization: Your Language Model is Secretly a Reward Model"
+    ],
+    "authors": [
+      "Rafailov, Rafael",
+      "Sharma, Archit",
+      "Mitchell, Eric",
+      "Ermon, Stefano",
+      "Manning, Christopher D.",
+      "Finn, Chelsea"
+    ],
+    "date": [
+      "2023/05/29"
+    ],
+    "pdf": [
+      "https://arxiv.org/pdf/2305.18290"
+    ]
+  },
+  {
+    "id": "R11",
+    "title": [
+      "Dense Passage Retrieval for Open-Domain Question Answering"
+    ],
+    "authors": [
+      "Karpukhin, Vladimir",
+      "Oğuz, Barlas",
+      "Min, Sewon",
+      "Lewis, Patrick",
+      "Wu, Ledell",
+      "Edunov, Sergey",
+      "Chen, Danqi",
+      "Yih, Wen-tau"
+    ],
+    "date": [
+      "2020/04/10"
+    ],
+    "pdf": [
+      "https://arxiv.org/pdf/2004.04906"
+    ]
+  },
+  {
+    "id": "R12",
+    "title": [
+      "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks"
+    ],
+    "authors": [
+      "Reimers, Nils",
+      "Gurevych, Iryna"
+    ],
+    "date": [
+      "2019/08/27"
+    ],
+    "pdf": [
+      "https://arxiv.org/pdf/1908.10084"
+    ]
+  },
+  {
+    "id": "R13",
+    "title": [
+      "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks"
+    ],
+    "authors": [
+      "Lewis, Patrick",
+      "Perez, Ethan",
+      "Piktus, Aleksandra",
+      "Petroni, Fabio",
+      "Karpukhin, Vladimir",
+      "Goyal, Naman",
+      "Küttler, Heinrich",
+      "Lewis, Mike",
+      "Yih, Wen-tau",
+      "Rocktäschel, Tim",
+      "Riedel, Sebastian",
+      "Kiela, Douwe"
+    ],
+    "date": [
+      "2020/05/22"
+    ],
+    "pdf": [
+      "https://arxiv.org/pdf/2005.11401"
+    ]
+  },
+  {
+    "id": "R14",
+    "title": [
+      "Leveraging Passage Retrieval with Generative Models for Open Domain Question Answering"
+    ],
+    "authors": [
+      "Izacard, Gautier",
+      "Grave, Edouard"
+    ],
+    "date": [
+      "2020/07/02"
+    ],
+    "pdf": [
+      "https://arxiv.org/pdf/2007.01282"
+    ]
+  },
+  {
+    "id": "R15",
+    "title": [
+      "Retrieval-Augmented Generation for Large Language Models: A Survey"
+    ],
+    "authors": [
+      "Gao, Yunfan",
+      "Xiong, Yun",
+      "Gao, Xinyu",
+      "Jia, Kangxiang",
+      "Pan, Jinliu",
+      "Bi, Yuxi",
+      "Dai, Yi",
+      "Sun, Jiawei",
+      "Wang, Meng",
+      "Wang, Haofen"
+    ],
+    "date": [
+      "2023/12/18"
+    ],
+    "pdf": [
+      "https://arxiv.org/pdf/2312.10997"
+    ]
+  },
+  {
+    "id": "R16",
+    "title": [
+      "Lost in the Middle: How Language Models Use Long Contexts"
+    ],
+    "authors": [
+      "Liu, Nelson F.",
+      "Lin, Kevin",
+      "Hewitt, John",
+      "Paranjape, Ashwin",
+      "Bevilacqua, Michele",
+      "Petroni, Fabio",
+      "Liang, Percy"
+    ],
+    "date": [
+      "2023/07/06"
+    ],
+    "pdf": [
+      "https://arxiv.org/pdf/2307.03172"
+    ]
+  },
+  {
+    "id": "R17",
+    "title": [
+      "Ragas: Automated Evaluation of Retrieval Augmented Generation"
+    ],
+    "authors": [
+      "Es, Shahul",
+      "James, Jithin",
+      "Espinosa-Anke, Luis",
+      "Schockaert, Steven"
+    ],
+    "date": [
+      "2023/09/26"
+    ],
+    "pdf": [
+      "https://arxiv.org/pdf/2309.15217"
+    ]
+  },
+  {
+    "id": "R18",
+    "title": [
+      "BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models"
+    ],
+    "authors": [
+      "Thakur, Nandan",
+      "Reimers, Nils",
+      "Rücklé, Andreas",
+      "Srivastava, Abhishek",
+      "Gurevych, Iryna"
+    ],
+    "date": [
+      "2021/04/17"
+    ],
+    "pdf": [
+      "https://arxiv.org/pdf/2104.08663"
+    ]
+  },
+  {
+    "id": "R19",
+    "title": [
+      "Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs"
+    ],
+    "authors": [
+      "Malkov, Yu. A.",
+      "Yashunin, D. A."
+    ],
+    "date": [
+      "2016/03/30"
+    ],
+    "pdf": [
+      "https://arxiv.org/pdf/1603.09320"
+    ]
+  },
+  {
+    "id": "R20",
+    "title": [
+      "ReAct: Synergizing Reasoning and Acting in Language Models"
+    ],
+    "authors": [
+      "Yao, Shunyu",
+      "Zhao, Jeffrey",
+      "Yu, Dian",
+      "Du, Nan",
+      "Shafran, Izhak",
+      "Narasimhan, Karthik",
+      "Cao, Yuan"
+    ],
+    "date": [
+      "2022/10/06"
+    ],
+    "pdf": [
+      "https://arxiv.org/pdf/2210.03629"
+    ]
+  },
+  {
+    "id": "R21",
+    "title": [
+      "Toolformer: Language Models Can Teach Themselves to Use Tools"
+    ],
+    "authors": [
+      "Schick, Timo",
+      "Dwivedi-Yu, Jane",
+      "Dessì, Roberto",
+      "Raileanu, Roberta",
+      "Lomeli, Maria",
+      "Zettlemoyer, Luke",
+      "Cancedda, Nicola",
+      "Scialom, Thomas"
+    ],
+    "date": [
+      "2023/02/09"
+    ],
+    "pdf": [
+      "https://arxiv.org/pdf/2302.04761"
+    ]
+  },
+  {
+    "id": "R22",
+    "title": [
+      "Reflexion: Language Agents with Verbal Reinforcement Learning"
+    ],
+    "authors": [
+      "Shinn, Noah",
+      "Cassano, Federico",
+      "Berman, Edward",
+      "Gopinath, Ashwin",
+      "Narasimhan, Karthik",
+      "Yao, Shunyu"
+    ],
+    "date": [
+      "2023/03/20"
+    ],
+    "pdf": [
+      "https://arxiv.org/pdf/2303.11366"
+    ]
+  },
+  {
+    "id": "R23",
+    "title": [
+      "SWE-bench: Can Language Models Resolve Real-World GitHub Issues?"
+    ],
+    "authors": [
+      "Jimenez, Carlos E.",
+      "Yang, John",
+      "Wettig, Alexander",
+      "Yao, Shunyu",
+      "Pei, Kexin",
+      "Press, Ofir",
+      "Narasimhan, Karthik"
+    ],
+    "date": [
+      "2023/10/10"
+    ],
+    "pdf": [
+      "https://arxiv.org/pdf/2310.06770"
+    ]
+  },
+  {
+    "id": "R24",
+    "title": [
+      "Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection"
+    ],
+    "authors": [
+      "Greshake, Kai",
+      "Abdelnabi, Sahar",
+      "Mishra, Shailesh",
+      "Endres, Christoph",
+      "Holz, Thorsten",
+      "Fritz, Mario"
+    ],
+    "date": [
+      "2023/02/23"
+    ],
+    "pdf": [
+      "https://arxiv.org/pdf/2302.12173"
+    ]
+  },
+  {
+    "id": "R25",
+    "title": [
+      "A Survey on Large Language Model based Autonomous Agents"
+    ],
+    "authors": [
+      "Wang, Lei",
+      "Ma, Chen",
+      "Feng, Xueyang",
+      "Zhang, Zeyu",
+      "Yang, Hao",
+      "Zhang, Jingsen",
+      "Chen, Zhiyuan",
+      "Tang, Jiakai",
+      "Chen, Xu",
+      "Lin, Yankai",
+      "Zhao, Wayne Xin",
+      "Wei, Zhewei",
+      "Wen, Ji-Rong"
+    ],
+    "date": [
+      "2023/08/22"
+    ],
+    "pdf": [
+      "https://arxiv.org/pdf/2308.11432"
+    ]
+  },
+  {
+    "id": "R26",
+    "title": [
+      "Neural Models for Information Retrieval"
+    ],
+    "authors": [
+      "Mitra, Bhaskar",
+      "Craswell, Nick"
+    ],
+    "date": [
+      "2017/05/03"
+    ],
+    "pdf": [
+      "https://arxiv.org/pdf/1705.01509"
+    ]
+  },
+  {
+    "id": "R27",
+    "title": [
+      "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection"
+    ],
+    "authors": [
+      "Asai, Akari",
+      "Wu, Zeqiu",
+      "Wang, Yizhong",
+      "Sil, Avirup",
+      "Hajishirzi, Hannaneh"
+    ],
+    "date": [
+      "2023/10/17"
+    ],
+    "pdf": [
+      "https://arxiv.org/pdf/2310.11511"
+    ]
+  },
+  {
+    "id": "R29",
+    "title": [
+      "RoFormer: Enhanced Transformer with Rotary Position Embedding"
+    ],
+    "authors": [
+      "Su, Jianlin",
+      "Lu, Yu",
+      "Pan, Shengfeng",
+      "Murtadha, Ahmed",
+      "Wen, Bo",
+      "Liu, Yunfeng"
+    ],
+    "date": [
+      "2021/04/20"
+    ],
+    "pdf": [
+      "https://arxiv.org/pdf/2104.09864"
+    ]
+  },
+  {
+    "id": "R30",
+    "title": [
+      "FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness"
+    ],
+    "authors": [
+      "Dao, Tri",
+      "Fu, Daniel Y.",
+      "Ermon, Stefano",
+      "Rudra, Atri",
+      "Ré, Christopher"
+    ],
+    "date": [
+      "2022/05/27"
+    ],
+    "pdf": [
+      "https://arxiv.org/pdf/2205.14135"
+    ]
+  }
+]

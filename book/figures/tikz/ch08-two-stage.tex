@@ -1,0 +1,37 @@
+% Two-stage retrieval: dual-encoder candidates, then cross-encoder reranking.
+\begin{tikzpicture}[x=1cm,y=1cm,
+  vec/.style={minimum width=0.24cm,minimum height=0.24cm,inner sep=0pt,draw=white,line width=0.4pt},
+  stagehead/.style={font=\footnotesize\bfseries,text=figInk,anchor=north west},
+  note/.style={font=\scriptsize,text=figMuted,align=left,anchor=south west}]
+\node[inbox,text width=1.05cm] (q) at (0,0) {Query};
+% stage 1
+\node[modelbox,text width=1.45cm,font=\footnotesize] (qe) at (2.2,0) {query\\encoder};
+\foreach \j in {0,...,4}{\pgfmathsetmacro{\s}{30+mod(17*\j,55)}\node[vec,fill=figPlum!\s!white] (qv\j) at (3.5+0.24*\j,0) {};}
+\node[font=\scriptsize,text=figMuted,above=1pt] at (qv2.north) {$q$};
+\begin{scope}[shift={(5.3,0.72)}]
+\foreach \i in {0,...,6}{\foreach \j in {0,...,4}{\pgfmathsetmacro{\s}{15+mod(7*\i+13*\j+5*\i*\j,55)}
+  \node[vec,fill=figOchre!\s!white] at (0.24*\j,-0.24*\i) {};}}
+\end{scope}
+\node[font=\scriptsize,text=figMuted,align=center,anchor=north] at (5.78,-0.9) {passage vectors\\[-1pt](precomputed)};
+\draw[flow] (q)--(qe);
+\draw[flow] (qe)--(3.35,0);
+\draw[flow] (4.6,0)--node[lbl,below=2pt]{$q^{\mathsf T}p$}(5.15,0);
+\node[databox,text width=1.55cm,font=\footnotesize] (cand) at (8.0,0) {top-$k$\\candidates};
+\draw[flow] (6.4,0)--(cand);
+% stage 2
+\node[modelbox,text width=1.95cm,font=\footnotesize] (ce) at (10.4,0) {reads (query,\\passage) jointly};
+\draw[flow] (cand)--(ce);
+\node[outbox,text width=1.2cm,font=\footnotesize] (out) at (12.65,0) {reranked\\list};
+\draw[flow] (ce)--(out);
+% zones and labels
+\begin{scope}[on background layer]
+\draw[zone] (1.2,1.95) rectangle (6.85,-1.95);
+\draw[zone] (9.2,1.95) rectangle (13.5,-1.95);
+\end{scope}
+\node[stagehead] at (1.3,1.9) {Stage 1: dual encoder};
+\node[stagehead] at (9.3,1.9) {Stage 2: cross encoder};
+\node[note] at (1.3,-1.9) {Cheap per passage;\\[-1pt]whole corpus.\\[-1pt]\textbf{Goal: recall}};
+\node[note] at (9.3,-1.9) {Costly per pair; only $k$ pairs.\\[-1pt]\textbf{Goal: best evidence first}};
+\node[riskbox,font=\scriptsize,text width=4.6cm,anchor=north] at (8.0,-2.25) {A relevant passage missing from the candidates cannot be recovered by reranking.};
+\draw[riskflow,dashed] (cand.south)--(8.0,-2.25);
+\end{tikzpicture}

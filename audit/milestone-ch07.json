@@ -1,0 +1,25 @@
+{
+  "milestone": "Chapters 1\u20137 first draft",
+  "complete_book": false,
+  "chapters": 7,
+  "active_parts": [
+    "Large Language Models",
+    "Retrieval-Augmented Generation"
+  ],
+  "planned_third_part": "Agentic AI",
+  "exercises": 140,
+  "reference_documents": 30,
+  "tests_passed": 23,
+  "pdfs": [
+    {
+      "path": "output/pdf/llm-rag-agentic-ai.pdf",
+      "pages": 190,
+      "sha256": "5aeac10703a7ab653ecc8ed46a7761e4ef960c1998ecc21d3667eeca682a618b"
+    },
+    {
+      "path": "output/pdf/companion-solutions.pdf",
+      "pages": 23,
+      "sha256": "77eafb80da5403aa39d02ba1de5e5ed7578aa844e412da7d069563a99db04184"
+    }
+  ]
+}

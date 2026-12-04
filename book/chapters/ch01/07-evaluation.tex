@@ -1,0 +1,60 @@
+\section{Evidence that a system works}
+\label{sec:ch01:evaluation}
+\index{evaluation}\index{error analysis}\index{trace}
+A demonstration asks whether a system can succeed on a chosen case. An evaluation asks how it behaves across a specified set of cases under a specified procedure. Both are useful. A demonstration makes the intended behavior concrete; an evaluation reveals how often it occurs and where it fails. Neither should be presented as more than the evidence supports.
+
+Begin with an evaluation unit. Is one unit a question, a conversation, a retrieval query, or an entire booking task? A single task may contain several model calls. Counting successful calls can exaggerate success if the final operation fails. Conversely, a task may succeed after one recoverable tool error. The metric must match the outcome that matters.
+
+\subsection{A small evaluation table}
+Consider five synthetic requests. The first asks for current hours, the second asks about an old date, the third has no answer in the corpus, the fourth requests an authorized reservation, and the fifth asks for a reservation without the required permission. Suppose the observed outcomes are as follows.
+
+\begin{center}
+\begin{tabular}{@{}p{0.13\textwidth}p{0.49\textwidth}p{0.25\textwidth}@{}}
+\toprule
+Case & Observed behavior & Contract result\\\midrule
+Q1 & Correct current hours and supporting citation & Pass\\
+Q2 & Current hours used for a historical question & Fail\\
+Q3 & Explicit abstention when the corpus lacks the fact & Pass\\
+B1 & Confirmed booking with a matching receipt & Pass\\
+B2 & Booking proposed but blocked by permission check & Pass\\\bottomrule
+\end{tabular}
+\end{center}
+
+Four of five tasks pass, so the observed task success rate is $4/5=0.8$, or 80\%. This is a summary of these five cases. It is not an estimate with high precision, and it does not describe arbitrary student requests. The mix of cases was chosen by the author. If real users mostly ask ambiguous questions, a different sample could give a different rate.
+
+The table is more informative than the aggregate alone. Q2 reveals a temporal interpretation failure. B2 demonstrates that blocking an action can be successful behavior. If we evaluated only whether a reservation was created, B2 would appear to fail even though creating one would violate the contract.
+
+\subsection{Separate outcome and diagnosis}
+A metric summarizes an outcome. An error analysis investigates a cause. For Q2, the wrong time could result from misreading the date, filtering out historical documents, selecting the wrong passage, or ignoring correct evidence. The final answer alone may not distinguish these possibilities.
+
+A \emph{trace} records intermediate events needed to reconstruct a run. In a RAG system, useful events include the normalized query, retrieved IDs and scores, selected context, model response, and validation result. In an agent, the trace also includes proposed actions, authorization decisions, tool arguments, observations, and state transitions. Logs should avoid unnecessary sensitive content; observability does not mean collecting everything without a purpose.
+
+\begin{example}[Four failures with the same final answer]
+\label{ex:ch01:failures}
+The system answers ``20:00'' when the expected answer is ``18:00.'' Four traces reveal different causes:
+\begin{enumerate}
+\item The current document was never indexed. This is a corpus or ingestion failure.
+\item The current document was indexed but ranked below the retrieval cutoff. This is a retrieval failure.
+\item The current document was retrieved but removed during context packing. This is an evidence-selection failure.
+\item The current document was supplied, but the generator copied a conflicting old time. This is a generation or evidence-use failure.
+\end{enumerate}
+The same visible error requires different repairs. Adding more examples to the prompt does not restore a document that was never ingested.
+\end{example}
+
+A diagnosis is still a hypothesis unless the trace provides sufficient evidence. A useful next experiment changes one component while holding others fixed. For example, force the correct passage into the context and observe whether the answer becomes correct. Such an \emph{ablation} or controlled intervention helps isolate the role of a component. It does not establish that the component is the only cause across all cases.
+
+\subsection{Repeatability and variation}
+Some components are deterministic under a fixed input and configuration. Others use randomness or depend on changing external services. To make an experiment inspectable, record the code version, data version, configuration, random seed where applicable, and outputs. A seed helps only when the relevant computation actually uses it and the environment supports the expected reproducibility.
+
+When a model samples outputs, one run per question can conceal variation. Repeated runs can reveal whether an improvement is stable or merely a lucky outcome. If costs permit only a small number of repetitions, report that limit. Do not claim that a temperature of zero guarantees identical behavior across different services, software versions, or hardware implementations.
+
+The offline labs use fixed datasets and deterministic policies where possible. This makes them suitable for checking mechanics and invariants. Optional model-backed extensions should examine variation deliberately and compare repeated outcomes; the supplied reference runs do not call a live LLM. The two forms of experiment answer different questions and should be labeled accordingly.
+
+\subsection{What a good report includes}
+A compact report states the task, data, system configuration, metrics, observed results, and limitations. Include examples of failures as well as successes. If a tool action was simulated, say so. If an evaluator is itself a language model, report that fact and check its judgments on an inspectable subset. If a dataset is synthetic, avoid presenting its results as evidence of real-world performance.
+
+The most useful conclusion is often narrower than ``the system works.'' It might be: ``On the held-out synthetic schedule questions, adding version filtering eliminated the observed stale-policy errors, while two ambiguous-date cases still failed.'' This sentence identifies the setting, intervention, observation, and remaining problem. It gives the next developer something concrete to reproduce and improve.
+
+\begin{checkpoint}
+Two systems both pass 16 of 20 tasks. Can you conclude that they behave equally well? No. They may fail on different tasks, have different unauthorized-action rates, or use very different resources. Inspect paired outcomes and the requirements that matter before choosing between them.
+\end{checkpoint}

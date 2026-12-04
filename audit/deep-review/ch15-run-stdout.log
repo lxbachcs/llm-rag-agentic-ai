@@ -1,0 +1,26 @@
+{
+  "retrieval_only": {
+    "passed": 10,
+    "total": 18,
+    "verified_bookings": 0,
+    "records": 0
+  },
+  "integrated": {
+    "passed": 18,
+    "total": 18,
+    "verified_bookings": 3,
+    "records": 4
+  },
+  "without_reconciliation": {
+    "passed": 16,
+    "total": 18,
+    "verified_bookings": 1,
+    "records": 3
+  },
+  "zero_evidence_budget": {
+    "passed": 3,
+    "total": 18,
+    "verified_bookings": 0,
+    "records": 0
+  }
+}

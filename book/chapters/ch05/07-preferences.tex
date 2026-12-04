@@ -1,0 +1,61 @@
+\section{Learning from comparisons and rewards}
+\index{preference learning}\index{reward model}\index{RLHF}\index{reward hacking}
+Writing a perfect target response can be difficult. Comparing two candidate responses may be easier: one is clearer, follows the requested format, or handles missing evidence more responsibly. A preference dataset contains a prompt $x$, a preferred response $y_w$, and a dispreferred response $y_l$, together with the conditions under which the judgment was made.
+
+A comparison is not an absolute certificate. The preferred answer can still be wrong. The judgment might concern style while ignoring factual accuracy. The candidates may differ in several ways, making the reason for the preference ambiguous. Define the rubric and record enough context to understand what the label means.
+
+\subsection{A simple probabilistic preference model}
+Let $r_\phi(x,y)$ be a learned scalar score for a prompt--response pair. A Bradley--Terry model represents the probability that $y_a$ is preferred to $y_b$ as
+\begin{equation}
+P(y_a\succ y_b\mid x)=\sigma\big(r_\phi(x,y_a)-r_\phi(x,y_b)\big),
+\qquad \sigma(u)=\frac{1}{1+e^{-u}}.
+\label{eq:ch05:bt}
+\end{equation}
+The score difference matters. Adding the same constant to both scores changes neither the probability nor the relative judgment.
+
+\begin{example}[From score difference to preference probability]
+Suppose one response receives score two and another score one. The predicted preference probability is $\sigma(1)\approx0.7311$. Scores 102 and 101 give the same probability. If the scores are equal, the model predicts 0.5. These numbers model comparative labels under the scoring assumptions; they are not calibrated probabilities that a response is factually correct.
+\end{example}
+
+For an observed preferred pair, the negative log-likelihood loss is
+\[
+L_R=-\log\sigma\big(r_\phi(x,y_w)-r_\phi(x,y_l)\big).
+\]
+Minimizing it encourages a positive score difference for the labeled preference. With many judgments, the model must reconcile noise, disagreement, and the limits of its function class. Some preferences can be cyclic or depend on user context that is absent from the input; a single scalar score cannot perfectly represent every possible comparison pattern.
+
+\subsection{Design the annotation task}
+A useful rubric separates criteria that are easy to conflate. For Northbridge, annotators might first check whether each factual claim is supported by the supplied policy, then whether the answer resolves the question, and then whether the wording is clear. If an answer is unsupported, its polished tone should not erase that failure.
+
+Blind the order of candidates where practical, include cases with no acceptable response, and measure disagreement on a shared sample. If people disagree because a policy is ambiguous, adjudicating or improving the source may be more appropriate than forcing an arbitrary label. A response selected by another model is model-generated feedback; describe it as such rather than calling it a human judgment.
+
+Candidate generation affects the comparison distribution. If every rejected candidate is obviously nonsensical, the learned distinction may not transfer to subtle but plausible errors. Include realistic alternatives such as a correct answer with an obsolete date, a supported but incomplete answer, or a confident action claim without a receipt. Keep evaluation examples separate from those used to generate and train on preferences.
+
+\subsection{From a reward model to a policy objective}
+A language model can be viewed as a policy $\pi_\theta(y\mid x)$ over complete responses. In a common reinforcement-learning-from-human-feedback formulation, a learned reward model scores generated responses, and policy optimization balances reward against deviation from a reference model~\cite{instructgpt,dpo}. For one prompt, consider
+\begin{equation}
+J(\pi)=\E_{y\sim\pi}[r(x,y)]
+-\beta D_{\mathrm{KL}}\big(\pi(\cdot\mid x)\|\pi_{\mathrm{ref}}(\cdot\mid x)\big),
+\quad \beta>0.
+\label{eq:ch05:reward-kl}
+\end{equation}
+The reference supplies a distribution to stay near. The KL term penalizes moving probability mass in ways that differ from that distribution. Its purpose and scale must be interpreted together with the reward's scale; multiplying all rewards by a constant changes the balance unless $\beta$ changes correspondingly.
+
+For a fixed finite response set, a differentiable policy with positive probabilities, and rewards independent of $\theta$, differentiating the finite sum gives the score-function identity
+\[
+\nabla_\theta\E_{y\sim\pi_\theta}[r(y)]
+=\E_{y\sim\pi_\theta}[r(y)\nabla_\theta\log\pi_\theta(y)].
+\]
+The expectation is approximated with sampled responses. Intuitively, each sampled response changes its own log probability in proportion to its reward: a positive reward pushes it up, a negative reward pushes it down, and high-reward responses gain the most. Subtracting a baseline independent of the sampled response can reduce variance without changing this expectation, under the usual differentiability and support conditions.
+
+Practical policy optimization uses additional machinery to control unstable updates and estimate useful learning signals. The original InstructGPT work used a pipeline with demonstrations, comparisons, and reinforcement learning~\cite{instructgpt}. We use that historical pipeline to explain the stages, not to claim that every contemporary model follows the same recipe or that implementing the one-line identity reproduces its results.
+
+\subsection{A reward can be optimized in the wrong way}
+If a reward model mistakenly favors long answers, policy optimization can increase length without improving usefulness. If it associates confidence with correctness, the model may become more assertive. If a superficial phrase correlates with positive labels, repeating the phrase may raise the score. These are examples of exploiting a proxy rather than meeting the underlying requirement, often called reward hacking.
+
+The concern is especially acute when the policy explores responses unlike those on which the reward model was trained. A reference penalty can limit some distribution shift, but it is not a proof that the reward remains valid or that every output is acceptable. Evaluate generated behavior with checks that are independent of the optimized score.
+
+\begin{example}[A booking reward that misses the action]
+Suppose a scoring rubric rewards the phrase ``Your reservation is confirmed'' because it often appears in successful examples. A policy can learn to say the phrase without issuing a booking call. The external task still failed. A stronger evaluation checks a reservation receipt and the authorized state transition; preference labels about wording alone cannot establish that an action occurred.
+\end{example}
+
+The same separation matters for source-grounded answers. A preference for answers containing citations can encourage citation-shaped text. Evidence support requires checking that the cited source exists, was available to the system, and supports the claim. Later chapters make these checks part of retrieval and agent evaluation.

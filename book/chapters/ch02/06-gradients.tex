@@ -1,0 +1,100 @@
+\section{Derivatives and gradients for learning}
+\label{sec:ch02:gradients}
+\index{derivative}\index{gradient}\index{chain rule}\index{backpropagation}
+Training needs a way to decide how parameters should change. For a differentiable scalar function $f(w)$, the derivative $f'(w)$ measures the local rate of change of the output with respect to the input. More precisely, when the limit exists,
+\[
+f'(w)=\lim_{h\to0}\frac{f(w+h)-f(w)}{h}.
+\]
+For a small change $\Delta w$, the linear approximation is $f(w+\Delta w)\approx f(w)+f'(w)\Delta w$. The approximation is local; a large step can behave differently.
+
+For $f(w)=w^2$, the derivative is $2w$. At $w=3$, increasing $w$ by $0.01$ changes the linear approximation by $6(0.01)=0.06$. The exact change is $(3.01)^2-9=0.0601$. The small difference is the quadratic term omitted by the approximation.
+
+For a scalar-valued function of several parameters, the \emph{gradient} collects its partial derivatives:
+\[
+\nabla L(\theta)=\begin{bmatrix}
+\partial L/\partial\theta_1\\\vdots\\\partial L/\partial\theta_d
+\end{bmatrix}.
+\]
+A partial derivative changes one coordinate while holding the others fixed. The local approximation becomes
+\[
+L(\theta+\Delta\theta)\approx L(\theta)+\nabla L(\theta)^\mathsf T\Delta\theta.
+\]
+The negative gradient is a direction of steepest local decrease under a Euclidean step-size constraint, provided the gradient is nonzero. This is a local statement, not a promise of finding the best possible parameter setting.
+
+\subsection{The chain rule follows the computation}
+If $z=g(w)$ and $L=f(z)$, the chain rule gives
+\[
+\frac{dL}{dw}=\frac{dL}{dz}\frac{dz}{dw}.
+\]
+A model can contain many intermediate operations. The chain rule lets us combine their local derivatives. \emph{Backpropagation} is an efficient procedure for propagating these derivative contributions backward through the computation graph, reusing intermediate values. It computes derivatives; an optimizer decides how to use them.
+
+For multiple paths, contributions add. If a parameter affects two intermediate values that both affect the loss, its total derivative includes both paths. This is why shared parameters, such as an embedding used at several token positions, receive accumulated gradients rather than one arbitrary position's contribution.
+
+\begin{example}[A scalar computational chain]
+Let $z=2w+1$ and $L=z^2$. Then $dL/dz=2z$ and $dz/dw=2$, giving $dL/dw=4z=8w+4$. At $w=0$, the gradient is four. A step of $-0.1$ changes $w$ to $-0.1$ and the loss from one to $0.8^2=0.64$. The linear prediction would be $1+4(-0.1)=0.6$, close but not exact.
+\end{example}
+
+\subsection{The softmax cross-entropy gradient}
+For one observed class $y$, substitute softmax into negative log likelihood:
+\[
+\ell(\vect{z},y)
+=-z_y+\log\left(\sum_{r=1}^{K}e^{z_r}\right).
+\]
+Differentiate with respect to logit $z_j$. The first term contributes $-1$ if $j=y$ and zero otherwise. The second contributes $e^{z_j}/\sum_r e^{z_r}=p_j$. Therefore
+\begin{equation}
+\frac{\partial\ell}{\partial z_j}=p_j-\mathbf1\{j=y\}.
+\label{eq:ch02:softmax-gradient}
+\end{equation}
+The notation $\mathbf1\{\cdot\}$ is one when its condition is true and zero otherwise. With a one-hot target vector, the gradient is simply $\vect{p}-\vect{y}$: prediction minus target. If the model already assigns probability near one to the observed class, every entry is near zero and the update is small; a confident wrong prediction produces large entries.
+
+\begin{example}[Interpreting the update direction]
+For logits $(2,1,0)$ and observed class two, the probability vector is approximately $(0.665241,0.244728,0.090031)$, so the gradient is
+\[
+(0.665241,-0.755272,0.090031).
+\]
+A negative-gradient step reduces the first and third logits and increases the second. The gradient entries sum to zero, consistent with softmax's invariance to adding the same constant to all logits.
+\end{example}
+
+The gradient is with respect to logits, which may themselves depend on weights and inputs. For a row-vector model $\vect{z}^{\mathsf T}=\vect{x}^{\mathsf T}W+\vect{b}^{\mathsf T}$, logit $j$ is $z_j=\sum_i x_iW_{ij}+b_j$, so $\partial z_j/\partial W_{ij}=x_i$ and $W_{ij}$ affects no other logit. The chain rule gives
+\[
+\frac{\partial\ell}{\partial W_{ij}}=x_i(p_j-y_j).
+\]
+For a batch $X\in\R^{n\times d}$, predictions $P\in\R^{n\times K}$, and one-hot targets $Y$ of the same shape, the gradients of mean loss are
+\begin{equation}
+\nabla_W L=\frac1n X^\mathsf T(P-Y),\qquad
+\nabla_{\vect{b}}L=\frac1n\sum_{i=1}^{n}(\vect{p}_i-\vect{y}_i).
+\label{eq:ch02:batch-gradient}
+\end{equation}
+The weight gradient has shape $d\times K$, matching $W$. The bias gradient has $K$ entries. Checking these shapes catches a common transpose error, although a numerical check is still valuable.
+
+\subsection{A complete binary update}
+For binary logistic regression with target $y\in\{0,1\}$, score $z=wx+b$, and probability $p=\sigma(z)$, the log loss is
+\[
+\ell=-y\log p-(1-y)\log(1-p).
+\]
+Differentiating yields $\partial\ell/\partial z=p-y$, so
+\[
+\frac{\partial\ell}{\partial w}=(p-y)x,\qquad
+\frac{\partial\ell}{\partial b}=p-y.
+\]
+This is the binary analogue of the softmax result. The signs are determined by both the prediction error and the input coordinate.
+
+\begin{example}[One gradient step by hand]
+\label{ex:ch02:update}
+Take $x=2$, $y=1$, $w=0$, and $b=0$. Then $z=0$, $p=0.5$, and $\ell=\log2\approx0.693147$. The gradients are $-1$ for $w$ and $-0.5$ for $b$. With step size $\eta=0.1$, the update gives
+\[
+w_{\mathrm{new}}=0-0.1(-1)=0.1,\qquad
+b_{\mathrm{new}}=0-0.1(-0.5)=0.05.
+\]
+The new score is $0.1(2)+0.05=0.25$, the new probability is approximately $0.562177$, and the loss falls to about $0.575939$. This demonstrates a decrease on this example, not convergence on a dataset.
+\end{example}
+
+\subsection{Checking a derivative numerically}
+A central finite difference approximates a derivative by
+\[
+\frac{\partial L}{\partial\theta_j}
+\approx\frac{L(\theta+h\vect{e}_j)-L(\theta-h\vect{e}_j)}{2h},
+\]
+where $\vect{e}_j$ is the coordinate vector with a one in position $j$. Compare this value to the analytic derivative on a small deterministic example. A moderate $h$, such as $10^{-5}$ in a well-scaled double-precision example, is often useful; it is not a universal constant.
+
+Too large a step introduces approximation error. Too small a step subtracts nearly equal floating-point values and can amplify roundoff. Nondifferentiable operations and stochastic layers require additional care. The lab uses a smooth, deterministic objective so that a failed gradient check is meaningful evidence of an implementation problem.

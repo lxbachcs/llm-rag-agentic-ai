@@ -1,0 +1,39 @@
+\section{Represent queries and passages in a shared space}
+\index{dense retrieval}\index{dual encoder}\index{bi-encoder}
+A dense retriever represents a query and each candidate passage by vectors of a fixed width. A similarity function then scores the pair. Unlike a sparse lexical vector with one coordinate per term, a dense vector usually has many nonzero coordinates whose meanings are learned jointly rather than assigned to visible words.
+
+Let $f_\theta(q)\in\R^d$ encode a query and $g_\phi(p)\in\R^d$ encode a passage. A simple score is
+\[
+s(q,p)=f_\theta(q)^\mathsf T g_\phi(p).
+\]
+The query and passage encoders may share parameters or have separate parameters. They must produce compatible representations under the scoring rule. Equal vector widths alone do not establish that compatibility.
+
+\subsection{Why separate encoders help retrieval}
+A dual encoder, also called a bi-encoder, processes the query and passage independently before comparing their vectors. This allows passage vectors to be computed ahead of time. At query time, the application encodes the new query and searches the stored vectors. Dense Passage Retrieval uses this decomposable structure for open-domain question answering~\cite{dpr}.
+
+The efficiency comes with a restriction. The passage vector is computed without knowing the current query, so a fixed representation must support many possible questions about that passage. A detailed relationship between one query phrase and one passage phrase may be compressed into the representation. Later we compare this with a cross encoder, which processes the pair jointly.
+
+\begin{example}[Two expressions of one request]
+A query encoder maps ``renew my loan'' to a vector. A passage encoder maps ``extend a borrowing period'' to another. Training can encourage the pair to have a high score when the passage answers the query. The relation is learned from data and an objective; it does not follow merely from storing vectors in the same database.
+\end{example}
+
+\subsection{Pooling and formatting are part of the encoder}
+A Transformer produces token-level states. A retrieval encoder needs a passage-level representation, perhaps through a designated token, masked mean pooling, or another learned aggregation. The pooling rule and any projection or normalization are part of the model definition. Changing them while retaining an old index can change what the coordinates mean.
+
+Sentence-BERT demonstrates how sentence-level training and independent encodings can support efficient semantic comparison~\cite{sbert}. A sentence-similarity model and a query-to-passage retriever nevertheless need not optimize the same relation. Two sentences can be paraphrases, while a question and its answer usually are not. Match the training objective and input formatting to the intended retrieval task.
+
+Some encoders distinguish query and document inputs through different parameters or specified prefixes. If a particular model was trained with such conventions, preserve them in both indexing and querying. This book does not prescribe a current vendor template; the invariant is that the deployed representation should match the model's documented training and usage conditions.
+
+\subsection{A vector is not an explanation}
+A high similarity score says that two representations align under the chosen metric. It does not expose a complete semantic justification. Individual coordinates generally cannot be read as simple labels such as ``library'' or ``permission.'' A projection into two dimensions can illustrate a pattern, but it discards information and can distort distances.
+
+Our lab deliberately uses interpretable-looking three-dimensional vectors to make arithmetic possible. These numbers were authored, not learned from text. Their arrangement cannot establish that a real encoder recognizes a synonym, understands a negation, or generalizes across languages. Keep the geometric lesson separate from a capability claim.
+
+\subsection{Relevance has conditions that similarity can miss}
+Consider two passages: ``Students may reserve seven days ahead'' and ``Staff may reserve thirty days ahead.'' Both discuss the same topic and may receive similar representations. For a student asking about the current rule, only one is governing evidence. Audience, time, permissions, and exact identifiers can be decisive even when the prose is semantically close.
+
+Use metadata and later support checks to preserve those conditions. Dense retrieval is a candidate-finding mechanism, not an authority detector. If an encoder frequently confuses such cases, inspect its training examples and evaluate appropriate hard negatives, but do not remove application-level eligibility checks.
+
+\begin{checkpoint}
+For a dense retrieval system, identify the query encoder, passage encoder, pooling, normalization, input conventions, similarity function, and index version. ``We use embeddings'' leaves every one of these choices unresolved.
+\end{checkpoint}

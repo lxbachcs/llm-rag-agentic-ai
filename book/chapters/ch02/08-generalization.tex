@@ -1,0 +1,42 @@
+\section{Generalization, leakage, and uncertainty}
+\label{sec:ch02:generalization}
+\index{data leakage}\index{distribution shift}\index{overfitting}\index{uncertainty}
+Training fits a procedure to observed examples. The practical question is how it behaves on the inputs that matter later. Let $P_{\mathrm{task}}$ denote a distribution over input--target pairs for the intended task. The expected loss, or risk, is
+\[
+R(\theta)=\E_{(X,Y)\sim P_{\mathrm{task}}}[-\log p_\theta(Y\mid X)].
+\]
+We usually cannot calculate this expectation exactly because the task distribution is unknown and potentially changing. A held-out sample gives an estimate under assumptions about how that sample was collected.
+
+The empirical training loss and expected task risk are different quantities. A flexible model can memorize details of a finite training set without learning behavior that transfers. \emph{Overfitting} describes such a mismatch between fitting observed data and performing on relevant new data. \emph{Underfitting} refers to a model or training procedure that fails to capture important structure even in the training data.
+
+These terms describe patterns of behavior, not labels that can be assigned from one loss value. High training and development (validation) losses may suggest underfitting, poor features, noisy labels, or an optimization problem. Low training loss and high development loss suggest a generalization gap, but investigating leakage, shifts, and data quality is still necessary.
+
+\subsection{Choose the split to match the claim}
+A random row split can be appropriate when examples are sampled independently from a stable target distribution. It is inadequate when related rows must stay together. If several paraphrases come from the same underlying policy question, splitting them across training and test can make the task artificially easy. If the goal is to serve new institutions, testing on new queries from the same institution does not establish that broader ability.
+
+Use a group split when examples share an entity, source document, user, or template that should not cross the boundary. Use a temporal split when the intended claim concerns future inputs after a training cutoff. Neither split is automatically best for every application. State the deployment question and construct an evaluation that approximates it.
+
+\begin{example}[A hidden duplicate]
+A training set contains ``At what time does East Library close on Friday?'' A test set contains ``When is Friday closing time at East Library?'' If both were generated from the same synthetic answer record, their labels are not independent evidence of a new policy capability. For a paraphrase-robustness test this overlap may be intentional. For a test of unseen policy facts it defeats the intended split. The evaluation claim determines whether the overlap is acceptable.
+\end{example}
+
+Preprocessing can leak information too. Fitting a vocabulary, normalization rule, feature scaler, or deduplication threshold on all data can allow test-set information to influence the procedure. Some unsupervised corpus construction may be legitimately available at deployment, but that availability must be part of the experimental setting. Do not hide the choice under the phrase ``only preprocessing.''
+
+\subsection{Distribution shift}
+A \emph{distribution shift} occurs when the data encountered in evaluation or deployment differs from the distribution used to develop the system. The shift can concern language, document style, topics, user behavior, class proportions, or the relation between inputs and targets. A model trained on short English requests may struggle with long mixed-language requests. A retrieval system developed on clean text may fail on scanned tables.
+
+A score on one distribution cannot by itself predict performance under every shift. Evaluate plausible subgroups and stress cases, and document what remains untested. In the Northbridge project, we can vary wording, dates, policy versions, and missing evidence independently. Those synthetic interventions clarify mechanisms, while a real deployment would require representative user data and appropriate governance.
+
+\subsection{Finite samples and sampling uncertainty}
+Suppose $n$ independent, identically distributed tasks have success indicators $Y_i$ with success probability $p$. The observed success rate is $\widehat p=n^{-1}\sum_iY_i$. Its standard deviation under the model is
+\[
+\sqrt{\frac{p(1-p)}{n}}.
+\]
+Replacing $p$ by $\widehat p$ gives a common estimated standard error. For $\widehat p=0.8$ and $n=100$, it is $0.04$. This is not a guarantee that the true rate lies within four percentage points; it describes the scale of sampling variation under the stated assumptions.
+
+The worst-case Bernoulli variance is $1/4$, so the standard error is at most $1/(2\sqrt n)$ under independent sampling. Quadrupling the sample size halves this bound. Merely adding more copies of the same task does not create the same amount of independent information. Chapter 11 develops intervals and paired comparisons with their limitations.
+
+\subsection{Different sources of uncertainty}
+Uncertainty can arise from limited data, ambiguous inputs, stochastic model output, noisy observations, or an incomplete corpus. A scalar confidence score does not automatically distinguish these sources. If the user omitted a date, more random samples from the same prompt may not resolve the missing input. If a tool response was lost, a better language model may not reveal whether the operation completed.
+
+Choose a response that addresses the uncertainty's source. Ask for missing information, retrieve a more authoritative record, repeat a stochastic experiment when appropriate, or query operation status. Quantifying uncertainty is useful only when its interpretation is connected to the task and available evidence.

@@ -1,0 +1,36 @@
+% BPE merges on the four-word teaching vocabulary (Example 3.x).
+\begin{tikzpicture}[x=1cm,y=1cm,
+  steplbl/.style={font=\scriptsize,text=figInk,anchor=east,align=right},
+  word/.style={font=\scriptsize\bfseries,text=figMuted}]
+\newcommand{\tokrow}[3]{% x, y, comma list of token/style
+  \begin{scope}[start chain=going right,node distance=1.6pt]
+  \foreach \t/\s [count=\k] in {#3}{%
+    \ifnum\k=1 \node[\s,on chain,anchor=west] at (#1,#2) {\t};\else\node[\s,on chain] {\t};\fi}
+  \end{scope}}
+% column headers
+\foreach \x/\w in {0/booking ($\times3$),4.55/booked ($\times2$),8.2/room ($\times3$)}{\node[word,anchor=west] at (\x,0.55) {\w};}
+% rows
+\foreach \y/\l in {0/{start},-0.85/{merge 1: \code{o+o}},-1.7/{merge 2: \code{b+oo}},-2.55/{merge 3: \code{boo+k}},-3.4/{merges 4--6}}{\node[steplbl] at (-0.25,\y) {\l};}
+\tokrow{0}{0}{b/tok,o/tok,o/tok,k/tok,i/tok,n/tok,g/tok}
+\tokrow{4.55}{0}{b/tok,o/tok,o/tok,k/tok,e/tok,d/tok}
+\tokrow{8.2}{0}{r/tok,o/tok,o/tok,m/tok}
+\tokrow{0}{-0.85}{b/tok,oo/newtok,k/tok,i/tok,n/tok,g/tok}
+\tokrow{4.55}{-0.85}{b/tok,oo/newtok,k/tok,e/tok,d/tok}
+\tokrow{8.2}{-0.85}{r/tok,oo/newtok,m/tok}
+\tokrow{0}{-1.7}{boo/newtok,k/tok,i/tok,n/tok,g/tok}
+\tokrow{4.55}{-1.7}{boo/newtok,k/tok,e/tok,d/tok}
+\tokrow{8.2}{-1.7}{r/tok,oo/tok,m/tok}
+\tokrow{0}{-2.55}{book/newtok,i/tok,n/tok,g/tok}
+\tokrow{4.55}{-2.55}{book/newtok,e/tok,d/tok}
+\tokrow{8.2}{-2.55}{r/tok,oo/tok,m/tok}
+\tokrow{0}{-3.4}{booking/newtok}
+\tokrow{4.55}{-3.4}{book/tok,e/tok,d/tok}
+\tokrow{8.2}{-3.4}{r/tok,oo/tok,m/tok}
+% token counts
+\node[font=\scriptsize,text=figMuted,anchor=west,align=left] at (10.62,0) {61};
+\node[font=\scriptsize,text=figMuted,anchor=west] at (10.62,-0.85) {49};
+\node[font=\scriptsize,text=figMuted,anchor=west] at (10.62,-1.7) {40};
+\node[font=\scriptsize,text=figMuted,anchor=west] at (10.62,-2.55) {31};
+\node[font=\scriptsize,text=figMuted,anchor=west] at (10.62,-3.4) {22};
+\node[word,anchor=west,align=left] at (10.5,0.55) {tokens};
+\end{tikzpicture}

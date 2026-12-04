@@ -1,0 +1,39 @@
+\section{Connect components through narrow interfaces}
+\index{modular design}\index{task routing}
+The application is assembled in \path{code/northbridge_app.py}. Its main object, \code{NorthbridgeApp}, owns configuration, an optional model adapter, and a reservation service. Its public method receives trusted account context separately from a payload. The route field selects either question answering or booking. Unknown routes and unexpected request fields are rejected.
+
+Figure~\ref{fig:ch15:architecture} shows the main separation. Both routes can read eligible evidence. Only the booking route reaches the tool gateway and service. The optional model participates in the answer path; it receives selected text and returns a proposed excerpt. It receives no service object, approval callback, or tool interface. This is an application capability boundary, not a prompt asking the model to behave well.
+
+\begin{figure}[!htbp]
+\centering
+\input{book/figures/tikz/ch15-architecture}
+\caption{Two routes with different capabilities. The question route can read evidence and may use a model; only the booking route reaches the gateway and reservation service.}
+\label{fig:ch15:architecture}
+\end{figure}
+
+\subsection{What each layer owns}
+The request layer owns structural validation and task selection. The retrieval layer owns source eligibility, ranking, and bounded context selection. The answer layer owns the supported-output contract. The controller owns the sequence of tool attempts and bounded recovery. The gateway owns task capability checks and small event records. The service owns current state, ownership, approval matching, idempotency, and atomic rule enforcement.
+
+These responsibilities overlap enough to detect mistakes without becoming interchangeable. The request layer checks booking field types before room selection. The service checks them again at execution because a service must not depend on every caller being correct. The gateway restricts which tools a task may use, while the service still checks whether a particular permitted operation is valid. Allowing the \code{reserve\_room} tool does not mean allowing every reservation.
+
+The integration adds a small adapter, \code{GuardedService}, between the controller's existing transport contract and the gateway. It checks that the caller context matches the gateway session, serializes a known tool proposal, submits it to the gateway, and converts a denial back into a controlled service error. The controller can therefore preserve its existing recovery logic while every dispatched operation passes through the gateway.
+
+This adapter is useful because interfaces rarely align perfectly when components are first combined. A tempting shortcut would bypass the gateway for the normal controller and test the gateway only in isolation. That would leave the application's actual write path less protected than the security demonstration. The adapter makes the security boundary part of the ordinary execution path and lets integration tests observe it.
+
+\subsection{Keep configuration outside request content}
+The configuration object contains four choices: whether booking is enabled, whether reconciliation is enabled, the evidence-word budget, and the number of retrieval candidates. The application validates the numeric budgets. The evaluator selects configurations before handling a request. A payload cannot enable booking or enlarge the evidence budget by adding an extra field.
+
+Other harness arguments are also trusted: the approval callback, maximum tool calls, injected faults, and allowed tool set. Their presence in a Python method does not make them public user controls. In a deployed service, the transport or application boundary would decide which settings are available to which caller. This project exposes them to the local evaluator so students can conduct controlled experiments.
+
+The request's \code{audience} field has a different meaning from the trusted account role. A student may ask a question about staff policy. That identifies the subject of the question; it does not give the student access to restricted staff sources. The retrieval wrapper derives source groups from trusted account context. The application rejects request fields such as groups, approval, or an expected claim rather than treating them as convenient overrides.
+
+\subsection{Make observations attributable}
+An integrated result includes more than a final sentence. A question result contains the selected answer, its retrieval trace, optional generation metadata, and a service snapshot. A booking result contains policy evidence, the controller trace, gateway events, and final service state. These views answer different questions: what information was available, what the controller attempted, what the gateway actually received, and what effects remain.
+
+The views need not contain the same number of events. A request lost before dispatch counts against the controller's tool budget but never reaches the gateway. A reply lost after dispatch leaves a successful gateway event even though the controller observes an unknown outcome. Treating these logs as identical would erase the mechanism being tested.
+
+This distinction is also a guide for real observability. An application-side timeout log is not proof that a server rejected the operation. A server-side commit log is not proof that the user saw a confirmation. A useful trace records where an observation was made and how it relates to operation identity. More logging alone does not resolve ambiguity if every layer uses an incompatible meaning of success.
+
+\begin{pitfall}
+A diagram can show a gateway in front of a service while the code still has an alternate direct write path. Verify the route that the application actually executes. Architecture is a claim about reachable behavior, not merely the arrangement of boxes in a figure.
+\end{pitfall}

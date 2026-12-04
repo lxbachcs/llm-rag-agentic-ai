@@ -1,0 +1,23 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[inbox,text width=2.2cm] (search) at (0,0) {Search and\\choose room};
+\node[checkbox,text width=2.2cm] (approve) at (3.55,0) {Scoped\\approval};
+\node[modelbox,text width=2.2cm,draw=figBlue,fill=figBlueL] (write) at (7.1,0) {Attempt\\write};
+\node[databox,text width=2.2cm] (reconcile) at (11.0,0) {Look up\\operation key};
+\node[checkbox,text width=2.2cm] (verify) at (7.1,-2.7) {Verify current\\record};
+\node[outbox,text width=2.4cm] (done) at (3.25,-2.7) {Report verified\\completion};
+\node[riskbox,text width=2.2cm] (stop) at (11.0,-2.7) {Stop: fail or\\uncertain};
+% success path
+\draw[flow] (search)--(approve);
+\draw[flow] (approve)--(write);
+\draw[goodflow] (write)--node[lbl,right=2pt,text=figTeal]{receipt}(verify);
+\draw[goodflow] (verify)--node[lbl,above=2pt,text=figTeal]{matches}(done);
+% recovery path
+\draw[flow,draw=figOchre] (write)--node[lbl,above=2pt,align=center]{response\\unknown}(reconcile);
+\draw[flow,draw=figOchre] (reconcile.north) to[out=135,in=45] node[lbl,above=1pt]{not found; retry remains} (write.north);
+\draw[flow,draw=figOchre] (reconcile.south west)--node[lbl,sloped,above=1pt]{found}(verify.north east);
+% terminal stops
+\draw[riskflow] (reconcile)--node[lbl,right=2pt,text=figBrick,align=left]{unresolved or\\retries spent}(stop);
+\draw[riskflow] (verify)--node[lbl,below=3pt,text=figBrick,align=center]{differs or\\unchecked}(stop);
+% budget note
+\node[font=\scriptsize,text=figMuted,anchor=north west,align=left] at (-1.2,-1.45) {Every attempted call\\consumes budget.};
+\end{tikzpicture}

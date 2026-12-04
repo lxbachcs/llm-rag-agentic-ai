@@ -1,0 +1,74 @@
+\section{Chunk boundaries determine what can be retrieved}
+\index{chunking}
+A retriever usually works with units smaller than a whole book or policy manual. A \emph{chunk} is one such searchable unit. Small chunks make retrieval more focused, but can separate a rule from its conditions. Large chunks preserve context, but mix topics and consume more of the answerer's input budget.
+
+Suppose a policy says, ``Students may reserve study rooms up to seven days in advance. This limit does not apply to authorized staff bookings.'' If a chunk contains only the first sentence, it may be sufficient for the ordinary student question. If the question asks who is exempt, that chunk is insufficient. The right unit depends on the relations that the task needs to preserve.
+
+\subsection{Start from document structure}
+Headings, paragraphs, list items, and table rows provide meaningful initial boundaries. The campus corpus stores headed sections, and the chunker never crosses a section boundary. It retains the title and heading as metadata, then divides an overlong section into overlapping windows.
+
+This choice prevents the end of a library-renewal section from being joined arbitrarily to a room-booking section. It does not guarantee that every section is self-contained. A section may refer to ``the exceptions above.'' In that case, the ingestion design may need parent context, linked sections, or a larger unit. A meaningful heading can help retrieval, but it cannot substitute for missing conditions.
+
+For a table, preserving one cell without its row and column labels is often worse than preserving no cell. The number ``6'' may mean seats, hours, days, or a room identifier. A table-aware representation might store ``Alder; capacity: 6 people; accessible: yes'' with the source row and column coordinates. Such a representation is a transformation and should be checked against the source. Our lab begins with prose so that its span mapping remains direct.
+
+\subsection{Window length and overlap}
+Let a section have $n$ whitespace-delimited words. Choose a maximum window size $L$ and an overlap $o$ with $0\le o<L$. The stride between starts is $s=L-o$. The first window is $[0,\min(L,n))$. If it does not reach the end, the next starts at $s$, and so on until a window reaches $n$.
+
+For $n>0$, the number of windows under this stopping rule is
+\begin{equation}
+ N=1+\left\lceil\frac{\max(0,n-L)}{L-o}\right\rceil.
+ \label{eq:ch09:chunkcount}
+\end{equation}
+An empty section produces no chunks. The formula counts windows, not distinct source words. Overlap repeats some words in more than one window.
+
+\begin{example}[A boundary that would otherwise split a fact]
+Take ten words, a window length of six, and overlap two. The starts are zero and four, producing intervals $[0,6)$ and $[4,10)$. There are two windows containing twelve word occurrences in total, although the source contains ten words. The shared words at positions four and five can help preserve a relation that straddles the first boundary.
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\input{book/figures/tikz/ch09-chunks}
+\caption{Overlapping windows for ten words with $L=6$ and $o=2$. Words $w_4$ and $w_5$ appear in both chunks, so a short relation that starts at $w_4$ or $w_5$ and continues past the first chunk's end still appears whole in chunk 2.}
+\label{fig:ch09:chunks}
+\end{figure}
+
+Figure~\ref{fig:ch09:chunks} shows the two windows of this example. Applying Equation~\ref{eq:ch09:chunkcount} gives $N=1+\lceil4/4\rceil=2$.
+
+Overlap is not free. It increases index size, may cause several nearly identical hits, and can crowd distinct evidence out of the final context. For long sections with fixed $L$ and $o$, the total indexed word occurrences are approximately $nL/(L-o)$, ignoring the final partial window. With $L=100$ and $o=20$, the factor is about $1.25$. This is an asymptotic storage intuition, not an exact count for short sections.
+
+Repeated passages are also not independent corroboration. Two overlapping chunks can contain the same sentence from the same source. Counting their citations as two confirmations would confuse duplicated presentation with distinct evidence. Preserve parent document identifiers so that later selection and evaluation can recognize this relationship.
+
+\subsection{Offsets make extraction inspectable}
+\index{provenance!character offsets}
+The lab locates each word using a non-whitespace regular expression, then slices the original section text between the first and last word boundaries. It does not rebuild the chunk by joining words with single spaces. This matters because rebuilding would change tabs, repeated spaces, and newlines, invalidating character offsets.
+
+Each chunk stores zero-based half-open word and character intervals within its section. If its character interval is $[a,b)$, then
+\begin{equation}
+ \text{chunk text}=\text{section text}[a:b].
+\end{equation}
+A citation span $[r,r')$ inside that chunk maps back to $[a+r,a+r')$ inside the original section. The source record also supplies the section index, so the location is unambiguous within the document.
+
+\begin{example}[Whitespace is part of a location]
+Consider the literal section text
+\begin{lstlisting}[language={}]
+one  two
+three four five six seven
+\end{lstlisting}
+With maximum four words and overlap one, the word windows are $[0,4)$ and $[3,7)$. The first chunk preserves the two spaces after ``one'' and the newline after ``two.'' If we instead joined its words with single spaces, the displayed words would look similar but the character positions would no longer identify the same source slice.
+\end{example}
+
+Python string offsets count Unicode code points in this implementation. They are not byte offsets or model-token positions. Normalizing Unicode, removing markup, or changing line endings can therefore require a mapping back to the original representation. The simple corpus avoids that extra transformation; a production parser should not silently claim direct offsets after rewriting the source.
+
+\subsection{Identifiers and hashes solve different problems}
+A chunk identifier includes the document ID, section index, word interval, and a shortened source-hash suffix. It is convenient for linking ranked hits to records. The full source hash is stored separately and carried into citations. The shortened suffix is a readable identifier component, not a cryptographic collision guarantee.
+
+The source hash is computed from a canonical serialization of the document record, including metadata. A change to the effective date therefore changes the hash even if the visible paragraph is unchanged. This is desirable for our trace contract because applicability is part of the evidence used to answer.
+
+The corpus hash is different: it hashes the canonical corpus file's raw bytes. It identifies the complete loaded snapshot. Reformatting that JSON file can change its corpus hash without changing a document's canonical-record hash. Record which representation a hash covers. Saying only ``we hashed the data'' leaves important ambiguity.
+
+A hash does not prove truth, authorship, or authority. It establishes that bytes match an expected digest under the chosen representation. If an untrusted page and its hash are ingested together, they remain untrusted. Provenance checks become useful when identifiers, hashes, source authority, and access metadata are interpreted together.
+
+\subsection{Choose boundaries with a failure case}
+The default lab uses ninety words per window with twenty-word overlap. Every section of the campus corpus has at most 59 words and therefore fits in one window, so the dedicated whitespace fixture is needed to exercise overlap. The defaults are teaching choices, not measured optimal values.
+
+To compare chunking policies, keep the source corpus, requests, retriever, and answer contract fixed. Inspect whether the required fact and its conditions survive together, whether retrieval finds it, and how much redundant context is introduced. A smaller window might improve a ranking metric while separating the answer from an exception. A larger window might preserve the exception while pushing another needed source out of the context. Evaluate the complete evidence path as well as the local retrieval score.

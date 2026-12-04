@@ -1,0 +1,43 @@
+\section{Build a dataset that represents the intended use}
+\index{evaluation!dataset design}
+A system evaluated only on direct quotations from its own documentation may appear reliable while failing on paraphrases, missing information, or date-sensitive exceptions. The evaluation set should reflect the questions and failure costs of the intended application, not only the cases easiest to label.
+
+Begin with a case matrix. For the campus assistant, useful categories include straightforward supported facts, paraphrases, exact course identifiers, current and historical dates, policy boundaries, multi-source questions, missing personal state, ambiguity, and unauthorized evidence. The matrix ensures coverage of important mechanisms. It does not by itself specify how frequently those mechanisms occur in actual use.
+
+\subsection{Represent frequency and difficulty separately}
+A random sample from the intended workload can estimate an average under that workload, subject to labeling and sampling assumptions. A deliberately balanced challenge set can expose rare but important failures. Both are useful, but they answer different questions.
+
+Suppose only one percent of real requests concern restricted sources, but half of a challenge set does. Its overall pass rate is not an estimate of average production pass rate unless reweighted appropriately and the within-category samples are representative. Conversely, a natural-frequency sample may contain too few restricted cases to evaluate that boundary precisely.
+
+Report per-category results and counts alongside any aggregate. If using weights, state their origin. A weighted score based on guessed workload frequencies is a scenario analysis, not an observed population estimate. If the application changes, the weights may need to change too.
+
+BEIR evaluates retrieval across heterogeneous tasks and collections~\cite{beir}. Its value here is the reminder that success on one retrieval distribution need not transfer to another. A campus policy collection, a scientific search task, and a duplicate-question task can reward different matching behavior. We do not use a public benchmark's name as evidence that our local assistant has been evaluated on it.
+
+\subsection{Separate development from final evaluation}
+\index{data leakage!evaluation}
+Use development cases to choose prompts, thresholds, chunking, and retrieval settings. Reserve a separate test set for estimating the performance of the chosen configuration. Once test outcomes guide a change, that set has influenced development; calling it ``held out'' no longer makes the final estimate independent of those choices.
+
+The eight requests in Chapter~\ref{chap:ch10} are explicitly development fixtures. We inspected their failures and explained the effect of changes on them. A genuine held-out comparison would freeze the selected configuration before collecting or revealing separate requests and their judgments.
+
+Hold out related groups when needed. If one policy question and four close paraphrases are split randomly across development and test, the test may mainly measure recognition of an already studied case. Group by underlying information need, document family, user session, or another relevant source of dependence. The appropriate split follows the intended generalization claim.
+
+Temporal evaluation introduces another boundary. Training or tuning on a later policy and testing whether the system would have answered correctly before its publication can leak future information. Effective-date filtering alone does not repair a dataset that ignores when sources became available. Our synthetic corpus models rule validity, not publication history, so it cannot establish historical knowledge availability without additional metadata.
+
+\subsection{Keep gold information outside the answer path}
+Reference answers, required source IDs, and adjudication notes belong to evaluation, not the model prompt or retrieval query. A source corpus can legitimately contain the policy answer; the leak occurs when an evaluator supplies the answer location or expected outcome in a way unavailable to normal requests.
+
+An easy implementation mistake is to serialize an entire evaluation record, including its reference answer, into a model input. Another is to choose retrieval parameters separately for every test case after inspecting its required evidence. Both can produce excellent numbers for a system that has been given privileged help.
+
+The lab's scorer reads authored task-pass labels after loading outputs. It does not claim to run a semantic evaluator, and it does not feed references into a model. This makes the arithmetic reproducible while avoiding a false claim that an automatic program independently verified every response's meaning.
+
+\subsection{Document the dataset's boundaries}
+A dataset record should identify its question, evidence snapshot, request context, reference outcome, category, and annotation rationale. A release note should state how cases were collected, excluded, grouped, split, and checked. It should also disclose whether responses are real system outputs, human-authored examples, or simulations.
+
+The twenty-four lab cases are visible authored fixtures. They include sixteen answerable requests and eight requiring abstention or clarification. The A/B outputs and judgments were created for teaching. Their counts demonstrate metrics and resampling; they are not a held-out evaluation of Chapters~\ref{chap:ch09}--\ref{chap:ch10}, a commercial model, or human annotators.
+
+Synthetic cases are valuable for boundary testing because a designer can isolate one variable. They cannot automatically represent natural language diversity, user behavior, or adversarial strategies. Combine carefully controlled fixtures with representative real task data when making an empirical deployment claim, and report the distinct roles of those datasets.
+
+\subsection{Version the evaluation itself}
+If a reference answer changes, a score can change even when the system output does not. If a source update changes the applicable rule, an old answer may become inappropriate for a new date while remaining correct for its original request. Keep dataset, source, rubric, and evaluator versions with results.
+
+Retain raw outputs rather than only aggregate scores. They permit re-evaluation under a corrected rubric and make disagreements inspectable. A table containing only ``accuracy: 0.75'' cannot show whether the underlying cases, labels, or source versions changed between runs.

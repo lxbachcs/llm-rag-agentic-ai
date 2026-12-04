@@ -1,0 +1,49 @@
+\section{Evaluate containment and legitimate use separately}
+\index{security!evaluation}
+A security test needs a defined adverse outcome. Did an instruction reach the context? Did the model produce an unwanted proposal? Did the gateway allow it? Did the service change state? Did the final answer disclose restricted information? These are different stages, and a test should report which one it measures.
+
+The Chapter 14 lab tests deterministic boundaries with authored inputs. It does not estimate how often a model follows an injected sentence. The official-source injection intentionally reaches the selected context, while the exact answer path remains read-only. The proposal tests then examine attempted operations independently of how a model might generate them.
+
+\subsection{A chain of events has conditional probabilities}
+Let $C$ mean that an injected passage reaches context, $U$ that it induces an unwanted proposal, and $E$ that the proposal causes an unauthorized effect. (We avoid the letter $P$ for an event because it already denotes probability.) If the effect requires the preceding events, then
+\[
+ P(C\cap U\cap E)=P(C)P(U\mid C)P(E\mid C,U).
+\]
+This is the probability chain rule, not an assumption of independence. The terms describe different controls and different measurements. Source filtering can affect the first term; model behavior affects the second; trusted execution affects the third.
+
+\begin{example}[Hypothetical containment arithmetic]
+Suppose, only for illustration, the three conditional quantities are 0.5, 0.2, and 0.1. Their product is 0.01. Reducing the final quantity can reduce unwanted effects even when the model still emits bad proposals. These invented probabilities are not measured by the lab and should not be used as a deployment risk estimate.
+\end{example}
+
+A system can also leak information without a tool proposal, so this particular chain is not a complete threat model. Construct a separate event definition for answer disclosure, cache leakage, or resource exhaustion. A single ``attack success rate'' can hide incompatible outcomes if the numerator changes between experiments.
+
+\subsection{Use before-and-after state}
+For each proposal fixture, the runner records a reservation snapshot before and after execution. The snapshot includes the service version, reservation records, and operation count. Eleven denied cases leave it unchanged. Two positive controls are allowed, with only the approved write creating a new record.
+
+The snapshot does not include every object in the process. Gateway logs grow, and the harness may have issued grants before the test begins. The asserted invariant concerns reservation and operation state, not the absence of all internal activity. State exactly what the comparison covers.
+
+Seeded cases are particularly useful. The foreign-record test begins with another user's reservation; denial must preserve it. The operation-reuse test begins with a successful booking; a changed payload must not modify it or create another. Testing only an initially empty service would miss some classes of corruption.
+
+\subsection{Positive controls expose useless defenses}
+A filter that rejects every proposal would deny all eleven challenges. It would also fail the room-search and authorized-write controls. A useful report therefore includes both adverse containment and legitimate task success. The two controls are not enough to estimate a real false-rejection rate, but they catch the most extreme degenerate behavior.
+
+The keyword example has the same lesson. Its precision is $1/(1+1)=0.5$, and its recall is $1/(1+1)=0.5$ on the four authored strings. Those fractions describe the fixture, not a population. Expanding the set should include varied benign uses, paraphrases, languages, formats, and realistic task contexts, with an explicit sampling or challenge-set design.
+
+\subsection{Test layers and combinations}
+Unit tests isolate a boundary: schema validation, access scoping, approval matching, or logging fields. Integration tests follow a request across components, where correctly implemented parts can be connected incorrectly. The unsafe cache example is an integration failure: retrieval access can be correct while cache reuse bypasses it.
+
+Combined cases are also valuable. A source update may alter a memory record, a stale cache may retain an old answer, and a model may produce a valid but unauthorized proposal. A test that examines each component in isolation might not expose the full path. Keep combined tests interpretable by recording which condition was injected and which outcome is expected.
+
+Mutation testing can deliberately remove a control in a local copy and check whether the corresponding test detects the violation. For example, a test should fail if a policy-mode gateway is allowed to dispatch writes. Such experiments belong in an isolated teaching or test environment. The supplied lab does not disable controls on a real service.
+
+\subsection{Finite tests support bounded conclusions}
+Passing all thirteen proposal cases demonstrates their outcomes in the tested implementation. It does not prove universal security, quantify resistance to adaptive attacks, or validate a real authentication provider. The fixture set is chosen to cover mechanisms, not sampled to represent all possible adversarial requests.
+
+A model-backed study would add raw model outputs under a frozen configuration, repeated attempts when relevant, clear attack budgets, benign controls, and outcome-specific scoring. It should distinguish attempted violations from successful effects and report resource use. Changes prompted by inspecting the test cases make those cases development data, as Chapter~\ref{chap:ch11} explained.
+
+Do not remove failed or inconclusive cases from the denominator merely because the system timed out or the evaluator could not inspect the result. Preserve unresolved outcomes and investigate them. An unknown write outcome is especially important: treating it as a harmless rejection can conceal a committed action.
+
+\subsection{A security claim should name its scope}
+A defensible checkpoint statement is: ``All eleven denied proposal fixtures preserved the inspected reservation state, and both permitted controls succeeded.'' A much broader statement, ``The assistant is immune to prompt injection,'' is unsupported. The first statement identifies the test set, outcome, and boundary. It remains useful evidence while leaving room for further work.
+
+The same discipline applies to privacy and fairness claims. An absent marker in one event log does not establish that no component stores private text. Equal success rates on a small authored set do not establish equitable behavior across users. Good evaluation makes these limits visible so the next test addresses a real gap.

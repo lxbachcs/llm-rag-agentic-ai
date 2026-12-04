@@ -1,0 +1,38 @@
+\section{Compare retrieval with giving the model more context}
+\index{long context!retrieval comparison}
+If the entire authorized collection fits into a model's context, why retrieve at all? Supplying everything avoids a candidate-selection miss and can simplify a small application. Retrieval, however, can reduce input work, isolate relevant versions, and keep unrelated or restricted material out of the prompt. The comparison depends on the corpus and workload.
+
+A fair alternative is not ``retrieval versus no engineering.'' A full-context system still needs ingestion, eligibility filtering, source labels, a token budget, and output validation. It also needs an ordering for the documents. If it includes every historical and current version without a clear applicability rule, a large context may make the answer less reliable rather than more informed.
+
+\subsection{Separate capacity from effective use}
+A context limit states how much input and output a configuration permits. It does not establish that every fact inside that limit will be used correctly. A model may overlook a middle passage, confuse similar versions, or combine facts from incompatible sources. Position and distractor experiments are therefore relevant even when the prompt fits.
+
+Conversely, retrieval can fail before the model gets a chance to read the correct fact. A long-context baseline can reveal that failure: if the same answerer succeeds with all eligible evidence but fails with retrieved evidence, selection is a plausible bottleneck. If it fails in both settings, the problem may involve interpretation, source quality, or the answer contract.
+
+These comparisons should keep the question set and allowed source snapshot fixed. Giving the long-context system extra documents unavailable to retrieval changes the information available, not just the retrieval architecture. Giving retrieval newer sources while the full-context baseline uses an old snapshot creates a different confound.
+
+\subsection{Count total work, including preparation}
+Suppose a hypothetical eligible collection uses 12,000 model tokens, while a selected context uses 1,800. With 200 tokens of question and instructions, the input counts are 12,200 and 2,000 before output. That arithmetic describes input size, not quality or latency. A retriever may also require query encoding, search, reranking, and index maintenance.
+
+If a dense index costs $C_b$ to build and serves $N$ requests before rebuilding, a simple amortized preparation cost is $C_b/N$ per request. A total-work comparison might write
+\begin{align}
+ C_{\mathrm{retrieve}} &= C_b/N+C_q+C_s+C_{\mathrm{rerank}}+C_g(E),\\
+ C_{\mathrm{full}} &= C_g(\mathcal D),
+\end{align}
+where $C_q$ is query preparation, $C_s$ search, $C_{\mathrm{rerank}}$ reranking, and $C_g$ generation cost for the indicated context: the selected evidence $E$ or the whole eligible collection $\mathcal D$. These terms must use compatible units, such as measured compute time or a declared cost model. Wall times cannot always be added when operations overlap.
+
+A corpus updated every minute can make rebuild costs important. A stable corpus serving many requests can amortize them well. A small collection may be cheaper to scan directly. A repeated full-context prefix may benefit from caching in a particular system, but its actual behavior must be measured rather than assumed.
+
+\subsection{A hierarchy can combine the approaches}
+One design retrieves parent documents, then gives a longer context from each selected parent to the answerer. Another retrieves fine-grained chunks and expands them to neighboring sections. These approaches aim to preserve local conditions while avoiding the cost of every document.
+
+Expansion needs a new budget calculation. A seventy-word hit can belong to a five-thousand-word parent. Automatically inserting the entire parent can overwhelm the context and reintroduce unrelated or restricted sections. Parent access rules may also differ from chunk-level visibility. The expansion step must preserve the same authorization boundary as the original retrieval.
+
+A staged system can summarize or answer subquestions over separate documents before synthesis. That reduces the final context, but introduces intermediate claims to validate. The synthesis model should receive source-linked results and uncertainty, not unsupported conclusions stripped of their evidence.
+
+\subsection{Compare outcomes under the intended workload}
+The appropriate choice depends on typical corpus size, update rate, question complexity, permissions, latency tolerance, and answer requirements. A twenty-document teaching collection and a large organizational archive need not use the same architecture.
+
+Evaluate at least a full eligible-context baseline, a retrieved-context baseline, and the proposed improvement when resources permit. Measure support and task correctness as well as input size and latency. Include questions whose evidence is easy to retrieve, questions needing several sources, and questions requiring exceptions. The architecture that wins on one category may lose on another.
+
+Our offline lab evaluates selection mechanics and does not run this model comparison. Its word budgets are not model-token measurements. Keeping that boundary explicit leaves a clear extension task: connect a named model, tokenize the actual inputs, and collect controlled outcomes before drawing conclusions about long-context answering.

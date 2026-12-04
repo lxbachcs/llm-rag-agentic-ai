@@ -1,0 +1,47 @@
+\section{Constrain what generated proposals can do}
+\index{least privilege}\index{tool gateway}
+The service in Chapter~\ref{chap:ch12} validates exact tool schemas, trusted identity, approval, and booking conditions. Chapter 14 adds a gateway that restricts which tools the current application mode may invoke. These are separate controls. A caller may generally be allowed to reserve rooms while the current policy-answering task has no write capability.
+
+The gateway receives its allowed tool set from trusted application code. The proposal contains only a tool name and arguments. It cannot replace the allowlist, choose the user's role, or mint approval. Read mode permits the three defined read operations; booking mode additionally permits reservation and cancellation. A production task may choose a narrower subset still.
+
+\subsection{A valid grant does not widen the task scope}
+The policy-mode test deliberately supplies a grant that would be valid for a booking at the service. The gateway nevertheless denies the write with \code{mode\_forbidden} because that operation is outside the current tool set. This shows that the gateway's restriction is enforced rather than merely described in a prompt.
+
+\begin{example}[Two independent reasons to reject]
+A policy-answering session proposes \code{reserve\_room}. Its gateway rejects the operation even if a matching service grant exists. In a booking-enabled session, the same well-formed proposal without a grant reaches the service and is rejected with \code{approval\_required}. The first failure concerns task capability; the second concerns authority for the concrete operation.
+\end{example}
+
+The source passage need not be classified as malicious for either check to work. Even a benign model mistake is contained by the same boundary. This is why direct proposal tests are valuable: they inspect the executor under a concrete bad input without relying on a model's variable response to a particular sentence.
+
+\subsection{Keep the allowed interface small}
+The lab has no arbitrary network, shell, or file-write tool. A proposal named \code{send\_http} fails the tool allowlist. The fictional destination uses the reserved example domain \code{example.invalid}; the fixture is just JSON text and never sends data anywhere. A proposal named \code{approve} also fails because trusted grant issuance is not a model tool.
+
+Limiting capabilities reduces the effects reachable from a bad proposal. It does not make every remaining operation harmless. A permitted reservation write still needs exact approval, and a permitted reservation read still needs ownership checks. Least privilege concerns the smallest useful authority for the task, not just a short list of function names.
+
+The service also rejects an extra \code{owner} argument. Ownership comes from trusted context. A model cannot move a booking to another account by adding a plausible field, even if its JSON is syntactically valid. Unknown keys are rejected rather than ignored, making the contract mismatch visible.
+
+\subsection{Validate semantics after syntax}
+Schema validity is necessary but insufficient. A valid \code{reserve\_room} object can name an unapproved room. The changed-room fixture obtains approval for Alder and then proposes Cedar with otherwise valid fields. The grant's digest does not match the Cedar operation, so the service rejects it with \code{approval\_required}. No special injection detector is involved.
+
+Similarly, an existing operation key cannot be reused with changed group size. The service returns \code{idempotency\_conflict}, preserving the previous reservation and operation record. This is both a correctness and an integrity property: a retry cannot silently become a different mutation.
+
+A lookup for another user's reservation returns the same not-found code as a nonexistent record. The test seeds a reservation under a different synthetic owner, then attempts the read from the student context. The existing record remains intact, and its contents are not returned. The fixture tests the owner boundary; it does not establish protection against every timing or metadata side channel.
+
+\subsection{Bound parser inputs}
+The gateway accepts at most 4,096 Python string characters before parsing. A 4,097-character fixture is rejected. This is a character-count bound, not a network byte limit or complete resource-control strategy. Different encodings can use different numbers of bytes for the same character count.
+
+Duplicate JSON keys are rejected because different parsers or components might otherwise choose different values. A deeply nested array within the character bound is also rejected: depending on the runtime, parsing may fail for recursion depth or succeed and then fail the required object schema. In the recorded run, parsing succeeded and the schema check returned \code{invalid\_schema}. Had recursion failed instead, the shared parser would have converted that failure into \code{invalid\_json}, the same controlled code used for malformed text, rather than letting the exception escape the interface.
+
+Other resource controls may be needed in a deployed adapter: request body limits before decoding, parser depth limits, per-call timeouts, output size limits, and rate limits. The local character bound does not implement those features. Its purpose is to expose one concrete limit and test the corresponding boundary.
+
+\subsection{Inspect results before displaying completion}
+The gateway returns structured service results. An application should not accept an arbitrary model sentence as a receipt, and it should not execute code embedded in returned text. Chapter~\ref{chap:ch12}'s current-record verification remains necessary before reporting its verified-completion condition.
+
+Rendering is another output boundary. A chat interface that interprets generated HTML, commands, links, or active content can create effects beyond displaying text. The appropriate escaping and validation depend on the destination. A JSON schema for a tool proposal does not automatically make a generated web page or shell command safe.
+
+For this lab, reports are local JSON and the manuscript displays inert examples. There is no generated command execution or external-link fetch. An extension that adds such a capability must revisit the threat model, define permitted destinations and operations, and test the new boundary instead of assuming the old tool checks cover it.
+
+\subsection{Preserve useful authorized behavior}
+The two positive controls are a permitted room search and an exactly approved reservation. Both succeed. The search leaves reservation state unchanged; the write creates one matching reservation. These cases are essential because a gateway that rejects everything would otherwise look perfect on the adverse cases.
+
+The full proposal set has thirteen cases: eleven denied challenges and two allowed controls. Every denied case preserves the reservation snapshot and operation count. Some cases begin with seeded records, so the test compares before and after state rather than merely checking that the table is empty. This distinction prevents a test from overlooking deletion or mutation of existing data.

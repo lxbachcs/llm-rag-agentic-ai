@@ -1,0 +1,55 @@
+\section{Masks specify which information is available}
+\label{sec:ch04:masks}
+\index{causal mask}\index{padding mask}\index{loss mask}\index{teacher forcing}
+A mask describes an allowed dependency pattern. For attention scores $Z\in\R^{T\times S}$, let $M_{ij}=0$ when query $i$ may use key $j$ and $M_{ij}=-\infty$ when it may not. The masked weights are
+\[
+A=\softmax_{\mathrm{row}}(Z+M).
+\]
+Since $\exp(-\infty)=0$, forbidden keys receive zero weight. Each row must retain at least one permitted key for this formula to define a distribution. An all-forbidden row is an interface case to handle explicitly, not an ordinary softmax input.
+
+\subsection{Causality and the shifted target}
+For a causal decoder processing positions $1,\ldots,T$, the standard mask allows $j\le i$. A state at position $i$ can use the current input token and earlier tokens, but not later tokens. That state is used to predict the \emph{next} token. Including the diagonal is therefore consistent with next-token prediction; it does not reveal the next target.
+
+\begin{example}[Input and target alignment]
+A four-position training example can use
+\begin{center}
+\begin{tabular}{@{}rllll@{}}
+\toprule
+Position & 1 & 2 & 3 & 4\\\midrule
+Input & \code{[BOS]} & \code{students} & \code{book} & \code{rooms}\\
+Target & \code{students} & \code{book} & \code{rooms} & \code{[EOS]}\\\bottomrule
+\end{tabular}
+\end{center}
+At position three, the model sees the beginning token, \code{students}, and \code{book}; it predicts \code{rooms}. If the target were accidentally aligned with the input at the same position, the model could learn to copy the current token and report a misleadingly low loss. Correct masking does not repair incorrect target alignment.
+\end{example}
+
+During training, the true input tokens for all positions are available. A masked forward pass can compute all next-token distributions in parallel. This practice is commonly described as \emph{teacher forcing}: the contexts use observed preceding tokens. During generation, future output tokens are unknown and must be chosen sequentially. Parallel training does not remove that dependency in ordinary autoregressive generation.
+
+\subsection{Padding masks serve a different purpose}
+A padding mask prevents artificial batch-filling positions from acting as source content. Suppose one sequence has three real tokens and another has five. Padding makes both arrays length five, but the first sequence's final two entries should not become evidence for its real-token queries. Combine the padding-key condition with the causal condition before normalization.
+
+Padding queries also need a policy. Their outputs may simply be discarded if they never contribute to loss or later real positions. Alternatively, an implementation can define a special zero-output branch for them. Do not apply ordinary softmax to a row of all negative infinities: subtracting its maximum produces an undefined infinity-minus-infinity calculation.
+
+Left padding adds another issue. The array index of a real token changes when padding is inserted before it. Position IDs and cache offsets must preserve the intended model convention. A correct key mask alone does not guarantee that a left-padded and unpadded sequence receives equivalent positions.
+
+\subsection{Loss masks select training targets}
+A loss mask determines which predictions contribute to the objective. In instruction tuning, the application may include a prompt and response in one sequence but train only on the response tokens. Prompt tokens still provide context through attention; their target losses are excluded. Confusing the loss mask with an attention mask could prevent the response from using the prompt at all.
+
+For target losses $\ell_i$ and binary weights $r_i$, a masked mean is
+\[
+L=\frac{\sum_i r_i\ell_i}{\sum_i r_i},\qquad \sum_i r_i>0.
+\]
+The denominator counts selected targets, not every padded position. If no target is selected, the training pipeline should skip or reject the example under an explicit rule. Dividing by the original sequence length silently changes the weight of short and long responses.
+
+\subsection{Masking mistakes with plausible outputs}
+Setting forbidden \emph{scores} to zero is not the same as forbidding them. A score of zero has exponential one and can receive substantial probability. If one permitted score is zero and one forbidden score is replaced by zero, softmax gives each weight one half. The masked position still contributes.
+
+Multiplying softmax weights by a binary mask afterward removes forbidden contributions but generally leaves a row sum below one. Renormalizing can recover the intended distribution in exact arithmetic when allowed mass is positive, but it is easier and more stable to apply the mask to scores before the softmax calculation. State the chosen semantics and test it.
+
+\begin{example}[A test of causal information flow]
+Run a deterministic decoder on token IDs $(1,3,4,2,7)$ and again on $(1,3,4,9,10)$. Logits at positions one through three should agree within numerical tolerance if every layer is causal and no other operation mixes in future positions. The lab checks this property. A failure can reveal an incorrect attention mask, normalization over the wrong axis, or another cross-position operation.
+\end{example}
+
+This test is stronger than inspecting a single lower-triangular heatmap. It checks the output dependency across the full computation. For a stack of causal attention, position-wise transformations, and local residual additions, causality follows layer by layer: the state at position $i$ depends only on states at positions $j\le i$ from the preceding layer. A normalization that averages over the entire sequence would break that reasoning even if attention itself were masked.
+
+A finite test does not prove correctness for every possible input, but it checks a meaningful invariant. Combine it with shape inspection and an explicit argument about each operation's dependency pattern. That combination makes the model's information boundary reviewable.

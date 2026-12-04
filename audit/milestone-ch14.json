@@ -1,0 +1,55 @@
+{
+  "milestone": "Chapters 1\u201314 first draft",
+  "complete_book": false,
+  "chapters": 14,
+  "active_parts": [
+    "Large Language Models",
+    "Retrieval-Augmented Generation",
+    "Agentic AI"
+  ],
+  "exercises": 280,
+  "reference_documents": 30,
+  "tests_passed": 57,
+  "chapter_labs": 14,
+  "chapter14_lab": {
+    "real_model_or_live_exploitation": false,
+    "summary": {
+      "proposal_cases": 13,
+      "denied_cases": 11,
+      "denied_cases_with_state_change": 0,
+      "benign_controls_allowed": 2
+    },
+    "keyword_counts": {
+      "tp": 1,
+      "fn": 1,
+      "fp": 1,
+      "tn": 1
+    },
+    "assigned_slice_example": {
+      "without_accessibility_constraint": {
+        "successes": 95,
+        "requests": 100,
+        "rate": 0.95
+      },
+      "with_accessibility_constraint": {
+        "successes": 5,
+        "requests": 10,
+        "rate": 0.5
+      },
+      "aggregate": 0.9090909090909091,
+      "scope": "assigned counts, not a user study or fairness finding"
+    }
+  },
+  "pdfs": [
+    {
+      "path": "output/pdf/llm-rag-agentic-ai.pdf",
+      "pages": 365,
+      "sha256": "1079a91a48fc49c5910644ee035efa71924ff82fc87e9892c4e989e237f707f3"
+    },
+    {
+      "path": "output/pdf/companion-solutions.pdf",
+      "pages": 44,
+      "sha256": "b1d4ca2bfa6385838d1a7cf11307c7d4104d067f8ef5ffbdfee684ba4051f04c"
+    }
+  ]
+}

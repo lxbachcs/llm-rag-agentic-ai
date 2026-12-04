@@ -1,0 +1,48 @@
+\section{Treat the vector index as a versioned artifact}
+\index{embedding version}\index{vector quantization}\index{index lifecycle}
+A vector index is derived from source content, preprocessing, an encoder, and numerical choices. It is not an independent source of truth. A result is useful only if its vector still points to the correct passage, with the correct version and access conditions.
+
+\subsection{What identifies an embedding?}
+Record the source identifier and content version, chunk boundaries, encoder checkpoint, tokenizer, input formatting, pooling, projection, normalization, vector width, and numeric representation. Some of these can be captured in a configuration digest, but retain a readable configuration as well. A hash identifies bytes; it does not explain their meaning.
+
+If a passage changes, recompute its embedding. If the encoder or normalization changes, the entire affected representation space may need rebuilding. Mixing old passage vectors with a new query encoder is not safe merely because both have 768 coordinates. The coordinates can represent different learned relationships.
+
+\begin{example}[A silent compatibility failure]
+An index was built with encoder version A. A query service is upgraded to version B, whose output width is unchanged. Matrix multiplication succeeds, but query and passage vectors no longer necessarily align. The system may return plausible-looking scores while relevance drops. Version checks should reject or deliberately route this mixed configuration before it becomes a mysterious ranking regression.
+\end{example}
+
+\subsection{Estimate raw storage before overhead}
+For $N$ vectors of width $d$ stored in $b$ bytes per number, raw vector storage is $Ndb$. One million vectors of width 768 in four-byte floating point use
+\[
+10^6(768)(4)=3{,}072{,}000{,}000\text{ bytes},
+\]
+about 3.072 decimal GB or 2.861 GiB. This excludes document IDs, text, metadata, graph edges, allocator overhead, replicas, and temporary buffers.
+
+\begin{example}[Graph and identifier overhead]
+Under a hypothetical fixed layout, one million eight-byte identifiers add eight million bytes. Thirty-two four-byte neighbor IDs per vector add 128 million bytes. A real graph may use multiple layers, different degree caps, alignment, and additional metadata, so this is an accounting example rather than an HNSW memory specification.
+\end{example}
+
+Index construction can need more memory than steady-state serving. Rebuilding a new version alongside the old one can temporarily duplicate substantial storage. Plan the update procedure and rollback state, not only the final index file size.
+
+\subsection{Compression changes numerical precision}
+Quantization stores a compact approximation to a vector. Scalar quantization maps coordinates to a finite set of values, often with scales or offsets. More structured schemes can encode groups of coordinates using learned codebooks. They can reduce storage and computation, but approximate scores may change the ordering of nearby candidates.
+
+\begin{example}[A scalar rounding illustration]
+Round each coordinate of $(0.12,0.49,0.91)$ to the nearest multiple of 0.25. The result is $(0,0.5,1)$, with errors $(-0.12,0.01,0.09)$. This simple rule is not a production quantizer; it makes clear that compression changes the represented point. Two candidates with nearly equal exact scores can exchange order after such changes.
+\end{example}
+
+Measure compressed search against the uncompressed metric reference and against task relevance. An approximate graph and quantized vectors can introduce different errors, so evaluate them separately where possible. A smaller index is useful only if its speed, memory, and quality tradeoff meets the application requirements.
+
+\subsection{Update content and metadata together}
+A deleted source should not remain retrievable through a stale vector or cached result. A permission change should affect eligibility even when the passage text is unchanged. A policy replacement should preserve the distinction between current and historical versions.
+
+A practical update process builds and validates a new index version, checks representative queries and identifier mappings, then switches the serving configuration coherently. Keep rollback information for the matching encoder, analyzer, and metadata snapshot. Rolling back only the vector file while leaving a new query encoder active can create another incompatible combination.
+
+\subsection{Measure the complete retrieval path}
+Latency includes query encoding, filtering, index search, fetching passages, optional reranking, and serialization. A fast nearest-neighbor lookup can be a small fraction of total time if the encoder or cross encoder dominates. Throughput under batching and single-request latency are different measurements.
+
+Use representative query lengths, corpus sizes, filter selectivity, and cache conditions. Report the index build configuration and warm-up conditions. The teaching lab does not report production latency: six vectors and a four-node graph cannot support such a claim. It supplies a transparent foundation for later experiments with a real encoder and index.
+
+\begin{checkpoint}
+Before accepting an index update, verify source-to-vector identity, representation compatibility, eligibility, exact-reference checks on a sample, and downstream task outcomes. A successfully loaded file is not evidence that the new index is semantically compatible with the application.
+\end{checkpoint}

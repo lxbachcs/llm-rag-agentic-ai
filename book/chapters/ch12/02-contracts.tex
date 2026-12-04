@@ -1,0 +1,69 @@
+\section{Tools need precise contracts}
+\index{tool schema}
+A useful tool description tells the caller what an operation does, what it requires, what it returns, and how failures should be interpreted. ``Book a room'' is insufficient. Which identity owns the booking? What time zone applies? Does the operation select a room or require a room ID? Can a retry create another reservation? These are interface questions, not details that a model should guess.
+
+Our service exposes five operations. The first three read state; the final two can change it. Approval is deliberately absent from the tool list: it is issued by a trusted interface outside model-controlled arguments.
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+Operation & Main input & Result meaning \\
+\midrule
+\code{search\_rooms} & Interval, minimum capacity, accessibility filter & Matching rooms at an observed version \\
+\code{get\_reservation} & Reservation ID & Current record visible to the caller \\
+\code{get\_operation} & Idempotency key & Stored receipt for this caller and key, if found \\
+\code{reserve\_room} & Exact room, interval, group, key & Receipt for an accepted reservation operation \\
+\code{cancel\_reservation} & Reservation ID and key & Receipt for an accepted cancellation operation \\
+\bottomrule
+\end{tabularx}
+\caption{The teaching service separates observation from mutation.}
+\label{tab:ch12:tools}
+\end{table}
+
+\subsection{Syntax is the first boundary}
+Chapter~\ref{chap:ch06} separated generated text from validated structured output. A tool proposal needs the same boundary. The parser accepts a JSON object with exactly two keys, \code{tool} and \code{arguments}. The tool name must be in an allowlist. Arguments must contain exactly the declared fields, with the declared types. Extra keys are rejected, including plausible-looking keys such as \code{owner} or \code{approved}.
+
+For example, a reservation proposal has this shape:
+\begin{lstlisting}[language={}]
+{
+  "tool": "reserve_room",
+  "arguments": {
+    "room_id": "Alder",
+    "start": "2026-12-04T10:00:00+07:00",
+    "end": "2026-12-04T11:00:00+07:00",
+    "group_size": 6,
+    "accessible_required": true,
+    "idempotency_key": "study-001"
+  }
+}
+\end{lstlisting}
+This object is a proposal. Parsing it neither creates a reservation nor approves one. The parser also rejects duplicate JSON keys, so a payload cannot offer two conflicting values and rely on different components choosing different ones. A string such as \code{"6"} is not silently treated as the integer six.
+
+Python has a subtle type boundary: \code{bool} is a subclass of \code{int}. An \code{isinstance(value, int)} check accepts \code{True}. The teaching validator uses exact types for declared scalar fields, so \code{group\_size=True} is rejected. This example illustrates why validation should reflect the interface's semantics rather than only a language's inheritance rules.
+
+\subsection{Well-typed does not mean valid}
+After shape and type checks, values still need meaning. A positive group size is required. Strings have bounded lengths. An interval's end must follow its start. The service requires timestamps with explicit offsets, converts them to the campus's fixed UTC+7 zone, and supports intervals contained within one local date. Cross-midnight requests are outside this simulator's contract.
+
+Normalizing time before comparing or hashing it prevents two spellings of the same instant from being treated as different scheduling intentions. For example, \code{2026-12-04T03:00:00+00:00} and \code{2026-12-04T10:00:00+07:00} identify the same instant. The local-date check occurs after normalization. This matters near midnight, where the date written in a different offset can differ from the campus date.
+
+The fixed offset makes the lab reproducible. It is not a general time-zone library: regions with daylight-saving changes require a named zone and explicit treatment of ambiguous or nonexistent local times. Likewise, accepting an ISO timestamp does not decide whether ``tomorrow at ten'' meant morning or evening. A natural-language interface must resolve missing information before presenting an exact proposal.
+
+Normalization can also move an extreme timestamp outside the date range supported by the runtime. The service reports this as \code{invalid\_time}; a valid-looking timestamp must not escape the controlled error path merely because its offset conversion overflows.
+
+\begin{example}[A sequence of validation failures]
+Consider three proposals. The first requests an unknown tool; it fails the allowlist. The second requests \code{reserve\_room} with a string group size; it fails the schema's type rule. The third has valid fields but asks for seven people in six-person Alder; it passes parsing and, even with a matching approval, fails the service's capacity rule. All three fail before a new reservation is recorded, but their repair actions differ.
+\end{example}
+
+\subsection{State-dependent conditions belong at execution}
+Some checks depend on trusted user context or changing state. In the current fictional policy regime, students can book at most seven calendar days ahead and for at most two hours. Staff have a thirty-day window and a three-hour duration limit. Students may have at most two active future reservations. Availability depends on other accepted reservations. These checks run in the service at the write, even if the assistant already discussed the rules.
+
+The simulator interprets advance windows using the difference between local calendar dates, with the boundary included. A student request exactly seven dates ahead is within the window, provided its start is still in the future. This is a stated modeling choice for the teaching implementation. A policy that meant a rolling 168-hour limit would require a different check. Translation from prose to executable policy must make such choices visible.
+
+The room directory contains Alder, with capacity six and accessibility support; Birch, with capacity four and no accessibility support; and Cedar, with capacity eight and accessibility support. Alder has no fixed projector, Cedar has one, and Birch's projector status is unspecified. A false accessibility filter means no accessibility restriction. It does not mean ``exclude accessible rooms.'' For a group of six requiring accessibility, the search can return Alder and Cedar, ordered by capacity and then ID.
+
+\subsection{Results also have contracts}
+Successful search returns records, an observation time, and a state version. A write returns a receipt containing an action, reservation ID, resulting state version, and outcome. A replay flag indicates whether the response came from an already-recorded operation. Errors have machine-readable codes, such as \code{capacity}, \code{conflict}, or \code{approval\_required}; the controller need not interpret an apology to choose a branch.
+
+The local service is trusted to produce these result shapes. A network adapter would additionally validate returned structure and bind responses to the intended service and request. Treating arbitrary response text as a trustworthy receipt would reintroduce the very ambiguity that typed proposals removed. The security chapter will revisit untrusted tool content; for now, only the service's explicit structured fields are control evidence.
+
+Read contracts should also specify visibility. A reservation lookup is scoped to the authenticated owner. Another user's ID is reported as not found, just like a nonexistent ID. Operation lookup is scoped by both user and idempotency key. A read may have no booking side effect, but it still requires an access decision; read-only does not mean public.

@@ -1,0 +1,25 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[inbox,text width=5.6cm] (router) at (0,0.1) {\textbf{Trusted account} + typed payload\\validate and route};
+% question path
+\node[databox,text width=4.0cm] (question) at (-3.2,-1.95) {Eligible evidence\\selected and bounded};
+\node[modelbox,text width=4.0cm] (model) at (-3.2,-3.65) {Exact extractor or\\optional model excerpt};
+\node[outbox,text width=4.0cm] (answer) at (-3.2,-5.35) {Validated answer\\or abstention};
+% booking path
+\node[databox,text width=4.0cm] (booking) at (3.2,-1.95) {Eligible policy\\bounded controller};
+\node[checkbox,text width=4.0cm] (gateway) at (3.2,-3.65) {Gateway checks tool scope;\\service checks identity, approval};
+\node[outbox,text width=4.0cm] (state) at (3.2,-5.35) {Verify record\\and report};
+\begin{scope}[on background layer]
+\node[zone,fit=(question)(answer),inner sep=8pt] (zq) {};
+\node[zone,draw=figTeal,fit=(booking)(state),inner sep=8pt] (zb) {};
+\end{scope}
+\node[zonelabel,anchor=north west] at (zq.south west) {question route: read only};
+\node[zonelabel,text=figTeal,anchor=north east] at (zb.south east) {booking route: may write};
+\draw[flow] (router.south)--++(0,-0.35)-|node[lbl,pos=0.3,below=2pt]{question}(question.north);
+\draw[flow] (router.south)--++(0,-0.35)-|node[lbl,pos=0.3,below=2pt]{booking}(booking.north);
+\draw[flow] (question)--node[lbl,right=2pt]{selected text}(model);
+\draw[flow] (model)--node[lbl,right=2pt]{proposed excerpt}(answer);
+\draw[flow] (booking)--node[lbl,right=2pt]{proposal}(gateway);
+\draw[flow] (gateway)--node[lbl,right=2pt]{receipt}(state);
+\draw[riskflow,dashed] (model.east)--node[pos=0.55,circle,draw=figBrick,fill=white,line width=0.8pt,inner sep=1.2pt,font=\scriptsize\bfseries,text=figBrick]{$\times$}(gateway.west);
+\node[lbl,text=figBrick,align=center,anchor=north,inner sep=2pt] at (0,-4.0) {no tools,\\no approval};
+\end{tikzpicture}

@@ -1,0 +1,15 @@
+.venv/bin/python scripts/check_book.py
+{
+  "verified_documents": 30,
+  "recorded_research_documents": 30,
+  "intentionally_omitted_downloads": [],
+  "active_tex_files": 165,
+  "drafted_main_chapters": 15,
+  "appendices": 3,
+  "exercises": 300,
+  "issues": [],
+  "scope": "structural/provenance only; partial manuscript allowed"
+}
+.venv/bin/python -m pytest -q
+........................................................................ [100%]
+72 passed in 0.27s

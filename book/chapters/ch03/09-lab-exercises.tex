@@ -1,0 +1,112 @@
+\section{Laboratory: build and inspect a tokenizer}
+\label{sec:ch03:lab}
+Run the offline tokenizer and representation lab:
+\begin{lstlisting}[language=bash]
+.venv/bin/python code/ch03_tokenization.py
+\end{lstlisting}
+The script learns exactly six merges from the word counts in Example~\ref{ex:ch03:bpe}. It prints each selected pair, its weighted adjacent count, and the remaining weighted token count. It then encodes two unseen combinations of known characters, checks a Unicode normalization example, performs embedding lookup, and calculates a masked mean. No pretrained model is loaded.
+
+Before running the script, compute the first pair counts yourself. Include occurrences in all word types and multiply by each word's frequency. The verified run chooses \code{o o} first with count 12, then \code{b oo} and \code{boo k}, each with count nine. After six merges, the weighted token count falls from 61 to 22. The exact merge trace is saved in \code{audit/ch03-tokenization.json}.
+
+Inspect the inference procedure separately from training. The merge list and alphabet remain fixed when encoding \code{rebooking} and \code{bookroom}. Their outputs are \code{r e booking} and \code{book r oo m}. Joining each token string reconstructs the original word in this toy setting. The program rejects a word with an unseen base character; it does not pretend that the character-level alphabet has byte-level coverage.
+
+The Unicode check compares precomposed and decomposed spellings of caf\'{e}. It reports their code-point and byte lengths and verifies equality after NFC normalization. The embedding check selects rows for IDs $(1,3,2)$ and obtains the masked mean $(2/3,2/3)$. These tests link the string and vector parts of the chapter in one reproducible run.
+
+For an experiment, change only the count of \code{room} and retrain the tokenizer. For any positive count of \code{room}, \code{o o} remains the first merge; set the count to zero to expose the tie among count-nine pairs. Explain which pair the tie rule selects. Then keep the tokenizer fixed and evaluate new words assembled from the known alphabet. Compare compression on training word types and new combinations. A tokenizer that compresses the training list well may still fragment other strings.
+
+Next, change the padding vectors to nonzero values and compare masked and unmasked pooling. Confirm that adding more padding leaves the masked result unchanged. Finally, try an all-padding input and inspect the explicit rejection. A denominator of zero should be handled by a documented interface decision, not by a silent numerical accident.
+
+The lab's scope is deliberately limited. It does not preserve arbitrary whitespace, train a production byte tokenizer, or learn semantic embeddings. The code implements one precisely specified merge procedure and a set of representation operations. Extending it requires defining new invariants before claiming broader coverage.
+
+\section{Exercises}
+Use the chapter's explicit toy conventions rather than assuming a particular commercial tokenizer. For implementation exercises, record the normalizer, alphabet, tie rule, and boundary policy.
+
+\begin{exercise}[Counting text units]\label{ex:ch03:e01}
+A string contains ASCII \code{A} followed by the precomposed code point U+00E9. How many code points and UTF-8 bytes does it contain? How do the counts change if the final letter is represented as U+0065 followed by U+0301? Why is neither count necessarily a model-token count?
+\end{exercise}
+
+\begin{exercise}[Normalization policy]\label{ex:ch03:e02}
+Choose a reasonable normalization policy for each field: a free-text search query, a case-sensitive room identifier, an original source quotation, and a display name. Explain what original information should be preserved and what must be tested before merging apparently equivalent forms.
+\end{exercise}
+
+\begin{exercise}[The first merge]\label{ex:ch03:e03}
+Recalculate the first BPE pair choice if \code{room} is removed from Example~\ref{ex:ch03:bpe}. Keep the other counts and the lexicographic tie rule. List the tied maximum-count pairs and identify the selected pair.
+\end{exercise}
+
+\begin{exercise}[A partial merge run]\label{ex:ch03:e04}
+After the first three merges in Example~\ref{ex:ch03:bpe}, write the segmentation of every training word and verify the weighted token count of 31. Explain why \code{room} already uses fewer tokens even though it has not become one token.
+\end{exercise}
+
+\begin{exercise}[Overlapping pairs]\label{ex:ch03:e05}
+For symbols \code{a a a a a}, how many adjacent occurrences of \code{a a} does a simple pair counter find? What does one left-to-right nonoverlapping merge pass produce, and by how much does the token count decrease?
+\end{exercise}
+
+\begin{exercise}[Frozen inference]\label{ex:ch03:e06}
+Apply the six learned merges to \code{rebooked}. Explain why pair frequencies should not be retrained on this word at inference time. What should the toy tokenizer do with a word containing an unseen character?
+\end{exercise}
+
+\begin{exercise}[Unknown-token loss]\label{ex:ch03:e07}
+Construct two distinct requests that become identical after a word tokenizer replaces unknown identifiers with one shared token. Explain why a later deterministic model cannot recover which request was intended from that token sequence alone.
+\end{exercise}
+
+\begin{exercise}[A storage calculation]\label{ex:ch03:e08}
+An embedding table has 50,000 rows and 512 columns. Calculate its parameter count and raw storage at two bytes per entry, in decimal megabytes. Name at least three kinds of memory not included in this estimate.
+\end{exercise}
+
+\begin{exercise}[Lookup as multiplication]\label{ex:ch03:e09}
+Using the table in Example~\ref{ex:ch03:lookup}, encode IDs $(4,1,4)$. Write a one-hot matrix whose product with the embedding table gives the same result. Explain why direct indexing is normally preferable.
+\end{exercise}
+
+\begin{exercise}[A vocabulary permutation]\label{ex:ch03:e10}
+A tokenizer swaps the IDs of \code{book} and \code{room}. What corresponding change to the input embedding table preserves the initial token representations? If an output projection uses vocabulary-indexed scores, what must be changed there as well?
+\end{exercise}
+
+\begin{exercise}[Padding-aware mean]\label{ex:ch03:e11}
+Three real token vectors are $(2,0)$, $(0,2)$, and $(1,1)$. Two padding vectors are $(9,9)$ and $(9,9)$. Compute the masked mean and the unmasked mean. Explain how an all-padding case should be handled.
+\end{exercise}
+
+\begin{exercise}[Order information]\label{ex:ch03:e12}
+Prove that mean pooling of static token embeddings gives the same result for every permutation of a sequence. Explain why this proof does not establish the same result for contextual token states.
+\end{exercise}
+
+\begin{exercise}[Context access]\label{ex:ch03:e13}
+Compare what an encoder and a causal decoder may use to represent the second token of a five-token input. Why would using the full bidirectional representation to predict the third token violate a causal next-token evaluation?
+\end{exercise}
+
+\begin{exercise}[Contrastive loss]\label{ex:ch03:e14}
+A positive passage has score $\log2$ and two negatives each have score zero. Compute the candidate-normalized positive probability, the contrastive loss of Equation~\ref{eq:ch03:contrastive}, and the gradient of that loss with respect to the three scores. State why this probability is not a global relevance probability.
+\end{exercise}
+
+\begin{exercise}[Triplet margin]\label{ex:ch03:e15}
+The positive distance is 1.2, negative distance is 1.7, and margin is 0.8. Compute the triplet loss. How far must the negative move away, holding the positive distance fixed, to make the loss zero?
+\end{exercise}
+
+\begin{exercise}[False negatives]\label{ex:ch03:e16}
+A query has two valid supporting passages, but the training data marks one positive and uses the other as a negative. Explain the conflicting training signal. Propose one data or objective change and one remaining difficulty.
+\end{exercise}
+
+\begin{exercise}[Encoding workload]\label{ex:ch03:e17}
+A corpus contains 2,000 documents. A dual encoder retrieves 20 candidates, which a cross encoder reranks. Identify the work that can be performed once during indexing and the model work required for each query. Explain why counting only model calls is not a complete latency estimate.
+\end{exercise}
+
+\begin{exercise}[Index migration]\label{ex:ch03:e18}
+List the metadata needed to determine whether query vectors are compatible with a stored document index. Design a migration procedure that avoids searching a mixture of incompatible embedding versions.
+\end{exercise}
+
+\begin{exercise}[Challenge: representation audit]\label{ex:ch03:e19}
+Design twelve test pairs for a campus encoder: three paraphrase pairs, three exact-identifier contrasts, three negation or exception contrasts, and three multilingual or mixed-language cases. State the task relation expected for each, without assuming that every pair should have high or low cosine similarity.
+\end{exercise}
+
+\begin{exercise}[Challenge: a stronger tokenizer contract]\label{ex:ch03:e20}
+Extend the toy tokenizer specification to preserve spaces and cover every UTF-8 byte. State how boundaries, token IDs, decoding, invalid input, and special tokens are handled. Propose round-trip and overlap tests. You may provide a design rather than a full implementation, but distinguish promised properties from untested ones.
+\end{exercise}
+
+\section{Reading notes}
+The words-and-tokens and embeddings chapters of \citet{slp} supply broader language-processing context. \citet{bert} describe bidirectional contextual representations trained with masked-token prediction. \citet{sbert} show why sentence-level objectives and pooling matter for efficient vector comparison. The retrieval-specific training and indexing details of \citet{dpr} are developed in Chapter 8.
+
+The toy tokenizer is independently specified and implemented for this book. Its character alphabet, word boundaries, tie rule, and six-merge budget are teaching choices. Do not treat its output as the tokenization of any pretrained model. Likewise, the small embedding table is synthetic and supports arithmetic examples rather than empirical semantic claims.
+
+\section{Summary}
+Text becomes model input through a sequence of explicit choices: decoding, normalization, segmentation, identifiers, and vector lookup. Those choices affect reversibility, context use, resource requirements, and preservation of exact facts. BPE illustrates how a learned vocabulary can share frequent pieces without making those pieces linguistic definitions.
+
+Static embeddings associate vectors with token IDs; contextual layers associate states with occurrences in a sequence. Pooling can create sentence vectors, but its usefulness depends on training, masking, and the relation being measured. Compatible dimensions do not guarantee compatible embedding spaces. With these representation choices established, we can now examine how attention combines token information inside a Transformer.

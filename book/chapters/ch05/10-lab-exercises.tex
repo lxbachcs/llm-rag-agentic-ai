@@ -1,0 +1,120 @@
+\section{Laboratory: fit a low-rank update}
+\label{sec:ch05:lab}
+Run the deterministic offline experiment:
+\begin{lstlisting}
+.venv/bin/python code/ch05_adaptation.py
+\end{lstlisting}
+The script constructs a synthetic $8\times6$ target matrix $\Delta$ as the product of an $8\times2$ and a $2\times6$ random matrix, using seed five. It then fits $BA$ to that target with ranks one and two. The initialization uses seed seventeen, a zero $B$, and a nonzero random $A$. Each run performs 3,000 full-gradient updates at learning rate 0.8.
+
+The reported objective is Equation~\ref{eq:ch05:factor-loss}. Both factors' gradients are computed from the same current parameter values before either update is applied. Updating $B$ first and then recomputing the gradient for $A$ would define a different optimization procedure. Inspect this detail in the code rather than inferring the algorithm from the plotted curve.
+
+First, reproduce the parameter counts: fourteen trainable entries for rank one, twenty-eight for rank two, and forty-eight for an unrestricted update. These counts exclude a hypothetical base matrix, which remains unchanged and need not be materialized to fit the correction. Record both the initial loss and final residual. The provided run reaches approximately 0.09650 for rank one and less than $10^{-12}$ for rank two.
+
+Second, inspect the first gradients. The norm of the gradient for $A$ is zero, while the norm for $B$ is approximately 0.03581. Explain this asymmetry from Equation~\ref{eq:ch05:factor-gradients}. Make a copy of the experiment with both factors zero and confirm that neither changes. Restore the nonzero factor before interpreting a lack of progress as a capacity limitation.
+
+Third, run a finite-difference gradient check at nonzero factors. The reference implementation perturbs every entry by $10^{-6}$ and compares central differences with the analytic gradients. The maximum absolute disagreement is below $10^{-8}$ in the recorded run. Checking only at two zero factors would be weak evidence because both analytic gradients vanish there.
+
+Fourth, vary the rank, learning rate, and target construction one at a time. A rank-two target was deliberately chosen to match the rank-two model's capacity. Replace it with a general random $8\times6$ matrix and inspect whether the same rank still suffices. A failure to reach zero can arise from limited representational capacity, failed optimization, or both; more iterations alone do not distinguish them.
+
+An optional diagnostic computes the singular values $s_1\ge s_2\ge\cdots$ of the target. The smallest possible squared error of a rank-one approximation is $\sum_{j>1}s_j^2$. Dividing by $2(8)(6)$ puts that value on the lab's loss scale. The recorded rank-one result matches this bound numerically. For singular-value and spectral-norm approximation background, see \citet{mml}. The squared-entry (Frobenius) result used here can also be checked directly for rank one. Write a candidate as $uv^\mathsf T$ with $\|u\|_2=1$. For fixed $u$, the best $v$ is $\Delta^\mathsf T u$, giving
+\[
+\min_v\|\Delta-uv^\mathsf T\|_F^2
+=\|\Delta\|_F^2-\|\Delta^\mathsf T u\|_2^2.
+\]
+The largest possible second term is $s_1^2$, attained at the first left singular vector. Since $\|\Delta\|_F^2=\sum_j s_j^2$, the minimum residual is $\sum_{j>1}s_j^2$, as claimed. Students who have not studied singular values can treat this as an optional extension and compare the actual residual matrices instead.
+
+Finally, inspect the separate preference calculation. The script evaluates the two-response DPO example with policy probabilities $(0.75,0.25)$, reference probabilities $(0.5,0.5)$, and $\beta=1$. It obtains margin $\log3$ and loss approximately 0.287682. It uses a stable log-sum-exp expression for $-\log\sigma(m)$ so that a strongly negative margin does not overflow an exponential. This calculation does not train a preference model or claim an improvement in language quality.
+
+The lab writes a numerical report under \texttt{audit/} and the curve used in this chapter. A short lab report should explain the shapes, initialization, gradient check, capacity comparison, and limits of the experiment. Include one changed condition and an interpretation of what that change tests.
+
+\section{Exercises}
+Unless stated otherwise, use natural logarithms. Numerical datasets and performance counts below are hypothetical teaching examples.
+
+\begin{exercise}[Foundations: classify the signal]\label{ex:ch05:e01}
+Classify each record as a raw language-modeling example, a supervised demonstration, or a preference comparison: (a) a paragraph from a room manual; (b) a prompt paired with a desired evidence-grounded answer; (c) a prompt with two answers and a label favoring one. Explain why a comparison label does not certify the preferred answer's factual correctness.
+\end{exercise}
+
+\begin{exercise}[Foundations: choose the update location]\label{ex:ch05:e02}
+The booking deadline changes weekly, while the required response format is stable. Propose where each kind of information should be maintained. Give one reason that retrieving the new deadline and training on a formatting demonstration solve different problems.
+\end{exercise}
+
+\begin{exercise}[Calculation: likelihood and perplexity]\label{ex:ch05:e03}
+A four-token continuation has successive conditional probabilities $0.5,0.5,0.25,1$. Calculate its probability without requiring termination, mean negative log likelihood, and perplexity. Explain why the last probability being one does not mean the whole answer is correct.
+\end{exercise}
+
+\begin{exercise}[Calculation: response masking]\label{ex:ch05:e04}
+Use losses $\ell$ and response mask $m$:
+\[
+\ell=(0.2,0.7,0.4,0.3,0.9,0.6),\qquad m=(0,0,0,1,1,1).
+\] Calculate the response-only mean and the incorrectly all-position-normalized value. Describe whether the unscored prompt can still affect response predictions.
+\end{exercise}
+
+\begin{exercise}[Calculation: accumulated gradients]\label{ex:ch05:e05}
+One microbatch has two selected targets with total loss four. Another has six with total loss six. Compute the combined token mean and the unweighted mean of microbatch means. State the weights needed when combining gradients of those two microbatch means.
+\end{exercise}
+
+\begin{exercise}[Application: split before augmentation]\label{ex:ch05:e06}
+A corpus has 200 policy families, each expanded into five paraphrases. Design a split to test unseen-family generalization. Explain how a row-level random split can overstate the result and how a future-version test asks an additional question.
+\end{exercise}
+
+\begin{exercise}[Calculation: training budget]\label{ex:ch05:e07}
+Using $C\approx6ND$, estimate work for $N=5\times10^8$ parameters and $D=10^{10}$ processed tokens. At an assumed sustained rate of $5\times10^{13}$ operations per second, calculate ideal seconds and days. Name two omitted costs or assumptions.
+\end{exercise}
+
+\begin{exercise}[Calculation: processed targets]\label{ex:ch05:e08}
+An optimizer update combines four microbatches, each containing sixteen sequences with 256 selected targets per sequence. How many targets does one update process? How many do 2,000 updates process? Explain why this count need not equal the number of unique tokens in the source collection.
+\end{exercise}
+
+\begin{exercise}[Calculation: factor shapes and counts]\label{ex:ch05:e09}
+A frozen matrix has shape $768\times512$. Give valid shapes for $B$ and $A$ at rank eight under our row-vector convention. Compare factor parameters with full-update parameters. What fraction of full-update parameters is trainable in the factors?
+\end{exercise}
+
+\begin{exercise}[Calculation: a rank-one correction]\label{ex:ch05:e10}
+Let $B=(1,-1,2)^\mathsf T$ and $A=(3,1)$, with scale one. Compute $BA$ and the correction for input $h=(2,1,0)$. Explain why all corrections produced by this adapter lie in one output direction.
+\end{exercise}
+
+\begin{exercise}[Derivation: the factor gradients]\label{ex:ch05:e11}
+Starting from $J=\|BA-\Delta\|_F^2/(2mn)$, derive the entrywise derivative with respect to $B_{ik}$ and then identify the matrix expression. Do the same for $A_{kj}$. Check the shapes of both gradients.
+\end{exercise}
+
+\begin{exercise}[Diagnosis: zero initialization]\label{ex:ch05:e12}
+Use the gradient expressions to explain what happens when both factors start at zero. Contrast this with zero $B$ and random nonzero $A$. Does the latter guarantee a nonzero first gradient for every possible target and initialization?
+\end{exercise}
+
+\begin{exercise}[Application: interpret the matrix lab]\label{ex:ch05:e13}
+Why can the rank-two lab reach essentially zero residual on its constructed target? What does the rank-one residual indicate when it matches the best-approximation diagnostic? Give two reasons that neither result establishes real LLM fine-tuning quality.
+\end{exercise}
+
+\begin{exercise}[Calculation: comparative reward]\label{ex:ch05:e14}
+Two responses receive rewards three and one. Calculate the Bradley--Terry probability of preferring the first. Repeat after adding ten to both rewards. What information about an absolute notion of quality is absent from the pairwise probability?
+\end{exercise}
+
+\begin{exercise}[Calculation: reweight a reference]\label{ex:ch05:e15}
+For two responses, let the reference be $(0.8,0.2)$, rewards $(0,\log4)$, and $\beta=1$. Find the normalized optimum in Equation~\ref{eq:ch05:optimal-policy}. Explain why the higher-reward response does not automatically receive all probability mass.
+\end{exercise}
+
+\begin{exercise}[Calculation: DPO loss]\label{ex:ch05:e16}
+Let the first response be preferred, the reference be $(0.5,0.5)$, the policy be $(0.6,0.4)$, and $\beta=1$. Compute the margin, implied comparison probability, and loss. Repeat the margin and loss if the preference label is reversed.
+\end{exercise}
+
+\begin{exercise}[Derivation: margin gradient]\label{ex:ch05:e17}
+Show that the derivative of $-\log\sigma(m)$ with respect to $m$ is $\sigma(m)-1$. Compare its value at margins zero and $\log3$. Explain why improvement of the margin is not a guarantee that the preferred response's absolute probability increases.
+\end{exercise}
+
+\begin{exercise}[Application: detect a proxy failure]\label{ex:ch05:e18}
+A reward model prefers answers containing a citation and a confident confirmation. Design two cases where optimizing those preferences can fail the campus assistant's task. Specify an independent observable for each case.
+\end{exercise}
+
+\begin{exercise}[Design: isolate an adaptation effect]\label{ex:ch05:e19}
+A team changes the model, prompt, retrieval index, and temperature at once, then reports a higher score on forty familiar questions. Propose a more interpretable comparison and at least three distinct evaluation slices. Explain how repeated use of the forty questions affects their status as a test set.
+\end{exercise}
+
+\begin{exercise}[Challenge: release a maintained adapter]\label{ex:ch05:e20}
+Write a compact release checklist for an adapter used with current policy documents. Include its base identity, tokenizer and formatting, training provenance, retained-task checks, evidence-version tests, rollback procedure, and the action permissions that must remain outside the learned weights. Explain one failure that a passing training loss would miss.
+\end{exercise}
+
+\section{Reading notes}
+\citet{chinchilla} develop an empirical account of model/data allocation under training-compute constraints. \citet{lora} introduce low-rank parameter updates; compare their column-vector notation and scaling choices with our explicitly stated row-vector lab. \citet{instructgpt} provide a primary account of one demonstration-and-preference training pipeline. \citet{dpo} derive direct preference optimization and discuss its assumptions. The broader optimization background in \citet{udl} helps connect these methods to ordinary supervised learning.
+
+\section{Summary}
+Pretraining predicts text, supervised adaptation imitates demonstrations, and preference learning fits comparative judgments. Their effects depend on data, objectives, and evaluation. Low-rank adaptation restricts matrix updates: shapes explain capacity and parameter counts, while gradients explain initialization. Preference optimization reweights responses under explicit assumptions. Current evidence, authorization, and confirmed actions still need application checks. Next we turn a trained distribution into a prompting and decoding interface.

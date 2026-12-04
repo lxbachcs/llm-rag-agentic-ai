@@ -1,0 +1,48 @@
+\section{Representations under domain and language changes}
+\label{sec:ch03:domain}
+\index{domain shift}\index{multilingual text}\index{embedding version}
+A representation is always used on some distribution of inputs. A tokenizer or encoder that works well on familiar prose may behave differently on code, formulas, tables, names, or another language. We should investigate those changes at the representation level before interpreting every failure as a limitation of the final generator.
+
+For the Northbridge assistant, three input types need different checks. Natural-language descriptions benefit from flexible matching. Exact identifiers such as course codes need exact preservation. Policy statements need sensitivity to conditions, dates, exceptions, and negation. One vector score may help retrieve candidates across all three, but it should not be the only mechanism that enforces their distinctions.
+
+\subsection{Exact identifiers and semantic similarity}
+Consider queries about \code{CS101} and \code{CS110}. Their surrounding descriptions may be almost identical, and a semantic encoder may place the queries close together. That is useful for recognizing the shared topic but dangerous if the system retrieves the wrong course's prerequisite list. A structured identifier filter or an exact-match feature can preserve the required distinction.
+
+Likewise, the words ``reserve'' and ``book'' can express similar intentions, while ``book'' as a noun can refer to a library item. A contextual representation can help resolve the ambiguity, but a short query such as ``book policy'' may remain genuinely ambiguous. Asking a clarifying question can be better than forcing one interpretation from a similarity score.
+
+\begin{example}[A diagnostic set]
+Construct four paired requests:
+\begin{enumerate}
+\item ``Reserve a room'' and ``Book a study space.''
+\item ``Return a book'' and ``Book a room.''
+\item ``CS101 prerequisites'' and ``CS110 prerequisites.''
+\item ``Students may reserve E2'' and ``Students may not reserve E2.''
+\end{enumerate}
+The first pair tests paraphrase similarity. The second tests word-sense context. The third tests exact identifier preservation. The fourth tests a policy-changing negation. A single average similarity score over all four pairs would obscure the intended relations. Give each pair a task-specific expectation before evaluating an encoder.
+\end{example}
+
+\subsection{Multilingual and mixed-language inputs}
+A multilingual application must handle both representation coverage and task quality. Being able to encode every byte does not mean that the model has learned equally useful representations for every language. Token counts can differ, training data can be imbalanced, and a term can have different senses across contexts.
+
+Measure token fragmentation on representative inputs: tokens per word where word segmentation is meaningful, tokens per code point, or total tokens per task example. None is a universal fairness metric, but each can reveal a resource difference. If the same information requires more tokens in one language, a fixed context limit may retain less content for that language. Evaluate the resulting task outcomes, not only the counts.
+
+Mixed-language requests can combine an English course code with another language's question. Aggressive translation or normalization may damage the exact code. Preserve structured fields through the pipeline, and test queries whose important identifier should remain unchanged. If a translation component is used, its output is another representation step that needs validation.
+
+\subsection{Tables, lists, and document structure}
+A sentence embedding summarizes text, but a table's meaning depends on row and column relationships. Flattening ``Room, Capacity, E2, 6, W1, 10'' into a string can make it unclear which number belongs to which room. Preserve headers and row boundaries when creating passages. The best representation may include structured fields alongside prose.
+
+A similar issue appears in numbered procedures. The order of steps can be essential, and a short chunk may omit the condition governing an entire list. The tokenizer processes the string it receives; it cannot restore structure that extraction discarded. Corpus engineering and representation learning must be considered together.
+
+\subsection{Versioning an embedding index}
+A vector index depends on more than the text corpus. It depends on the encoder checkpoint, tokenizer, pooling rule, normalization, dimension, and any query/document prefixes. If one of these changes, old document vectors may no longer be compatible with new query vectors. The application should record an embedding configuration identifier with every index build.
+
+\begin{example}[A silent incompatibility]
+An index stores 768-dimensional document vectors from encoder A. A developer replaces the query encoder with encoder B, which also outputs 768 dimensions, and keeps the index. The search code runs because shapes match. Results degrade because the coordinate systems and training objectives differ. Re-encode the corpus with the compatible configuration or validate an explicit alignment; equal dimension alone is insufficient.
+\end{example}
+
+Updates also raise consistency questions. If only half the corpus has been re-embedded, a single search may compare scores from incompatible spaces. A versioned rebuild with an atomic switch to the new index avoids mixing configurations. In a larger system, incremental update designs need an explicit compatibility and migration policy. We revisit index lifecycle in the dense-retrieval chapter.
+
+\subsection{A representation audit}
+Before adopting an encoder, inspect a small set of known pairs and counterexamples. Check exact identifiers, negation, dates, long passages, short queries, multilingual text, and empty or malformed input. Record tokenization, vector norms, nearest neighbors, and task judgments. Unexpected neighbors are useful evidence for further investigation, not proof that an entire representation is useless.
+
+A good audit asks what relation the encoder was trained to express and what relation the application needs. It then tests the gap. This approach avoids both extremes: assuming that all meaning is captured by geometry, and dismissing geometry because one difficult example fails. Representations are tools with measurable behavior under stated conditions.

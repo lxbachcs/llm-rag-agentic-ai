@@ -1,0 +1,28 @@
+{
+  "scope": "Post-audit clean extraction and rebuild under recorded existing environment; final archive identity is recorded externally in output/release/verification.json.",
+  "checks": {
+    "pristine_hashes": true,
+    "72_tests": true,
+    "15_labs": true,
+    "18_development_contracts": true,
+    "8_reused_regression_contracts": true,
+    "4_model_replays": true,
+    "student_pdf_text_and_pixels": true,
+    "solution_pdf_text_and_pixels": true
+  },
+  "comparison": {
+    "llm-rag-agentic-ai.pdf": {
+      "delivered_pages": 416,
+      "rebuilt_pages": 416,
+      "all_page_text_equal": true,
+      "all_page_pixels_equal_at_72dpi": true
+    },
+    "companion-solutions.pdf": {
+      "delivered_pages": 47,
+      "rebuilt_pages": 47,
+      "all_page_text_equal": true,
+      "all_page_pixels_equal_at_72dpi": true
+    }
+  },
+  "all_passed": true
+}

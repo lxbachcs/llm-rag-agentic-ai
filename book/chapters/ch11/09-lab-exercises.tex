@@ -1,0 +1,90 @@
+\section{Lab: score outputs and inspect uncertainty}
+Run
+\begin{lstlisting}[language={}]
+.venv/bin/python code/ch11_evaluation.py
+\end{lstlisting}
+The canonical fixture is \path{data/evaluation/ch11_outputs.json}. It contains twenty-four request summaries, reference outcomes, A/B response texts, task-pass judgments and rationales, and assigned latencies. Separate arrays supply confidence/correctness pairs, judge decisions, and citation-link judgments. The report is \path{audit/ch11-evaluation.json}.
+
+Inspect the raw cases before their totals. A and B are names for authored response sets, not models. The code aggregates supplied judgments; it does not semantically grade the response text. The main task label covers the requested factual outcome or appropriate abstention, while the citation example has its own explicit dimensions.
+
+Reproduce the paired table: thirteen both-pass, two A-only, five B-only, and four neither. Check that the marginal pass counts are fifteen and eighteen. Then inspect the bootstrap's resampling unit and seed. Replacing paired resampling with independent resampling of the two columns changes the procedure, even though each column retains the same mean.
+
+Next inspect threshold results, including the zero-answer case. Precision and risk are reported as undefined when nothing is answered. Verify the calibration bin boundaries: 0.5 enters the middle bin and 0.8 the upper bin, whose final endpoint includes one. Such boundary conventions matter when reproducing a small numerical example.
+
+Finally compare context-support fraction, citation precision, and citation completeness. Find the uncited but context-supported claim and the cited but unsupported availability claim. A single ``citation score'' would conceal this difference.
+
+The generated figure records the actual resampling and calibration arithmetic. A real extension would collect system outputs under a frozen configuration and a justified sampling design, obtain audited labels, and measure actual resource use. The script cannot supply those missing experimental conditions by itself.
+
+\section{Exercises}
+State denominators and assumptions. Unless an exercise explicitly posits random sampling, the chapter's authored fixtures do not support a population-performance claim.
+
+\begin{exercise}[Design: an evaluation contract]\label{ex:ch11:e01}
+Write separate success criteria for reporting a student booking policy and completing a room reservation. Identify evidence needed for each. Why can a fluent policy explanation pass the first task and fail the second?
+\end{exercise}
+\begin{exercise}[Application: sampling and challenge sets]\label{ex:ch11:e02}
+Restricted-source requests are one percent of a workload but fifty percent of a challenge set. Explain what the challenge set can diagnose and why its unweighted pass rate is not automatically a workload estimate. What additional information would justify reweighting?
+\end{exercise}
+\begin{exercise}[Diagnosis: leakage]\label{ex:ch11:e03}
+A prompt receives a serialized test record containing its reference answer and required source IDs. Another team repeatedly changes prompts after inspecting test results. Identify the leakage or selection problem in each workflow and propose a corrected split/procedure.
+\end{exercise}
+\begin{exercise}[Calculation: citation dimensions]\label{ex:ch11:e04}
+Use the four-claim example: two supporting links among four attached links, two claims with attached support, and three claims supported somewhere in context. Calculate citation precision, completeness, and context-support fraction. Explain the empty-link denominator convention.
+\end{exercise}
+\begin{exercise}[Calculation: answer and task outcomes]\label{ex:ch11:e05}
+A answers nineteen of twenty-four cases, with twelve correct answers and three appropriate abstentions. B answers eighteen, with thirteen correct answers and five appropriate abstentions. Calculate answer coverage, answer precision, and task-success fraction for both. Which metric counts appropriate abstentions?
+\end{exercise}
+\begin{exercise}[Trace: a nonmonotonic precision change]\label{ex:ch11:e06}
+Use the ten confidence/label pairs in the chapter. Compare thresholds 0.8 and 0.85. Explain why coverage decreases while precision also decreases, and why threshold one has undefined precision rather than perfect precision.
+\end{exercise}
+\begin{exercise}[Calculation: Brier score]\label{ex:ch11:e07}
+Two proposed answers have correctness probabilities 0.9 and 0.2, and both turn out correct. Calculate their mean Brier score. For a true Bernoulli probability $p$, show that the expected squared error of reporting $q$ equals $(q-p)^2+p(1-p)$.
+\end{exercise}
+\begin{exercise}[Calculation: calibration bins]\label{ex:ch11:e08}
+Three bins have counts $(3,3,4)$, mean confidences $(0.30,0.6166667,0.875)$, and accuracies $(0,2/3,3/4)$. Calculate ECE. Explain why changing bins or using very few examples can change the statistic without changing the underlying predictions.
+\end{exercise}
+\begin{exercise}[Decision: abstention utility]\label{ex:ch11:e09}
+A correct answer earns one utility unit, an incorrect answer loses five, and abstention earns zero. Derive the confidence threshold for positive expected answer utility. What assumption about the meaning of confidence is required?
+\end{exercise}
+\begin{exercise}[Calculation: judge errors]\label{ex:ch11:e10}
+A support judge has six true positives, two false negatives, one false positive, and three true negatives. Calculate accuracy, precision, recall, and false-positive rate. Which error directly admits an unsupported claim?
+\end{exercise}
+\begin{exercise}[Calculation: base-rate shift]\label{ex:ch11:e11}
+Assume a judge's true-positive rate remains 0.75 and its false-positive rate remains 0.25. If only ten percent of evaluated claims are actually supported, calculate the expected precision among accepted claims. Why can this differ from the previous exercise's precision?
+\end{exercise}
+\begin{exercise}[Calculation: a boundary interval]\label{ex:ch11:e12}
+Use the Wilson formula with zero observed errors in ten independent trials and $z=1.96$. Calculate the upper endpoint for the error probability. Explain why zero observed errors does not establish a zero population error rate.
+\end{exercise}
+\begin{exercise}[Calculation: paired outcomes]\label{ex:ch11:e13}
+Thirteen requests pass for both A and B, two only for A, five only for B, and four for neither. Calculate each pass fraction, the percentage-point difference, and the relative increase over A. Why should the two outputs for one request stay paired during resampling?
+\end{exercise}
+\begin{exercise}[Interpretation: bootstrap interval]\label{ex:ch11:e14}
+The observed difference is 0.125 and the paired percentile interval is approximately $[-0.0833,0.3333]$. State what this illustrates under an independent-request model and what it does not establish for authored fixtures. Does spanning zero prove equivalence?
+\end{exercise}
+\begin{exercise}[Design: dependent observations]\label{ex:ch11:e15}
+An evaluation contains ten conversations with twenty turns each. Explain why treating all two hundred turns as independent can understate uncertainty. Propose a resampling unit and distinguish request variation from repeated-generation variation.
+\end{exercise}
+\begin{exercise}[Application: contrast sets]\label{ex:ch11:e16}
+Create one meaning-preserving and one meaning-changing transformation of a dated student-policy question. Specify the expected relationship between outputs before running the system. Why is invariance the wrong requirement for the date-boundary transformation?
+\end{exercise}
+\begin{exercise}[Calculation: latency summaries]\label{ex:ch11:e17}
+Consider the sorted latencies
+\[10,20,30,40,50,60,70,80,90,200.\]
+Calculate mean, median, and the 95th percentile using both linear interpolation and nearest rank. Why should the quantile convention be reported?
+\end{exercise}
+\begin{exercise}[Diagnosis: missing failures]\label{ex:ch11:e18}
+A report removes timeouts and reports only the final successful call after retries. Explain how this can bias latency, cost, and task-success reporting. Specify records needed for a complete request-level account.
+\end{exercise}
+\begin{exercise}[Interpretation: confidence and selection]\label{ex:ch11:e19}
+A team tries fifty prompts on one test set and reports the best score with a narrow interval. Explain why the interval does not automatically account for selecting the winner. What should be frozen before a final held-out comparison?
+\end{exercise}
+\begin{exercise}[Challenge: an evaluation packet]\label{ex:ch11:e20}
+Design a reproducible evaluation packet for a campus RAG assistant. Include source/access/date snapshots, request sampling and splits, rubrics and judge audits, component/task metrics, abstention, paired uncertainty, robustness cases, real resource measurements, and raw outputs. Identify at least two claims that the packet would still not prove.
+\end{exercise}
+
+\section{Reading notes}
+BEIR~\cite{beir} motivates heterogeneous retrieval evaluation. RAGAS~\cite{ragas} develops automated component-level proxies whose judges still require validation. SWE-bench~\cite{swebench} illustrates execution-based task checks. The NIST handbook~\cite{nistwilson} gives the Wilson proportion interval. Our response sets, calculations, and plots are original teaching fixtures, not replications of those empirical studies.
+
+\section{Summary}
+Evaluation needs a defined task, representative or explicitly targeted cases, trustworthy labels, and metrics with clear units. Retrieval coverage, correctness, support, citations, abstention, calibration, and resource use answer different questions. Paired comparisons and uncertainty help interpret differences, but cannot repair leakage or biased data.
+
+This completes the RAG part. The next part adds tools and actions, where evaluation must inspect both the assistant's words and the state changes it causes.

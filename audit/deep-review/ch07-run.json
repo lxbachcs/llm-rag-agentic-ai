@@ -1,0 +1,120 @@
+{
+  "setting": "artificial token-level corpus; ranking mechanics, not a RAG benchmark",
+  "documents": [
+    {
+      "id": "D1",
+      "text": "room booking student room"
+    },
+    {
+      "id": "D2",
+      "text": "room booking staff"
+    },
+    {
+      "id": "D3",
+      "text": "library loan renewal"
+    },
+    {
+      "id": "D4",
+      "text": "accessible room capacity"
+    },
+    {
+      "id": "D5",
+      "text": "student booking deadline"
+    },
+    {
+      "id": "D6",
+      "text": "library opening hours"
+    }
+  ],
+  "query": "student room",
+  "lengths": {
+    "D1": 4,
+    "D2": 3,
+    "D3": 3,
+    "D4": 3,
+    "D5": 3,
+    "D6": 3
+  },
+  "average_length": 3.1666666666666665,
+  "document_frequencies": {
+    "room": 3,
+    "booking": 3,
+    "student": 2,
+    "staff": 1,
+    "library": 2,
+    "loan": 1,
+    "renewal": 1,
+    "accessible": 1,
+    "capacity": 1,
+    "deadline": 1,
+    "opening": 1,
+    "hours": 1
+  },
+  "room_postings": {
+    "D1": [
+      0,
+      3
+    ],
+    "D2": [
+      0
+    ],
+    "D4": [
+      1
+    ]
+  },
+  "and_matches": [
+    "D1"
+  ],
+  "or_matches": [
+    "D1",
+    "D2",
+    "D4",
+    "D5"
+  ],
+  "tfidf_scores": {
+    "D1": 0.8884582646833389,
+    "D2": 0.18109460615514017,
+    "D3": 0.0,
+    "D4": 0.14079185956679588,
+    "D5": 0.419835278388113,
+    "D6": 0.0
+  },
+  "bm25_scores": {
+    "D1": 1.8169466436094677,
+    "D2": 0.7083998080050296,
+    "D3": 0.0,
+    "D4": 0.7083998080050296,
+    "D5": 1.0522760791729195,
+    "D6": 0.0
+  },
+  "bm25_ranked": [
+    "D1",
+    "D5",
+    "D2",
+    "D4"
+  ],
+  "relevance_grades": {
+    "D1": 3,
+    "D5": 1
+  },
+  "metrics_at_3": {
+    "precision_at_k": 0.6666666666666666,
+    "recall_at_k": 1.0,
+    "rr_at_k": 1.0,
+    "ap_at_k": 1.0,
+    "ndcg_at_k": 1.0
+  },
+  "illustrative_metric_ranking": [
+    "D2",
+    "D1",
+    "D4",
+    "D5"
+  ],
+  "illustrative_metrics_at_4": {
+    "precision_at_k": 0.5,
+    "recall_at_k": 1.0,
+    "rr_at_k": 0.5,
+    "ap_at_k": 0.5,
+    "ndcg_at_k": 0.6352023920551748
+  }
+}

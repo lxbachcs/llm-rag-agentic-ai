@@ -1,0 +1,56 @@
+\section{Embedding lookup and learned coordinates}
+\label{sec:ch03:embeddings}
+\index{embedding}\index{one-hot vector}\index{embedding matrix}
+Token IDs make text discrete and indexable. An embedding table maps those IDs to real-valued vectors. If the vocabulary has $N=|\mathcal V|$ tokens and the representation dimension is $d$, the table is a matrix $E\in\R^{N\times d}$. Token ID $i$ selects row $E_{i,:}$. A sequence of $T$ IDs becomes a $T\times d$ matrix of token vectors.
+
+\begin{definition}[Embedding lookup]
+Given a vocabulary-indexed parameter matrix $E$ and a token ID $i$, embedding lookup returns the vector stored in row $i$. During training, the entries can be adjusted through the model's objective. The ID identifies the row; its integer magnitude is not itself the representation.
+\end{definition}
+
+\begin{example}[A complete lookup]
+\label{ex:ch03:lookup}
+Use this synthetic table, with zero-based IDs:
+\begin{center}
+\begin{tabular}{@{}rlrr@{}}
+\toprule
+ID & Token & Coordinate 1 & Coordinate 2\\\midrule
+0 & \code{[PAD]} & 0 & 0\\
+1 & \code{book} & 1 & 0\\
+2 & \code{room} & 0 & 1\\
+3 & \code{booking} & 1 & 1\\
+4 & \code{cancel} & $-1$ & 1\\\bottomrule
+\end{tabular}
+\end{center}
+The sequence $(1,3,2)$ becomes
+\[
+H=\begin{bmatrix}1&0\\1&1\\0&1\end{bmatrix}.
+\]
+The vectors are supplied for arithmetic practice; they are not learned semantic measurements. Their simplicity lets us inspect lookup, pooling, and similarity exactly.
+\end{example}
+
+Lookup is equivalent to multiplying a one-hot row by the table. Let $\vect{e}_i$ have a one at position $i$ and zeros elsewhere. Then $\vect{e}_i^\mathsf T E$ selects row $i$. Implementations normally use direct indexing because constructing a huge one-hot vector would waste memory and computation. The equivalence explains the algebra without prescribing an inefficient implementation.
+
+\subsection{Parameter and storage counts}
+The table contains $Nd$ parameters. A vocabulary of 32,000 tokens with dimension 768 has $24{,}576{,}000$ entries. At two bytes per stored entry, the raw table requires $49{,}152{,}000$ bytes, about 49.15 decimal megabytes or 46.875 mebibytes. This excludes optimizer state, gradients, metadata, and any separate output projection.
+
+A larger vocabulary can shorten sequences but enlarge the embedding and output tables. A smaller vocabulary can save table parameters while increasing sequence length. The tradeoff depends on architecture and workload. It cannot be judged from token count alone. Some language models share input-embedding and output-projection weights; such tying changes the parameter accounting and must be stated.
+
+\begin{example}[Vocabulary versus sequence length]
+Tokenizer A uses 20,000 vocabulary entries and produces 200 tokens for a document. Tokenizer B uses 40,000 entries and produces 150 tokens. At the same embedding dimension, B doubles the input-table parameter count but shortens this document by 25\%. Whether total memory or latency improves depends on the remaining model computation and output interface. The two numbers do not settle the design choice by themselves.
+\end{example}
+
+\subsection{Coordinates are learned for an objective}
+An embedding coordinate rarely has a simple universal label such as ``bookness.'' Training adjusts many coordinates together so that later computations perform well. A representation can be useful even when individual dimensions are difficult to interpret. Conversely, an attractive two-dimensional plot does not prove that the representation preserves every task-relevant distinction.
+
+A useful mathematical observation is that many coordinate changes preserve some geometric relations. If all vectors are multiplied by the same orthogonal matrix, dot products and Euclidean distances are unchanged. The coordinates can rotate while pairwise comparisons remain identical. This is one reason individual embedding dimensions should not be assigned semantic meanings without evidence.
+
+More generally, two independently trained encoders can produce vector spaces with different coordinate systems. Even if each works well internally, a query vector from one cannot ordinarily be compared directly with document vectors from the other. Equal dimensionality does not imply compatible geometry. Re-embedding or an explicitly learned alignment may be required.
+
+\subsection{Gradients reach the selected rows}
+In a basic embedding lookup, the derivative with respect to an unused input row is zero for that operation, while selected rows receive gradient contributions from their occurrences. If a token occurs several times, those contributions accumulate. A row may also receive gradients through other uses of the same table, such as a tied output projection, so the statement is local to the lookup operation.
+
+This gives a practical view of rare tokens. Their representations may receive fewer informative training updates than common tokens, depending on the objective and data. Subword sharing can spread statistical information across related strings, but it does not guarantee that an unfamiliar name or code is represented accurately. Exact copying and structured validation remain valuable in applications that handle identifiers.
+
+\begin{checkpoint}
+A developer sorts the vocabulary alphabetically but loads the old embedding table unchanged. The dimensions still match. What fails? Each ID may now select a vector trained for a different token. Shape correctness cannot replace semantic consistency between the vocabulary and parameters.
+\end{checkpoint}

@@ -1,0 +1,86 @@
+\section{Laboratory: sample tokens and validate proposals}
+Run the offline lab:
+\begin{lstlisting}
+.venv/bin/python code/ch06_decoding.py
+\end{lstlisting}
+The first half begins with the fixed probability vector $(0.5,0.25,0.15,0.1)$. It takes logarithms to obtain a compatible logit vector, applies the transformations in this chapter, and writes the resulting distributions to \texttt{audit/ch06-decoding.json}. Check the normalization and zeroed candidates before inspecting random draws. A sampler that produces plausible-looking counts can still implement the wrong filter.
+
+The implementation uses stable sorting so equal probabilities retain token-identifier order. It applies temperature before filtering, top-$k$ before top-$p$ when both are requested, and renormalizes between stages. The top-$p$ set includes the first candidate that reaches the cumulative threshold. These choices make the algorithm precise enough to reproduce.
+
+The second half reads eight authored responses from \texttt{data/ch06\_requests.json}. Two are valid under the narrow search schema and trusted capacity constraint. Six are designed to fail: malformed syntax, an extra action field, a Boolean capacity, an excessive result limit, a duplicate key, and a capacity that contradicts the established request. The script asserts the expected acceptance result for every fixture.
+
+The two-of-eight acceptance count is not an accuracy score for a language model. These responses were chosen to exercise the boundary checker, and no model generated them. A useful report explains why each rejection occurs and which additional properties remain unchecked. For example, a valid query string can still be irrelevant, and the validator does not check a real room inventory.
+
+Use \texttt{code/model\_interface.py} to explore control flow separately. Create a \texttt{FixtureModel} with a truncated result followed by a complete one. A caller should inspect the finish reason before accepting the text, even when the text parses. The reference helper \texttt{generate\_search} in the decoding module implements a caller with at most two attempts; inspect its loop and verify that a third result is never requested. This is a software test of the caller, not a measurement of model reliability.
+
+For a final extension, add one new semantic constraint and one fixture that violates it while passing syntax and field-type checks. Document where the trusted value comes from. If it comes from the same model output, the check may be circular. A strong lab report distinguishes a value supplied by the user, a value inferred by a model, and a value independently verified by the application.
+
+\section{Exercises}
+Use natural logarithms. Probability vectors, result counts, and interface policies are teaching examples.
+
+\begin{exercise}[Foundations: specify a contract]\label{ex:ch06:e01}
+Replace ``Answer room questions helpfully'' with a contract for a read-only search proposal. State inputs, outputs, one allowed default, one required clarification, and one operation outside its scope.
+\end{exercise}
+\begin{exercise}[Foundations: context or parameters]\label{ex:ch06:e02}
+A developer adds three demonstrations to every request without changing model weights. Is this supervised fine-tuning or few-shot prompting? Explain what must happen for the next independent request to receive the same demonstrations.
+\end{exercise}
+\begin{exercise}[Application: schema expressiveness]\label{ex:ch06:e03}
+Our accessibility Boolean means ``restrict to accessible rooms'' when true and ``no restriction'' when false. Can it express ``exclude accessible rooms''? Can a minimum-capacity field express ``exactly six''? Propose a response when the schema cannot preserve a user constraint.
+\end{exercise}
+\begin{exercise}[Calculation: budget context]\label{ex:ch06:e04}
+A limit is 6,000 tokens. Reserve 800 for output, 400 for instructions, 600 for examples, 900 for history, and 100 for the query. How many 450-token evidence units fit? How much space remains? Explain why fitting does not establish usefulness.
+\end{exercise}
+\begin{exercise}[Calculation: temperature]\label{ex:ch06:e05}
+For probabilities $(0.8,0.2)$, calculate the distribution at temperature 0.5 and at temperature two. State whether positive finite temperature changes which candidate has the highest probability.
+\end{exercise}
+\begin{exercise}[Calculation: top-$k$]\label{ex:ch06:e06}
+Apply top-$k$ with $k=3$ to $(0.4,0.3,0.2,0.1)$. Give the renormalized probabilities and the retained original mass. Contrast the result with greedy selection.
+\end{exercise}
+\begin{exercise}[Calculation: nucleus boundary]\label{ex:ch06:e07}
+Apply top-$p$ to $(0.4,0.3,0.2,0.1)$ at thresholds 0.7 and 0.71 under the ``at least'' convention. Which token crosses each threshold, and what are the final probabilities?
+\end{exercise}
+\begin{exercise}[Calculation: filter order]\label{ex:ch06:e08}
+For $(0.5,0.25,0.15,0.1)$, compare top-$k$ two followed by top-$p$ 0.6 with top-$p$ 0.6 followed by top-$k$ two. Renormalize after each operation. Explain the difference.
+\end{exercise}
+\begin{exercise}[Foundations: zero temperature]\label{ex:ch06:e09}
+Why should a program not evaluate the softmax formula by dividing logits by temperature zero? Describe the limit for a unique maximum and for two tied maxima. How can a greedy tie rule differ from that limit?
+\end{exercise}
+\begin{exercise}[Calculation: greedy versus sequence score]\label{ex:ch06:e10}
+The first token is A with probability 0.7 or B with probability 0.3. Conditional second-token probabilities are $(0.4,0.35,0.25)$ after A and $(0.95,0.03,0.02)$ after B. All outputs have exactly two tokens. Find the greedy output probability and the largest complete-sequence probability.
+\end{exercise}
+\begin{exercise}[Calculation: length normalization]\label{ex:ch06:e11}
+A completed three-token response has log probability $-1.8$, and a completed five-token response has log probability $-2.5$. Which wins by total log probability and which by mean log probability? Does either result establish factual correctness?
+\end{exercise}
+\begin{exercise}[Application: distinguish checks]\label{ex:ch06:e12}
+Classify each failure: invalid JSON punctuation; a string in an integer field; capacity two when the trusted request says six; and a well-formed reservation request from an unauthorized user. Explain why one passing check does not imply the next passes.
+\end{exercise}
+\begin{exercise}[Implementation: parser disagreements]\label{ex:ch06:e13}
+A response contains the same capacity key twice, first six and then two. Describe a failure if validation keeps the first value while execution keeps the last. Explain the lab's rejection policy and the separate reason for rejecting Boolean capacities in Python.
+\end{exercise}
+\begin{exercise}[Application: constrained generation]\label{ex:ch06:e14}
+A grammar-constrained decoder guarantees a syntactically valid search object. Give two task failures still possible. State which extra information or check would detect each.
+\end{exercise}
+\begin{exercise}[Calculation: retries]\label{ex:ch06:e15}
+Under an explicit independence assumption, each attempt succeeds with probability 0.7. Calculate the chance of at least one success in three attempts. Give a correlated-error example for which the calculation is misleading, and explain why a selector is still needed.
+\end{exercise}
+\begin{exercise}[Application: truncation and streaming]\label{ex:ch06:e16}
+A streamed response contains valid JSON but the finish reason says the token limit was reached. Should parsing alone determine acceptance? Propose a handling rule, including the state of any proposed external action.
+\end{exercise}
+\begin{exercise}[Calculation: coverage and paired outcomes]\label{ex:ch06:e17}
+A system returns 60 proposals on 80 requests, with 54 fully correct proposals. Compute coverage and accuracy among proposals. Separately, of twenty paired cases, ten are passed by both prompts, five only by the new prompt, two only by the old prompt, and three by neither. Compute each pass rate and the net difference.
+\end{exercise}
+\begin{exercise}[Design: evaluate a prompt]\label{ex:ch06:e18}
+Design a paired comparison of a prompt with and without a missing-information demonstration. Specify held-fixed conditions, at least three case groups, the clarification metric, and how to prevent demonstration leakage into the final evaluation.
+\end{exercise}
+\begin{exercise}[Design: cache validity]\label{ex:ch06:e19}
+A cache uses only the visible question as its key. List four changes that can invalidate reuse for a campus assistant, and propose a safer version-and-scope record. Explain why unknown token usage should not be recorded as zero.
+\end{exercise}
+\begin{exercise}[Challenge: a bounded interface]\label{ex:ch06:e20}
+Using the teaching model protocol, design a caller that permits at most two generation attempts. It must reject non-complete results, parse and validate proposals, preserve a trusted capacity, and return a defined failure after exhaustion. Describe tests for a valid first result, an invalid then valid result, two invalid results, and a truncated but parseable result. Do not execute a reservation.
+\end{exercise}
+
+\section{Reading notes}
+\citet{gpt3} provide historical evidence for task specification with in-context demonstrations. \citet{slp} develop language-model decoding, including temperature and nucleus sampling. \citet{lostmiddle} motivate controlled tests of evidence position, and \citet{injection} study risks from instructions embedded in untrusted content. These sources inform the mechanisms and failure questions; the numerical distributions, search schema, fixtures, and interface code here are independently specified teaching examples.
+
+\section{Summary}
+Prompts, demonstrations, and context condition a model; decoding turns its scores into responses. Neither a likely token sequence nor valid syntax establishes task correctness. Reliable interfaces check completion, structure, meaning, and permission, with bounded failures and versioned evaluations. Part II now adds a searchable evidence collection, beginning with retrieval methods that can be inspected before a generator is involved.

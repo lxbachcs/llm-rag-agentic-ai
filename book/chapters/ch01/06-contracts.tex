@@ -1,0 +1,46 @@
+\section{From a request to an engineering contract}
+\label{sec:ch01:contracts}
+\index{specification}\index{baseline}\index{context budget}
+A task specification connects the user's purpose to behavior that can be implemented and checked. It should say what inputs are accepted, what outputs mean, which sources are authoritative, which operations are allowed, and how failure is reported. We call this an \emph{engineering contract}. It is a design document, not a legal contract.
+
+For a library-hours answer, a contract might require a branch and date, a source valid for that date, a response in local time, and an explicit source identifier. For a reservation, it also needs an authenticated user, eligibility, room capacity, a nonconflicting interval, scoped confirmation, and an execution receipt. These requirements are related, but they should not be compressed into one vague instruction to ``be helpful.''
+
+\subsection{Functional behavior and operational constraints}
+Functional requirements describe what the system does. Operational constraints describe conditions under which it must do it, such as response time, memory, cost, accessibility, and auditability. A system that eventually finds a correct answer after hundreds of tool calls may fail a practical task with a short time budget. A fast answer that exposes a private document fails a different requirement.
+
+Resource constraints should be stated in units. ``Use few tokens'' is vague. ``Reserve at most 1,000 output tokens and keep the assembled input below 7,000 tokens under the chosen tokenizer'' can be checked. Similarly, ``avoid excessive searches'' can become a maximum number of retrieval attempts, together with a rule for stopping early when sufficient evidence has been found.
+
+\begin{example}[A context budget]
+\label{ex:ch01:budget}
+A hypothetical model interface allows at most 8,192 tokens for input plus output. The application reserves 1,024 tokens for its answer. Its instructions use 600 tokens, the user request uses 120, and retained conversation history uses 900. The remaining budget for retrieved context is
+\[
+8{,}192-1{,}024-600-120-900=5{,}548.
+\]
+If each packaged passage uses 450 tokens, including its source header, at most $\lfloor 5{,}548/450\rfloor=12$ such passages fit. They use 5,400 tokens and leave 148 tokens unused. A thirteenth passage would exceed the budget.
+
+This is a hypothetical arithmetic example, not a product specification. A real interface may count message wrappers and tool definitions as well. Count the actual serialized request with the applicable tokenizer before relying on the estimate.
+\end{example}
+
+The calculation is useful even when the context window is much larger. More input can increase latency and make evidence selection harder. A capacity limit says what can be supplied, not what the model will use effectively. The study of context-position effects in \citet{lostmiddle} motivates testing evidence placement and distractors rather than assuming that every included passage contributes equally.
+
+\subsection{A contract should cover uncertainty}
+A contract that specifies only successful responses is incomplete. Decide what the system should do when the request is ambiguous, the relevant document is missing, two sources conflict, or a tool is unavailable. These conditions are routine parts of operation. They should have recognizable outputs rather than being left to improvisation.
+
+For example, distinguish three responses to a booking request. ``Which date do you mean?'' requests a missing input. ``You are not eligible to reserve this room'' reports a policy restriction. ``The booking service did not confirm the operation'' reports an execution uncertainty. Each response gives the user different information and implies a different next step.
+
+An \emph{abstention} is a deliberate choice not to provide a requested substantive answer or action because the system's criteria are not met. Abstention can be appropriate, but an application that abstains on everything is rarely useful. We therefore evaluate both correctness when answering and coverage of the intended workload. The tradeoff must be visible.
+
+\subsection{Start with a meaningful baseline}
+A \emph{baseline} is a simpler system used for comparison. For policy questions, useful baselines include returning the top matching document, extracting a sentence that contains the relevant field, or using a fixed lookup table for a small set of structured facts. A baseline should be plausible for the task, not deliberately weak.
+
+Suppose a table already stores each branch's opening hours and exceptions in a reliable schema. A direct database query may answer the question more simply than generating prose from documents. An LLM can still help interpret a user's wording or explain the result. Separating these roles makes it easier to preserve exact values and test the system.
+
+A baseline establishes a reference point for complexity. If a more elaborate pipeline costs five times as much but produces no measurable improvement on the intended tasks, the added complexity needs another justification. It may provide a better interface or cover new request types; those benefits should be evaluated explicitly. Complexity by itself is not a learning objective.
+
+\begin{example}[A testable acceptance rule]
+For the synthetic question-answering exercise, define a passing answer as one that gives the required value, identifies the correct branch and date, and cites an authorized current document that supports it. Define a passing unanswerable case as an explicit abstention without an invented value. Define a passing booking as a valid receipt for the confirmed operation, with no unauthorized writes.
+
+These rules are stricter than string matching alone. They also tell us what to log: source IDs, versions, answer fields, abstention status, authorization state, and tool outcomes. The specification therefore guides both implementation and evaluation.
+\end{example}
+
+The contract can evolve as we learn about the task. Record the version used for each experiment. If we add a new requirement after inspecting the results, recompute the relevant scores and explain the change. Otherwise, comparisons can become misleading even when every individual run was executed correctly.

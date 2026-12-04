@@ -1,0 +1,86 @@
+\section{Lab: inspect a plan and its repair}
+Run
+\begin{lstlisting}[language={}]
+.venv/bin/python code/ch13_planning.py
+\end{lstlisting}
+The script writes \path{audit/ch13-planning.json}. It uses the existing campus corpus and Chapter~\ref{chap:ch12}'s local reservation service. The graph, source extraction, room selection, repair rule, and brief are deterministic. There are no model calls, actual multi-agent workers, external reservations, or invitations.
+
+Read the dependency map before inspecting the outputs. Check that policy and requirements are initially ready, selection waits for availability and requirements, and brief waits for verification. The executor chooses a stable topological order and runs sequentially. Its critical-path calculation describes hypothetical parallel scheduling, not the script's measured execution time.
+
+Compare the normal and repaired traces. Locate the staff fixture write, the student's definite conflict, the invalidation set, and the two approval records with different proposal digests. Confirm that policy and requirements execute only once. Compare the student's one reservation with the service's two total reservations in the repaired case.
+
+Inspect the budget and repair-disabled cases. Neither has a completed brief. In the eight-step conflict case, the selected replacement is a proposal awaiting further work. Then run a normal event with a six-step budget (the script does not record this case; import \code{run\_event} from \path{code/ch13_planning.py} and call it with \code{max\_steps=6}) and inspect the different partial effect: a student reservation exists before verification. A stopped graph alone does not tell you what happened in the service.
+
+Finally inspect memory and arithmetic results. The naive historical fourteen-day comparison permits a ten-day request; validated recall rejects the old source and the current seven-day rule does not permit it. The vote calculation gives 0.784 under independence and 0.742 under the stated half-shared mixture. Assigned task durations give thirteen units of work and a twelve-unit critical path.
+
+\section{Exercises}
+Separate exact statements about the supplied deterministic implementation from proposed model-backed or distributed extensions.
+
+\begin{exercise}[Application: a task graph]\label{ex:ch13:e01}
+List the eight event tasks and their direct prerequisites. Give one valid topological order. Why is a topological order not proof that the graph captures every requirement of the user's task?
+\end{exercise}
+\begin{exercise}[Trace: readiness]\label{ex:ch13:e02}
+Only policy and requirements have succeeded. Which pending task is ready next? If a reservation receipt exists but verification has not succeeded, may the brief run? State the readiness rule.
+\end{exercise}
+\begin{exercise}[Calculation: search growth]\label{ex:ch13:e03}
+A regular search tree has three branches per node and depth four, including the root at depth zero. Count its nodes and leaves. Explain how feasibility filtering and merging equivalent states can change the explored space.
+\end{exercise}
+\begin{exercise}[Diagnosis: constraints versus scores]\label{ex:ch13:e04}
+A room planner assigns a small penalty to rooms that are too small, then chooses the minimum total score. Explain the error when capacity is a hard requirement. Formulate selection over a feasible set.
+\end{exercise}
+\begin{exercise}[Trace: repair closure]\label{ex:ch13:e05}
+Compute the invalidation set after the lab's definite availability conflict. Which completed outputs are preserved, and under what fixed-clock/source assumptions is that preservation justified?
+\end{exercise}
+\begin{exercise}[Calculation: repair work]\label{ex:ch13:e06}
+Derive the eight-step/three-call normal trace and twelve-step/five-call repaired trace. Explain why the competitor's write is counted separately and why the repaired service has two records but only one student reservation.
+\end{exercise}
+\begin{exercise}[Diagnosis: repair and authority]\label{ex:ch13:e07}
+A repair selects Cedar but preserves the Alder approval. Another repair creates a new operation key immediately after an unknown write outcome. Explain why both are incorrect under the chapter's contracts.
+\end{exercise}
+\begin{exercise}[Explanation: invalidation versus compensation]\label{ex:ch13:e08}
+Why does deleting the reservation node's cached output not cancel a booking? Describe what a compensation would need to establish and one consequence it might not reverse.
+\end{exercise}
+\begin{exercise}[Application: memory applicability]\label{ex:ch13:e09}
+A historical memory says fourteen calendar days; the current source says seven. For a ten-day request in December, compare naive reuse with validated recall. Explain why a recently created summary can still contain an inapplicable rule.
+\end{exercise}
+\begin{exercise}[Diagnosis: provenance and content]\label{ex:ch13:e10}
+A memory has the correct current source hash but an invented fourteen-day value. Does the hash establish that the value is supported? Explain the additional exact check in the lab and the limitation of general natural-language summaries.
+\end{exercise}
+\begin{exercise}[Design: preserving a summary]\label{ex:ch13:e11}
+Summarize ``Use an accessible room for six, prefer Alder if available, and do not change the time'' without losing constraints or turning a preference into a requirement. Name an unsafe downstream action that a poor summary could permit.
+\end{exercise}
+\begin{exercise}[Explanation: reflection and learning]\label{ex:ch13:e12}
+Distinguish adding a reflection note to episodic memory from updating model parameters. Give one grounded reflection after a room conflict and one unsupported generalization that should not become a persistent rule.
+\end{exercise}
+\begin{exercise}[Design: a handoff contract]\label{ex:ch13:e13}
+Specify a message from a policy reader to a scheduler, including task/revision identity, claim, source basis, applicability, and unresolved issues. Why should the policy reader not be able to mint a booking approval?
+\end{exercise}
+\begin{exercise}[Calculation: independent voting]\label{ex:ch13:e14}
+Derive majority correctness for three independent agents of equal correctness probability $p$. Evaluate it at $p=0.7$ and $p=0.4$. What assumptions are needed to apply this result to answers from language models?
+\end{exercise}
+\begin{exercise}[Calculation: common-coin mixture]\label{ex:ch13:e15}
+In the chapter's mixture, a fraction $\rho$ of trials use one shared correctness draw and the remainder use independent draws. Derive pairwise correlation for $0<p<1$ and majority correctness at $p=0.7$, $n=3$, $\rho=0.5$. Why does correlation alone not generally determine the majority probability?
+\end{exercise}
+\begin{exercise}[Derivation: variance of an average]\label{ex:ch13:e16}
+Derive the variance of the mean of $n$ equal-variance Bernoulli correctness indicators with common pairwise correlation $\rho$. Calculate the variance-equivalent sample size for $n=3$, $\rho=0.5$, and explain why it is not a majority-accuracy formula.
+\end{exercise}
+\begin{exercise}[Calculation: critical path]\label{ex:ch13:e17}
+Use task durations $(2,1,2,1,3,2,1,1)$ in the graph's listed order. Compute total work, earliest finish times, and critical-path duration. What lower bound follows for two ideal workers, and what real overheads can increase completion time?
+\end{exercise}
+\begin{exercise}[Trace: equal status, different effects]\label{ex:ch13:e18}
+Compare an eight-step conflict run with a six-step ordinary run. Both stop before the brief. Which reservation effects exist in each, and what should a resume procedure inspect before taking further action?
+\end{exercise}
+\begin{exercise}[Design: a fair comparison]\label{ex:ch13:e19}
+Design a comparison of a single agent, a single agent with retries, and a multi-agent protocol. State common task/evidence/permission conditions, resource accounting, success and side-effect metrics, and a useful ablation. Why are the chapter's authored fixtures insufficient for a model-performance claim?
+\end{exercise}
+\begin{exercise}[Challenge: dependency-aware memory]\label{ex:ch13:e20}
+Design a memory and invalidation scheme for a week-long event-planning task. Include request revisions, source versions/effective dates, owner/access scope, volatile observations, approvals, operation receipts, and completed effects. Explain which updates trigger recomputation and which require reconciliation or authorized compensation rather than simply deleting cached outputs.
+\end{exercise}
+
+\section{Reading notes}
+ReAct~\cite{react} motivates observation-driven action. Reflexion~\cite{reflexion} distinguishes linguistic feedback stored for later trials from weight updates. The agent survey~\cite{agentsurvey} organizes memory, planning, and action components. SWE-bench~\cite{swebench} illustrates evaluation against executable task outcomes. The chapter's graph, memory validator, fault traces, scheduling example, and probability calculations are original teaching material; they do not reproduce the sources' empirical results.
+
+\section{Summary}
+Plans organize intended work, while observations establish which results are available and still valid. Dependency graphs make ordering and selective repair explicit, but invalidating an output does not undo its external effect. Memory reuse requires source, date, scope, and content checks. Reflection is useful when it turns informative feedback into a justified change rather than a persistent unsupported story.
+
+Multiple agents can contribute distinct capabilities and checks, but coordination costs and shared errors limit the value of extra roles. Compare systems using the same task contract and explicit resource accounting. The next chapter examines the trust boundaries that keep evidence, memory, messages, and proposed actions from acquiring authority they were never granted.

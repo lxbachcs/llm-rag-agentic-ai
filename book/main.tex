@@ -1,0 +1,27 @@
+\documentclass[11pt,oneside,openany]{book}
+\input{book/preamble}
+\title{Introduction to Large Language Models,\\ RAG, and Agentic AI\\[0.6em]\large From Language Prediction to Reliable Knowledge Systems\\[1em]\normalsize Undergraduate Textbook --- First Draft\\[2em]\small Code, data, and figure sources: \repourl}
+\author{}
+\date{December 2026}
+\begin{document}
+\frontmatter
+\hypersetup{pageanchor=false}
+\maketitle
+\hypersetup{pageanchor=true}
+\input{book/frontmatter/preface}
+\tableofcontents
+\input{book/frontmatter/notation}
+\input{book/frontmatter/study-routes}
+\mainmatter
+\input{book/chapter-list}
+\appendix
+\input{book/appendices/math-reference}
+\input{book/appendices/python-reference}
+\input{book/appendices/selected-answers}
+\backmatter
+\bibliographystyle{plainnat}
+\clearpage\phantomsection\addcontentsline{toc}{chapter}{Bibliography}
+\bibliography{book/bibliography/references,book/bibliography/additional}
+\clearpage\phantomsection\addcontentsline{toc}{chapter}{Index}
+{\small\printindex}
+\end{document}

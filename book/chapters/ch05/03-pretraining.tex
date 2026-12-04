@@ -1,0 +1,51 @@
+\section{Learning to predict the next token}
+\index{next-token training}\index{perplexity}\index{gradient accumulation}
+For a token sequence $x_1,\ldots,x_T$, a causal model assigns probability
+\[
+p_\theta(x_1,\ldots,x_T)=\prod_{t=1}^{T}p_\theta(x_t\mid x_{<t}),
+\]
+where a beginning marker or other stated convention supplies the first context. The training loss is the sum or mean of negative log probabilities for selected targets. With multiple examples and masks, write
+\begin{equation}
+L(\theta)=-\frac{1}{M}\sum_{i,t}m_{i,t}
+\log p_\theta(x_{i,t}\mid x_{i,<t}),\qquad
+M=\sum_{i,t}m_{i,t}>0.
+\label{eq:ch05:lm-loss}
+\end{equation}
+The mask $m_{i,t}$ identifies scored targets. Padding positions do not contribute. The mask affects the objective; the causal attention mask separately controls which input positions may influence a prediction.
+
+\subsection{One example supplies many prediction tasks}
+A sequence such as ``Alder seats six students'' supplies several related next-token targets. Earlier tokens provide the context for later targets. During training, the observed prefix is available for every position, so the model can compute these predictions in parallel under a causal mask. This is the teacher-forced computation introduced in Chapter~\ref{chap:ch04}.
+
+The target token is observed data, not proof that it is a true statement about the world. If a corpus repeatedly contains an incorrect closing time, likelihood training rewards predicting that time in matching contexts. If the same phrase appears in fiction, satire, a correction, and a policy document, the model must learn from contextual patterns; the objective itself does not label one genre as authoritative.
+
+\begin{example}[Calculating an observed loss]
+Suppose a three-token continuation has successive conditional probabilities $0.5$, $0.25$, and $0.8$. Its probability, without requiring termination, is $0.1$, and its average negative log likelihood is
+\[
+L=-\frac{\log0.5+\log0.25+\log0.8}{3}
+=\frac{\log10}{3}\approx0.7675.
+\]
+The corresponding perplexity is $\exp(L)\approx2.1544$. This is a summary of the assigned probabilities for these targets, not a count of factual errors or a guarantee about a generated answer.
+\end{example}
+
+Perplexity comparisons require compatible tokenization, preprocessing, data, and averaging conventions. A tokenizer that uses fewer, longer tokens changes the prediction unit. Comparing two raw token perplexities across incompatible vocabularies can therefore obscure rather than reveal modeling quality. A carefully defined byte-normalized likelihood is one possible common unit, but it still requires the same underlying text and an accounting of preprocessing.
+
+\subsection{Document boundaries and packed sequences}
+Training systems often pack several short examples into a fixed-length array to reduce unused padding. Packing is an efficiency choice with semantic consequences. If the model can attend across unrelated document boundaries, a later document's predictions condition on earlier documents in the packed block. If that context is unintended, the attention mask or data layout must isolate documents. A separator token marks a boundary but does not mathematically prohibit cross-boundary attention.
+
+A beginning or end marker can also be a learned target. The tokenizer and training convention determine whether the model learns when to stop. An application that changes these conventions at inference may present a distribution the model did not encounter during training.
+
+For the campus corpus, a policy and a student query should not be concatenated in a way that makes a future answer visible in an earlier target's context. Trace the actual input positions and target positions for one packed batch before trusting a high-throughput training pipeline.
+
+\subsection{From minibatches to updates}
+A training step performs a forward pass, computes selected losses, differentiates the objective, and updates parameters. A \emph{microbatch} is a small batch that fits available memory. Gradient accumulation combines contributions from several microbatches before an optimizer update.
+
+To reproduce a token-averaged objective across variable-length microbatches, weight by their selected-token counts. Simply averaging microbatch means gives each microbatch equal weight, which may be a different objective. If microbatch one has two targets with total loss four and microbatch two has six targets with total loss six, the combined token mean is $10/8=1.25$. The unweighted average of their means is $(2+1)/2=1.5$.
+
+Accumulating gradients can approximate a larger batch's gradient when the normalization, model state, and stochastic operations are handled consistently. It does not mean that four optimizer updates on separate microbatches are equivalent to one update on their combined gradient. Parameters change between those four updates, and stateful optimizers also change their internal estimates.
+
+\subsection{Checkpoints, stopping, and failures}
+Monitor training loss, held-out loss, gradient norms, numerical failures, and the actual number of processed targets. A decreasing training loss with a rising development loss suggests that further fitting is harming that measured generalization objective. A flat loss may indicate a small learning rate, a frozen parameter set, an incorrect mask, poor data, or insufficient model capacity. The curve alone does not identify which cause applies.
+
+Checkpoints make recovery and comparison possible. Saving only weights may suffice for inference, but resuming training usually also needs optimizer state, schedule position, and relevant random or data-loader state. Resuming from a weight file with a fresh optimizer is a new procedure; record it as such.
+
+Before an expensive run, verify a tiny batch by hand, check target shifts and masks, test finite gradients, and confirm that the model can fit a deliberately tiny problem when appropriate. Overfitting a tiny batch is a debugging tool, not evidence of broad capability. A pipeline that cannot pass these basic checks is unlikely to become correct by receiving more compute.

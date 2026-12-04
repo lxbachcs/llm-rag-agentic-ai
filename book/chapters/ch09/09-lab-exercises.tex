@@ -1,0 +1,88 @@
+\section{Lab: inspect a complete evidence path}
+Run the chapter entry point from the project root:
+\begin{lstlisting}[language={}]
+.venv/bin/python code/ch09_rag.py
+\end{lstlisting}
+The source corpus is \path{data/campus/documents.json}; the typed requests and expected outcomes are in \path{data/campus/queries.json}. The implementation lives in \path{code/campus_rag.py}. The chapter entry point writes a report to \path{audit/ch09-rag.json}. All documents, requests, and outcome labels are authored synthetic fixtures.
+
+Inspect a current public policy, its historical version, a staff-only rule, and the excluded community page. Identify their eligibility fields, then follow the current student request through its citation. Verify that the claim is a slice of a selected chunk and that the chunk is a slice of its source section.
+
+The ten cases produce seven extracts and three expected abstentions: a staff rule requested without staff access, a missing room capacity, and an unsupported personal-balance question. The report also records the zero-evidence intervention and the chapter's sequence/token mixture calculation. These check declared mechanics, not held-out language understanding.
+
+Expected answers belong only to the runner. Removing them from a request leaves its pipeline result unchanged; the entry point checks this.
+
+Replace a supported sentence with an equivalent paraphrase. Does retrieval still find it? Does extraction succeed? Record the changed corpus and identify which stage needs a broader capability.
+
+For a real-model extension, implement the shared protocol, record its revision and configuration, measure the actual tokenizer budget, and evaluate supported, unsupported, historical, conflicting, and restricted cases. Retain the deterministic baseline for comparison. An interface alone is not a completed experiment.
+
+\section{Exercises}
+The dates, rules, and documents in these exercises are synthetic. State whether each conclusion concerns selected evidence, the supplied corpus, or a broader world that the corpus cannot establish.
+
+\begin{exercise}[Foundations: responsibilities]\label{ex:ch09:e01}
+A retriever returns the correct paragraph, but the answer gives the wrong number. Name three later-stage failures that could explain this outcome. What trace fields would distinguish them?
+\end{exercise}
+\begin{exercise}[Calculation: sequence mixing]\label{ex:ch09:e02}
+Two documents have weights $(0.7,0.3)$. Along a specified two-token answer, their conditional token probabilities are $(0.6,0.4)$ and $(0.2,0.8)$. Calculate the sequence-level and token-level mixture probabilities. Explain why neither result is a factual-confidence estimate.
+\end{exercise}
+\begin{exercise}[Derivation: one-token equivalence]\label{ex:ch09:e03}
+Show that the sequence and token formulations agree for a one-token output. For two tokens, expand the token mixture and identify the cross-document terms absent from the sequence mixture. Do not assume the two formulations use the same latent-document assignment.
+\end{exercise}
+\begin{exercise}[Calculation: encoder attention]\label{ex:ch09:e04}
+With eight passages of 100 positions each, compare encoder self-attention score counts for separate passage encoding and one concatenated sequence, per head and layer. What computation is omitted from this comparison, and why is it not a runtime guarantee?
+\end{exercise}
+\begin{exercise}[Trace: effective intervals]\label{ex:ch09:e05}
+The old policy begins on 2025-01-01 and ends just before 2026-08-01. The new policy begins on 2026-08-01. Identify the applicable version on 2026-07-31, 2026-08-01, and 2026-09-01. Would these intervals establish when either version was first published?
+\end{exercise}
+\begin{exercise}[Application: audience and permission]\label{ex:ch09:e06}
+A student asks for the staff booking horizon. The staff source is restricted under the declared corpus policy. Explain why changing the request's audience field to staff must not change its trusted access groups. What should happen before the source could enter a generator prompt?
+\end{exercise}
+\begin{exercise}[Calculation: chunk windows]\label{ex:ch09:e07}
+A section has twenty-three words. Use maximum length eight and overlap three. List all half-open word intervals, count the chunks, and count total indexed word occurrences. Compare with zero overlap at the same maximum length.
+\end{exercise}
+\begin{exercise}[Calculation: offset mapping]\label{ex:ch09:e08}
+A chunk occupies source-section character interval $[120,240)$. A quoted answer occupies chunk interval $[18,51)$. Give its source-section interval and length. Why can joining whitespace-separated words invalidate this mapping?
+\end{exercise}
+\begin{exercise}[Diagnosis: hashes]\label{ex:ch09:e09}
+A source paragraph is unchanged, but its access metadata changes. Should the lab's canonical-document hash change? Explain the difference between that hash, the raw corpus-file hash, and a short hash suffix in a chunk ID. Does any of them prove the source is true?
+\end{exercise}
+\begin{exercise}[Calculation: model context budget]\label{ex:ch09:e10}
+A hypothetical model budget is 8,192 tokens. Instructions and formatting use 600, the question 120, history 900, and reserved output 768. How much remains for evidence? How many complete 450-token blocks fit? Why cannot the lab's whitespace-word counter supply this token measurement?
+\end{exercise}
+\begin{exercise}[Trace: block selection]\label{ex:ch09:e11}
+Ranked evidence blocks cost 90, 60, and 50 words. With budget 120, trace the lab's add-if-it-fits rule. Then suppose their independent hypothetical utilities are 6, 5, and 5. Which feasible subset maximizes summed utility, and what assumption about evidence does that utility model miss?
+\end{exercise}
+\begin{exercise}[Application: a narrow answerer]\label{ex:ch09:e12}
+A retrieved source says ``The student advance-booking limit is seven calendar days.'' Explain why the current booking-horizon extractor can abstain although a reader sees the answer. Propose one extension and one new failure case it would need to handle.
+\end{exercise}
+\begin{exercise}[Diagnosis: citation validity]\label{ex:ch09:e13}
+An answer cites a real selected chunk but changes its supported number from six to eight. Which exact-span checks reject this? Now suppose the answer quotes a staff sentence perfectly for a student question. Which earlier or semantic checks are needed beyond matching characters?
+\end{exercise}
+\begin{exercise}[Application: claim decomposition]\label{ex:ch09:e14}
+Decompose ``Alder seats six, is accessible, is available tomorrow, and has been booked for you'' into claims. Identify the kind of evidence needed for each. Which claims can the static directory support, and which require a live service or action receipt?
+\end{exercise}
+\begin{exercise}[Diagnosis: scope of absence]\label{ex:ch09:e15}
+The answerer finds no Maple capacity in its selected evidence. Give four different explanations. Which additional inspection would distinguish source absence from retrieval failure? Why is ``Maple has no seats'' unjustified?
+\end{exercise}
+\begin{exercise}[Design: partial answers]\label{ex:ch09:e16}
+A question asks for the ordinary student loan period and the user's current due date. The policy is present, but no individual loan record is supplied. Draft a concise partial answer and specify separate statuses for its two requested facts.
+\end{exercise}
+\begin{exercise}[Diagnosis: cache keys]\label{ex:ch09:e17}
+An answer cache uses only lowercased question text. Construct a failure involving a historical date and another involving access scope. Name the source and configuration changes that could invalidate a cached answer even when the question and user are unchanged.
+\end{exercise}
+\begin{exercise}[Trace: intervention]\label{ex:ch09:e18}
+Run the current-student request with the normal and zero evidence budgets. State which stages remain unchanged, which output changes, and what this intervention checks. Why does it not estimate model hallucination frequency?
+\end{exercise}
+\begin{exercise}[Design: coherent updates]\label{ex:ch09:e19}
+Design a switch from a seven-day to a five-day policy version. Include effective dates, source/chunk identities, index rebuilding, in-flight requests, citations, and cached answers. Explain why editing the old paragraph in place can make a past answer hard to reproduce.
+\end{exercise}
+\begin{exercise}[Challenge: evaluate a generator replacement]\label{ex:ch09:e20}
+Replace the exact extractor conceptually with a language-model generator. Specify a comparison that keeps the corpus and retrieval settings fixed, prevents expected-answer leakage, and separately measures answering, support, applicability, and abstention. Include a normal supported case, a paraphrase, a date boundary, a conflict, and a restricted-source case. What additional evidence is required before claiming improvement?
+\end{exercise}
+
+\section{Reading notes}
+The RAG paper~\cite{rag} develops latent-document sequence and token formulations; FiD~\cite{fid} combines passages through decoder attention. The RAG survey~\cite{ragsurvey} maps further design alternatives. Lost in the Middle~\cite{lostmiddle} motivates tests of context position and distractors. Their empirical results concern their stated models and datasets, not these campus fixtures.
+
+\section{Summary}
+An evidence-based answer depends on a complete path: ingestion preserves sources, eligibility restricts their use, chunking defines search units, and assembly selects the answerer's context. The answer contract limits acceptable claims; attribution connects them to source locations.
+
+The extractor exposes versioning, access filtering, and abstention. A generative replacement needs additional support evaluation. The next chapter improves this baseline through diagnosed failures and controlled comparisons.

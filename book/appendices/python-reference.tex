@@ -1,0 +1,80 @@
+\chapter{Python and Reproducible Experiments}
+\label{app:python}
+The companion programs are small enough to read alongside the chapters. This appendix explains the conventions that make them inspectable and gives a practical route for reproducing and extending them. It assumes basic Python syntax but no experience with a large machine-learning framework.
+
+\section{Install and run from the project root}
+The source tree separates manuscript files, original code, synthetic data, tests, research metadata, and generated outputs. Run commands from the directory containing \code{Makefile}. Relative paths in the documented commands refer to that root, while the Python programs generally locate data from their own file location.
+
+Obtain the source tree from the public repository and enter it:
+\begin{lstlisting}[language={}]
+git clone https://github.com/lxbachcs/llm-rag-agentic-ai.git
+cd llm-rag-agentic-ai
+\end{lstlisting}
+Then create a virtual environment and install dependencies with
+\begin{lstlisting}[language={}]
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+make check
+make labs
+make project
+\end{lstlisting}
+The unpinned requirements file names the direct packages needed by the project. The lockfile records versions installed in the construction environment. To attempt that exact package set in a compatible environment, install from \path{requirements-lock.txt} instead. A lockfile is evidence about an environment, not a guarantee that every listed wheel exists for every operating system or Python version.
+
+The labs use synthetic inputs and local fixtures after dependencies are installed. They do not download a model or call a paid API. The original research-download scripts do use the network and are separate from the offline laboratory route. A source package can therefore omit downloaded third-party originals while retaining runnable teaching code and bibliographic metadata.
+
+Building the textbook additionally requires a LaTeX installation with \code{latexmk}, \code{pdflatex}, and the packages named in the preamble. Use \code{make pdf} and \code{make solutions}. PDF rendering and review tools are separate from model evaluation; successful compilation says that the document builds, not that every scientific claim has been validated.
+
+\section{Use arrays with explicit axes}
+\index{NumPy!array shapes}
+NumPy arrays expose shape through the \code{shape} attribute. For a batch of token representations, write down what each axis means before computing. In a two-dimensional example with shape $(T,d)$, axis zero indexes tokens and axis one indexes features. A reduction over the wrong axis can produce plausible numbers with the wrong interpretation.
+
+A stable row-wise softmax can be written as
+\begin{lstlisting}
+import numpy as np
+
+def row_softmax(scores):
+    shifted = scores - scores.max(axis=-1, keepdims=True)
+    weights = np.exp(shifted)
+    return weights / weights.sum(axis=-1, keepdims=True)
+\end{lstlisting}
+The retained singleton dimension lets subtraction and division broadcast along each row. Without \code{keepdims=True}, the reduced array may align with an unintended dimension or fail when the dimensions differ. Test nonsquare inputs as well as square ones: square arrays can hide an axis mistake.
+
+For finite scores, useful checks include the output shape, nonnegativity, and row sums close to one. Compare floating-point values with a stated tolerance, such as \code{np.allclose}, rather than requiring exact equality after several arithmetic operations. A tolerance should reflect numerical precision and scale, not be enlarged until an unexplained error disappears.
+
+Masks need equal care. A causal mask forbids later positions; it is not merely a small penalty that a sufficiently large logit can overcome. A row with every position forbidden requires explicit handling because normalizing an all-masked row is undefined. Padding masks and causal masks represent different constraints, even when they are combined in one score array.
+
+\section{Validate structured data deliberately}
+JSON represents strings, numbers, booleans, null, arrays, and objects. Parsing JSON establishes syntax, not application meaning. A parsed object still needs allowed-field checks, required fields, types, bounds, and semantic validation. A room request with a negative group size can be valid JSON and invalid task data.
+
+Python's type relationships can matter at this boundary. In particular, booleans are instances of integers in Python, so \code{isinstance(True, int)} is true. If a schema requires an integer count and forbids booleans, use an explicit rule such as \code{type(value) is int}, followed by the appropriate range check. Conversely, do not impose exact built-in types where the application intentionally supports compatible numeric types; state the contract first.
+
+Duplicate JSON keys are another boundary case. A parser may keep one value and discard another, allowing different components to interpret the same text differently. The project uses an object-pairs hook where duplicate rejection matters. It also rejects unexpected fields rather than silently accepting claimed identity or approval in a proposal.
+
+Dates and times require a declared coordinate system. The reservation simulator uses timezone-aware timestamps and normalizes comparisons. A source's effective date is a calendar date, while a reservation interval is a time interval. Do not compare their strings as if those were the same kind of quantity. Half-open intervals include the start and exclude the end, which makes adjacent intervals nonoverlapping under the stated rule.
+
+\section{Preserve source and state evidence}
+A source quote should retain a link to the original text and its coordinate system. If preprocessing changes whitespace, punctuation, or Unicode normalization, character offsets may no longer point to the original source. Preserve a mapping, retain the original text beside the normalized search representation, or explicitly identify the transformed coordinate system.
+
+Similarly, a state snapshot should represent the observation at the time it was taken. Assigning a dictionary to a second variable does not copy it. If later mutation changes nested objects, a shallow copy may not preserve the earlier observation. The teaching code uses copies where trace evidence must survive subsequent updates. The appropriate copy depth depends on the structure and mutability of the objects.
+
+Content hashes help identify versions. Hash bytes from the exact source file, not a reserialized approximation, when the intended identity is the file's contents. JSON serialization can change spacing or key order without changing its parsed meaning. Decide whether a hash identifies raw bytes or a normalized semantic representation, and use the same convention when verifying it.
+
+Trace evidence should also distinguish observations from assumptions. A fixture can specify that a transport reply is lost, but the controller sees only an unknown-outcome exception. The evaluator knows the injected fault because it controls the experiment. A report that grants the controller that hidden knowledge would test an easier problem than the one described.
+
+\section{Test invariants and boundary cases}
+An invariant is a property that should hold across a class of executions. Examples include normalized attention weights, no selected restricted source, no write without matching approval, and no duplicate effect for a repeated operation key with the same payload. A useful test can violate a precondition deliberately and inspect whether the invariant still holds.
+
+Positive controls matter. A gateway that rejects every operation passes a collection of denial-only tests while failing its purpose. Pair rejected writes with a permitted read and an exactly approved write. Pair abstention cases with supported-answer cases. Pair malformed model outputs with at least one valid excerpt. This prevents safety checks from being credited for simply disabling the task.
+
+When testing an exception path, verify the outcome at the right layer. A deeply nested JSON input may fail during parsing on one runtime and reach schema rejection on another. If the contract is no execution and a controlled invalid-input result, either path may satisfy it. An assertion about one incidental exception type can make a correct implementation appear broken across environments.
+
+Tests should not merely repeat implementation expressions. A test that computes expected output by calling the same helper with the same bug provides little independent evidence. Use hand-calculated small examples, invariant checks, alternative formulations, or inspected fixture outcomes. For numerical derivatives, a finite difference provides a different calculation route from the analytic gradient.
+
+\section{Record experiments without overstating them}
+A seed controls a specified pseudorandom generator; it does not automatically make an entire system reproducible. Other generators, parallel kernels, library versions, and external services can introduce variation. The small numerical labs state seeds where relevant and keep the main capstone deterministic. A real model extension should record its actual conditions rather than inherit that deterministic claim.
+
+An experiment record should identify the question, inputs, configuration, code version or hashes, output artifacts, and interpretation. Separate measured values from assigned values. Chapter~\ref{chap:ch11}'s latency fixtures teach arithmetic using assigned numbers; they are not runtime benchmarks. The model-output fixtures teach interface validation; they are not sampled model answers.
+
+Use a fresh run directory or preserve reports before overwriting them when comparing changes. A single file named latest can hide which configuration produced a table in a report. The supplied commands favor easy repetition in a teaching workspace, so a student conducting an extension should add an experiment log and retained baseline artifacts.
+
+Finally, inspect failures before rerunning them away. A stochastic failure may be evidence about instability, and a deterministic failure may reveal an incorrect assumption. Document the cause, the changed mechanism, and the result after repair. Reproducibility is most useful when it helps another reader understand both the successful path and the limits that remain.

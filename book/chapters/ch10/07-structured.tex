@@ -1,0 +1,61 @@
+\section{Some evidence is better queried as structured data}
+\index{structured retrieval}
+Text retrieval is useful when facts are embedded in paragraphs, but not every question is naturally a similarity search. ``Which accessible rooms seat at least six people?'' asks for a conjunction of predicates over room records. If the directory is already a reliable table, filtering that table can be clearer and more exact than asking an embedding model to understand the number six.
+
+A system can combine structured and textual evidence. It may query room attributes from a table, retrieve booking conditions from prose, and obtain availability from a service. The final answer should retain which source established each fact. Converting every input into one undifferentiated vector collection can discard useful structure.
+
+\subsection{Predicates express hard constraints}
+Consider this conceptual table derived from the synthetic directory:
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Room & Capacity & Accessible & Fixed projector\\
+\midrule
+Alder & 6 & True & False\\
+Birch & 4 & False & Unknown\\
+Cedar & 8 & True & True\\
+\bottomrule
+\end{tabular}
+\end{center}
+Birch's projector entry is unknown because its source mentions a small display without establishing whether a fixed projector exists. Alder explicitly has no fixed projector, while Cedar explicitly has one. A faithful transformation preserves that difference between a negative fact and missing information.
+
+A tidy schema can make an unsupported assumption look authoritative. Do not fill every missing Boolean with false simply to complete a table. The capacity and accessibility facts for these rooms are directly stated; projector information has a different completeness pattern.
+
+The predicate for capacity and accessibility is
+\[
+ \operatorname{capacity}(r)\ge6
+ \quad\land\quad \operatorname{accessible}(r)=\mathrm{true}.
+\]
+It selects Alder and Cedar under the stated directory facts. Adding a confirmed fixed-projector requirement selects Cedar. Neither result establishes a time slot's availability or creates a reservation.
+
+\subsection{A schema should preserve units and provenance}
+A room record might contain a stable room ID, display name, capacity in people, an accessibility flag, a nullable projector flag, source document ID, source version, and extraction location. Dates and access restrictions still matter. Moving a fact into a table does not remove its source obligations.
+
+Numerical predicates need units. A field named \code{limit} is ambiguous: it might mean people, hours, or days. A field such as \code{capacity\_people} makes the intended relation more explicit. Unit conversion, when needed, should be deliberate and tested. A model-generated query comparing a duration field to a group size can be syntactically valid while semantically meaningless.
+
+The table schema itself defines a scope. A Boolean accessibility flag is a simplified teaching attribute, not a complete description of every person's access needs. An application may need more specific attributes or a human service contact. A structured query can enforce the available fields exactly while still failing to represent the user's real requirement.
+
+\subsection{Joins need keys and valid relationships}
+Suppose one table stores room attributes and another stores availability intervals. A join on room ID can combine the appropriate records. Joining on a display name is less reliable if names are reused or changed. Joining all room rows with all availability rows without a matching key can produce plausible-looking but false combinations.
+
+For a requested interval, the availability query must also implement the intended overlap convention. Adjacent reservations whose end and start times are equal may be nonoverlapping under a half-open convention. A free-text search for ``available tomorrow'' cannot replace these interval checks. Part III will implement a simulator where such state-dependent conditions are explicit.
+
+A query-generation model can propose structured filters, but the application should validate fields, operators, types, and scope before execution. This is the same proposal-versus-execution distinction introduced in Chapter~\ref{chap:ch06}. The model's fluent explanation of a query does not prove that the query matches the user's intent.
+
+\subsection{Graphs represent relations, not automatic reasoning}
+\index{knowledge graph}
+A knowledge graph represents entities and relations, often as triples such as
+\[
+ (\text{Cedar},\text{capacityPeople},8),\qquad
+ (\text{Cedar},\text{hasFixedProjector},\text{true}).
+\]
+A policy graph might connect a rule to an audience, effective interval, and authoritative source. Traversing these relations can expose paths that a single lexical query would miss.
+
+The graph must still be built correctly. An extracted edge can have the wrong subject, reversed relation, missing qualifier, or outdated value. A path composed of individually plausible edges can also fail if their dates or entity identities are inconsistent. Store provenance and applicability with the relations rather than treating every edge as timeless truth.
+
+A graph representation is especially useful when the task repeatedly asks about explicit relationships: which course requires which induction, which policy applies to which audience, or which record supersedes another. It is less obviously useful when the answer depends on nuanced prose that the schema cannot express. Hybrid systems can traverse a graph to find candidate sources and then retrieve the original text for interpretation.
+
+\subsection{Choose the representation that preserves the question}
+The choice among text, tables, and graphs is not a contest for one universal storage format. A table handles exact filters well; a graph handles named relations and paths; prose preserves explanations, exceptions, and qualifications. A system may need all three.
+
+Before transforming a source, list the questions the representation must support and the distinctions it must preserve. Then test a positive case, a negative case, and a missing-information case. For the directory, those include Cedar with a projector, Alder explicitly without one, and Birch whose projector status is not established by the paragraph. Treating all three correctly is more informative than a successful query on Cedar alone.

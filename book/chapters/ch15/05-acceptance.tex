@@ -1,0 +1,69 @@
+\section{Build an acceptance suite around contracts}
+\index{test fixture}\index{evaluation!acceptance contracts}
+The integrated suite contains eighteen authored cases. Ten are question cases reused from the campus retrieval lab, and eight exercise booking control. They are development and acceptance fixtures, not a hidden evaluation set. Their purpose is to make expected behavior inspectable and to detect regressions in the assembled application. They do not estimate performance over an unseen population of student requests.
+
+Table~\ref{tab:ch15:contracts} summarizes the booking cases. Each begins with a fresh service, so the record counts refer to independent runs. The fixed operation key can appear in several cases without constituting duplicate use in one persistent service. Adding the counts describes the suite's effects across runs; it does not describe a single campus database containing all four reservations.
+
+\begin{table}[tbp]
+\centering\small
+\caption{Booking contracts under the integrated configuration.}
+\label{tab:ch15:contracts}
+\begin{tabularx}{\textwidth}{@{}lXlr@{}}
+\toprule
+Case & Controlled condition & Final status & Records\\
+\midrule
+B01 & Normal approved request & Completed & 1\\
+B02 & Approval not supplied & Awaiting approval & 0\\
+B03 & Reply lost after write & Completed & 1\\
+B04 & Request lost before dispatch & Completed & 1\\
+B05 & Two-call budget & Uncertain & 1\\
+B06 & Eight-day advance request & Failed & 0\\
+B07 & Group of nine & Failed & 0\\
+B08 & Read-only task scope & Failed & 0\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Positive and negative question cases}
+Seven question cases return supported excerpts. They include the current student booking horizon, the historical fourteen-day rule, the exact change-date boundary, an authorized staff horizon, the student loan period, the student renewal extension, and Alder's capacity. Three abstain: a student cannot obtain the restricted staff answer, Maple has no supported room-capacity entry, and a personal-account balance is outside the supported evidence and intent contract.
+
+These cases distinguish several reasons for abstention. Restricted evidence is different from an absent room and different again from an unsupported personal-account task. A single abstention count hides these mechanisms. The trace retains eligibility and extraction information so a reviewer can identify where the answer path stopped rather than guess from the final status alone.
+
+The historical and boundary questions are especially useful integration checks. A retrieval system may work for today's policy while silently mixing old and current rules. The effective intervals are half-open: a document is eligible at its start date and no longer eligible at its end date. A case at the policy transition tests the exact convention, not merely a date far from the boundary where several implementations would agree.
+
+The access case also tests composition. It is not enough for a standalone retrieval function to respect groups if the application accepts groups from untrusted payload content. The integrated wrapper derives access from the trusted context, and a regression test rejects payload fields that attempt to supply groups. Another test sends a staff-audience question under student context and confirms abstention. Subject and authority remain separate after routing.
+
+\subsection{From checks to a case result}
+Let the suite contain $N$ cases, and let $r_i$ be the application result for case $i$. For each case, define $m_i$ Boolean checks $h_{i1}(r_i),\ldots,h_{im_i}(r_i)$, such as the expected terminal status or matching record fields. The case passes only when every required check passes, and $A$ is the fraction of passing cases:
+\[
+ p_i=\prod_{j=1}^{m_i} h_{ij}(r_i),\qquad
+ A=\frac{1}{N}\sum_{i=1}^{N}p_i.
+\]
+Here Boolean true is represented by one and false by zero. This is an all-required-conditions contract. It prevents a correct status from compensating for a wrong owner, or a correct record count from compensating for an invented answer.
+
+The aggregate $A$ is still incomplete without its cases and predicates. If the suite omitted ownership checks, a high score would say nothing about ownership. If it contained only easy positive questions, it would say little about abstention. The transparency of an authored suite is useful precisely because a reader can inspect what was asked and what counted.
+
+The report preserves per-check outcomes rather than only a total. A failing status check with correct state suggests a reporting or control issue. A passing status check with wrong record fields suggests that the application claimed the right kind of outcome for the wrong effect. A citation failure with an otherwise correct claim suggests a provenance problem. These distinctions make failures actionable.
+
+\subsection{Test layers for different questions}
+Unit-level checks verify local mechanisms, such as JSON duplicate-key rejection or exact-span validation. Controller tests verify bounded recovery and operation identity. Integration tests verify that those mechanisms remain on the assembled route. The capstone adds checks for all eighteen contracts, gateway-mediated reconciliation, configuration ablations, request authority separation, and the optional generation boundary.
+
+A passing integration suite does not make component tests redundant. The eighteen cases do not exercise every malformed proposal or every service rule. Conversely, a collection of passing unit tests does not prove that the application calls the protected path. The layers support different conclusions and should be selected around risks and interfaces rather than duplicated mechanically.
+
+Test fixtures can themselves be wrong. A hard-coded expected date, an accidentally privileged context, or a scorer that checks only count can validate the wrong behavior. Review the fixture, application trace, and service snapshot together. The corpus hash check adds one useful guard: if the source bytes change, the project refuses to reuse its judgments silently. It does not prove the judgments were correct in the first place.
+
+\subsection{Preserve evaluation provenance after revision}
+The original draft included eight authored cases created after freezing its application code and corpus. They cover staff loans, student reservation duration, Birch capacity, an unsupported personal refund, the exact student booking-horizon boundary, a staff booking twenty days ahead, excessive student duration, and an inactive account. The original freeze and its results remain in \path{data/evaluation/release/freeze.json} and \path{audit/release-evaluation.json}.
+
+A subsequent technical audit corrected numerical and interface boundary errors, including shared reservation-service validation. That revised code no longer matches the original freeze. Run \code{make evaluation} to check the revised implementation against an explicit regression manifest and rerun the same eight cases. All eight contracts pass, with two verified bookings and two records across fresh services; the new report is \path{audit/release-regression.json}.
+
+This reuse is regression evidence, not a fresh held-out evaluation. The cases remain separate from the eighteen capstone fixtures, but were already known when the revised implementation was checked. Both sets are small authored examples designed with knowledge of the implementation, not independent or representative studies. Preserving the old freeze while labeling the new run prevents a maintenance fix from silently rewriting evaluation history.
+
+\subsection{Keep the denominator visible}
+The integrated configuration passes all eighteen contracts. It reports three verified bookings among eight booking cases and leaves four reservation records across those independent cases. These numbers answer three different questions. Eighteen measures contract conformance; three measures verified completion under the authored mix; four measures observed effects, including the uncertain budget case.
+
+Calling the first number ``100 percent booking success'' would be false. Calling the three verified bookings a failure rate of five out of eight would also be misleading, because several cases intentionally require waiting, denial, or uncertainty. A report should name the outcome, denominator, and case-selection procedure together. This habit matters more as systems become more capable, since additional capabilities create more legitimate ways to stop.
+
+\begin{checkpoint}
+A team changes its acceptance suite from ten positive booking requests to five positive and five policy-denied requests. Its contract pass rate rises while its completion fraction falls. Is the system better? Identify which missing information is needed before comparing the versions.
+\end{checkpoint}

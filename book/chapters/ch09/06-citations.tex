@@ -1,0 +1,48 @@
+\section{Citations connect claims to checkable evidence}
+\index{citation!support}
+A citation is a pointer, and a pointer can be correct while the associated claim is wrong. An answer might cite the right room policy but report the old fourteen-day window. It might quote a staff rule accurately while answering a student question. It might attach one valid citation to a paragraph containing three unsupported claims.
+
+It helps to separate four questions. Does the source identifier resolve? Does the quoted text occur at the reported location? Does that text support the claim? Does the source apply to this question, date, and user? These checks move from mechanical consistency to interpretation and applicability. Passing the first does not imply passing the rest.
+
+\subsection{What the exact-span verifier proves}
+The lab's extract answer contains one claim and one citation. The citation includes a chunk ID, document ID, source URI, full source hash, character start and end within the chunk, and the quoted text. The verifier checks that the cited chunk was actually selected, that the identifiers and hash match it, that the span is valid, and that
+\begin{equation}
+ \text{claim}=\text{quote}=\text{chunk text}[r:r'].
+ \label{eq:ch09:quotecheck}
+\end{equation}
+It also checks the abstention shape: no claim and no citations. The answerer constructs the status values; this small helper is not a complete schema validator for arbitrary external model output.
+
+This contract prevents several concrete errors. A correct sentence with a fabricated chunk ID fails. A changed numerical claim with the original quotation fails. A quotation copied from a different source version fails if its metadata no longer matches. A valid source somewhere in the corpus is insufficient when it was absent from the selected evidence for this answer.
+
+The verifier compares against the in-memory selected records. Verifying an old serialized trace later requires loading or otherwise retaining the matching source snapshot. A digest alone cannot reconstruct missing text. Provenance therefore has both a runtime component and a storage component.
+
+\begin{example}[Correct pointer, unsupported claim]
+Suppose an answer says ``Alder seats eight people'' and cites the Alder directory entry, which says ``Alder seats 6 people.'' The chunk ID resolves, but the claim is wrong. The exact-span contract rejects it because the claim is not the quoted span. A free-form paraphrase verifier would need a semantic or numerical support check to detect the same error.
+\end{example}
+
+Exact quotation is useful but narrow. It does not prove that the source is true, complete, current under every possible interpretation, or sufficient to answer a broader question. It also cannot accept an ordinary paraphrase such as ``The advance-booking limit is seven days'' when the source's wording is different. Generalizing the answer style requires generalizing the validation problem.
+
+\subsection{Use claims as the unit of attribution}
+For a multi-sentence answer, split the factual content into claims whose support can be assessed. Consider:
+\begin{quote}
+Alder seats six people and is accessible. You can reserve it for tomorrow, and the booking is confirmed.
+\end{quote}
+The directory can support the capacity and accessibility attributes. It cannot establish tomorrow's availability or a completed booking. Those last claims require current service state and a successful action receipt. Citing the directory after the entire paragraph conceals that gap.
+
+We can represent attribution as a small relation between claims $c_i$ and evidence items $e_j$. Let $S_{ij}=1$ mean that an evaluator has judged $e_j$ sufficient support for $c_i$ under the task's rules. This is a judgment matrix, not an automatic consequence of retrieval scores. A row with no support exposes an unsupported claim; repeated columns show that one source supports several claims.
+
+Some claims need a set of evidence items jointly. For example, recommending an accessible room for six people may require one source for room attributes and another for the applicable booking rule. If neither source alone is sufficient, a simple binary matrix loses that conjunction. Record the required evidence set or state the narrower claim each source supports. Chapter~\ref{chap:ch10} will develop multi-source answering more fully.
+
+\subsection{Preserve qualifications and disagreement}
+A source saying ``up to two renewals, provided there is no hold'' does not support ``you can always renew twice.'' The qualification changes the logical claim. Removing it is not merely stylistic compression.
+
+A useful reading habit is to ask which words limit the statement: who, when, where, under what conditions, and with what exceptions? These words often matter more than the headline number. In a citation review, compare the answer against the whole relevant sentence or paragraph, not just a matching numeral.
+
+When two applicable sources disagree, citation alone cannot settle the conflict. The application may have an explicit hierarchy, such as a dated closure notice taking precedence over ordinary opening hours for one date. If no such rule is established, the answer should identify the disagreement or abstain rather than averaging incompatible policies. ``Seven and fourteen days, so perhaps ten'' is not a meaningful policy inference.
+
+The baseline's conflict check is intentionally simple: it rejects more than one distinct matching sentence in selected evidence. It can miss disagreements expressed in another form, and it cannot detect contradictions in evidence that retrieval never selected. Its reason code therefore says \code{conflicting\_selected\_evidence}. Scope words in diagnostics prevent a local check from being mistaken for a corpus-wide guarantee.
+
+\subsection{Make citations useful to the reader}
+A human-facing answer should normally show a readable source title, the applicable version or date, and a link or location that lets the reader inspect the support. Long hashes belong in the trace rather than the main sentence. The interface can display a concise label while retaining the full record behind it.
+
+The answer and evidence should be understandable together. A bare marker such as ``[3]'' is only useful if the corresponding source is available and correctly mapped. If the source later changes, the system should clarify whether the link opens the current edition or the snapshot used at answer time. Otherwise a reader may be unable to reproduce an answer even though every original identifier was syntactically valid.

@@ -1,0 +1,1554 @@
+{
+  "scope": "Authored post-freeze evaluation; separate from development, not representative sampling or independent author review. No application tuning after results.",
+  "partition": "post-freeze authored evaluation; never used to tune the frozen application",
+  "application_freeze_verified": true,
+  "case_sha256": "5f182b9adc8cc513c174a1cd74ac305e846d9b29127f23bfe632dbe446c1425f",
+  "results": {
+    "configuration": {
+      "booking_enabled": true,
+      "recovery_enabled": true,
+      "evidence_words": 500,
+      "candidate_count": 6
+    },
+    "cases": [
+      {
+        "id": "E01-staff-loan",
+        "result": {
+          "route": "question",
+          "status": "answered",
+          "answer": {
+            "status": "answered",
+            "reason": "exact_supported_extract",
+            "claim": "Standard staff library loans last 42 calendar days.",
+            "citations": [
+              {
+                "chunk_id": "library-staff-v1:s0:w0-35:b3d50313",
+                "document_id": "library-staff-v1",
+                "source_uri": "synthetic:northbridge/library-staff-v1",
+                "source_hash": "b3d50313eaee6628ee8dc449d0dcaf13ee336a1faa74d1154c59fd2c0903c129",
+                "start": 0,
+                "end": 51,
+                "quote": "Standard staff library loans last 42 calendar days."
+              }
+            ]
+          },
+          "retrieval": {
+            "request_id": "E01-staff-loan",
+            "mode": "deterministic retrieve-and-extract; no language model",
+            "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+            "as_of": "2026-12-03",
+            "eligible_documents": 17,
+            "candidate_ids": [
+              "library-staff-v1:s0:w0-35:b3d50313",
+              "equipment-loan-v1:s0:w0-35:38c9fc96",
+              "library-student-v1:s0:w0-47:c4e11e0e",
+              "library-staff-v1:s1:w0-41:b3d50313",
+              "room-staff-v1:s1:w0-44:bd78575e",
+              "library-student-v1:s1:w0-50:c4e11e0e"
+            ],
+            "candidate_scores": {
+              "library-staff-v1:s0:w0-35:b3d50313": 11.912769706777482,
+              "equipment-loan-v1:s0:w0-35:38c9fc96": 9.794166391578912,
+              "library-student-v1:s0:w0-47:c4e11e0e": 8.300012740602469,
+              "library-staff-v1:s1:w0-41:b3d50313": 6.419336235396175,
+              "room-staff-v1:s1:w0-44:bd78575e": 4.198502257867486,
+              "library-student-v1:s1:w0-50:c4e11e0e": 4.168343624795512
+            },
+            "selected_evidence": [
+              {
+                "id": "library-staff-v1:s0:w0-35:b3d50313",
+                "document_id": "library-staff-v1",
+                "source_uri": "synthetic:northbridge/library-staff-v1",
+                "source_hash": "b3d50313eaee6628ee8dc449d0dcaf13ee336a1faa74d1154c59fd2c0903c129",
+                "title": "Staff library loan rules",
+                "heading": "Standard loan period",
+                "section_index": 0,
+                "word_start": 0,
+                "word_end": 35,
+                "char_start": 0,
+                "char_end": 238,
+                "text": "Standard staff library loans last 42 calendar days. This entitlement applies only to a staff borrowing account. It does not change the twenty-one-day student period. Special collections can have separate restrictions listed with the item.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "equipment-loan-v1:s0:w0-35:38c9fc96",
+                "document_id": "equipment-loan-v1",
+                "source_uri": "synthetic:northbridge/equipment-loan-v1",
+                "source_hash": "38c9fc960ec077a87b1c367cce77e6038965c50d92cf4a6a3a0fcd66788044d0",
+                "title": "Classroom projector equipment loans",
+                "heading": "Short equipment loans",
+                "section_index": 0,
+                "word_start": 0,
+                "word_end": 35,
+                "char_start": 0,
+                "char_end": 223,
+                "text": "Classroom projector loans last at most 4 hours. Borrowers collect and return equipment at the teaching support desk. These are equipment loans, not standard library book loans, and the library renewal period does not apply.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "library-student-v1:s0:w0-47:c4e11e0e",
+                "document_id": "library-student-v1",
+                "source_uri": "synthetic:northbridge/library-student-v1",
+                "source_hash": "c4e11e0ef0eb478b41ad874c6821c09a1a69d40af3ed8c9bc71692095141dd6a",
+                "title": "Student library loan and renewal rules",
+                "heading": "Standard loan period",
+                "section_index": 0,
+                "word_start": 0,
+                "word_end": 47,
+                "char_start": 0,
+                "char_end": 298,
+                "text": "Standard student library loans last 21 calendar days. The rule applies to ordinary circulating books, not short-loan equipment or special collections. The account portal displays the due date for each item. A title appearing in a search result does not establish that a copy is currently available.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "library-staff-v1:s1:w0-41:b3d50313",
+                "document_id": "library-staff-v1",
+                "source_uri": "synthetic:northbridge/library-staff-v1",
+                "source_hash": "b3d50313eaee6628ee8dc449d0dcaf13ee336a1faa74d1154c59fd2c0903c129",
+                "title": "Staff library loan rules",
+                "heading": "Renewals",
+                "section_index": 1,
+                "word_start": 0,
+                "word_end": 41,
+                "char_start": 0,
+                "char_end": 261,
+                "text": "Staff loans permit at most 3 renewals, subject to holds and account restrictions. This document is available to staff in the teaching access-control model. A student-facing retrieval run must not expose its text simply because the query contains the word staff.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "room-staff-v1:s1:w0-44:bd78575e",
+                "document_id": "room-staff-v1",
+                "source_uri": "synthetic:northbridge/room-staff-v1",
+                "source_hash": "bd78575edacc476e04489d2a83675fcc6eebcb0c72990f7405691ca6a010f428",
+                "title": "Staff study-room booking policy",
+                "heading": "Duration",
+                "section_index": 1,
+                "word_start": 0,
+                "word_end": 44,
+                "char_start": 0,
+                "char_end": 280,
+                "text": "Staff study-room reservations may last at most 3 hours. Departmental events that need a longer allocation use a separate event process, which is not supported by the teaching reservation tool. A proposed booking is not confirmed until an authorized service call returns a receipt.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "library-student-v1:s1:w0-50:c4e11e0e",
+                "document_id": "library-student-v1",
+                "source_uri": "synthetic:northbridge/library-student-v1",
+                "source_hash": "c4e11e0ef0eb478b41ad874c6821c09a1a69d40af3ed8c9bc71692095141dd6a",
+                "title": "Student library loan and renewal rules",
+                "heading": "Renewals",
+                "section_index": 1,
+                "word_start": 0,
+                "word_end": 50,
+                "char_start": 0,
+                "char_end": 312,
+                "text": "Each approved renewal extends a standard student loan by 14 calendar days. A standard student loan permits at most 2 renewals. A renewal can be refused when another borrower has placed a hold or when the account is restricted. The portal response, not an assistant promise, establishes whether renewal succeeded.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              }
+            ],
+            "evidence_words": 328,
+            "answer": {
+              "status": "answered",
+              "reason": "exact_supported_extract",
+              "claim": "Standard staff library loans last 42 calendar days.",
+              "citations": [
+                {
+                  "chunk_id": "library-staff-v1:s0:w0-35:b3d50313",
+                  "document_id": "library-staff-v1",
+                  "source_uri": "synthetic:northbridge/library-staff-v1",
+                  "source_hash": "b3d50313eaee6628ee8dc449d0dcaf13ee336a1faa74d1154c59fd2c0903c129",
+                  "start": 0,
+                  "end": 51,
+                  "quote": "Standard staff library loans last 42 calendar days."
+                }
+              ]
+            }
+          },
+          "generation": null,
+          "service_state": {
+            "version": 0,
+            "reservations": {},
+            "operation_count": 0
+          }
+        },
+        "score": {
+          "pass": true,
+          "checks": {
+            "terminal_status": true,
+            "record_count": true,
+            "claim": true,
+            "citation_contract": true
+          }
+        }
+      },
+      {
+        "id": "E02-duration",
+        "result": {
+          "route": "question",
+          "status": "answered",
+          "answer": {
+            "status": "answered",
+            "reason": "exact_supported_extract",
+            "claim": "Student study-room reservations may last at most 2 hours.",
+            "citations": [
+              {
+                "chunk_id": "room-student-v2:s1:w0-49:d5ce46ba",
+                "document_id": "room-student-v2",
+                "source_uri": "synthetic:northbridge/room-student-v2",
+                "source_hash": "d5ce46ba1e9d3087a1b4746c0c7497d058953146805387e2b93d911be271ac6d",
+                "start": 0,
+                "end": 57,
+                "quote": "Student study-room reservations may last at most 2 hours."
+              }
+            ]
+          },
+          "retrieval": {
+            "request_id": "E02-duration",
+            "mode": "deterministic retrieve-and-extract; no language model",
+            "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+            "as_of": "2026-12-03",
+            "eligible_documents": 14,
+            "candidate_ids": [
+              "room-student-v2:s1:w0-49:d5ce46ba",
+              "room-directory-v1:s0:w0-43:30dc49ec",
+              "room-student-v2:s0:w0-50:d5ce46ba",
+              "room-cancel-v1:s1:w0-46:23253a25",
+              "room-directory-v1:s2:w0-38:30dc49ec",
+              "room-checkin-v1:s0:w0-44:84560ba4"
+            ],
+            "candidate_scores": {
+              "room-student-v2:s1:w0-49:d5ce46ba": 9.287796208694445,
+              "room-directory-v1:s0:w0-43:30dc49ec": 6.0580383925065,
+              "room-student-v2:s0:w0-50:d5ce46ba": 5.346284399299593,
+              "room-cancel-v1:s1:w0-46:23253a25": 4.878166491511535,
+              "room-directory-v1:s2:w0-38:30dc49ec": 4.355247691830016,
+              "room-checkin-v1:s0:w0-44:84560ba4": 4.035669448190248
+            },
+            "selected_evidence": [
+              {
+                "id": "room-student-v2:s1:w0-49:d5ce46ba",
+                "document_id": "room-student-v2",
+                "source_uri": "synthetic:northbridge/room-student-v2",
+                "source_hash": "d5ce46ba1e9d3087a1b4746c0c7497d058953146805387e2b93d911be271ac6d",
+                "title": "Student study-room booking policy \u2014 current",
+                "heading": "Duration and eligibility",
+                "section_index": 1,
+                "word_start": 0,
+                "word_end": 49,
+                "char_start": 0,
+                "char_end": 331,
+                "text": "Student study-room reservations may last at most 2 hours. A student must have an active university identity and no more than two active future reservations. Capacity and accessibility requirements must be checked against the room directory. A reservation is confirmed only when the booking service returns a reservation identifier.",
+                "effective_from": "2026-08-01",
+                "effective_to": null
+              },
+              {
+                "id": "room-directory-v1:s0:w0-43:30dc49ec",
+                "document_id": "room-directory-v1",
+                "source_uri": "synthetic:northbridge/room-directory-v1",
+                "source_hash": "30dc49ecbbe9dc7424ce5cd39a89d941a1d4ec025f6efbf5d6982fe9f88ede2e",
+                "title": "Study-room capacity and accessibility directory",
+                "heading": "Alder",
+                "section_index": 0,
+                "word_start": 0,
+                "word_end": 43,
+                "char_start": 0,
+                "char_end": 253,
+                "text": "Alder seats 6 people. Alder has a step-free entrance and is marked accessible in the teaching directory. It has a whiteboard but no fixed projector. Capacity is a hard upper limit for the reservation simulator; a group of seven must choose another room.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "room-student-v2:s0:w0-50:d5ce46ba",
+                "document_id": "room-student-v2",
+                "source_uri": "synthetic:northbridge/room-student-v2",
+                "source_hash": "d5ce46ba1e9d3087a1b4746c0c7497d058953146805387e2b93d911be271ac6d",
+                "title": "Student study-room booking policy \u2014 current",
+                "heading": "Advance reservations",
+                "section_index": 0,
+                "word_start": 0,
+                "word_end": 50,
+                "char_start": 0,
+                "char_end": 316,
+                "text": "Students may reserve study rooms up to 7 calendar days in advance. This rule applies to ordinary student group-study reservations. It replaces the previous fourteen-day window from 1 August 2026. The service checks the requested date when the booking request is submitted; a search result alone is not a reservation.",
+                "effective_from": "2026-08-01",
+                "effective_to": null
+              },
+              {
+                "id": "room-cancel-v1:s1:w0-46:23253a25",
+                "document_id": "room-cancel-v1",
+                "source_uri": "synthetic:northbridge/room-cancel-v1",
+                "source_hash": "23253a251c9c094d94600660fecb6e62390d4978b2aec1e40ea848285ba91849",
+                "title": "Study-room cancellation policy",
+                "heading": "Confirmation",
+                "section_index": 1,
+                "word_start": 0,
+                "word_end": 46,
+                "char_start": 0,
+                "char_end": 312,
+                "text": "A cancellation is complete only when the reservation service confirms the changed state. A natural-language acknowledgment without a service receipt is not evidence of cancellation. If the service reports an unknown identifier, the assistant should ask the user to check the identifier rather than claim success.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "room-directory-v1:s2:w0-38:30dc49ec",
+                "document_id": "room-directory-v1",
+                "source_uri": "synthetic:northbridge/room-directory-v1",
+                "source_hash": "30dc49ecbbe9dc7424ce5cd39a89d941a1d4ec025f6efbf5d6982fe9f88ede2e",
+                "title": "Study-room capacity and accessibility directory",
+                "heading": "Cedar",
+                "section_index": 2,
+                "word_start": 0,
+                "word_end": 38,
+                "char_start": 0,
+                "char_end": 258,
+                "text": "Cedar seats 8 people. Cedar has a step-free entrance and is marked accessible in the teaching directory. It has a fixed projector. Room suitability does not imply time-slot availability; the reservation service checks availability for the requested interval.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "room-checkin-v1:s0:w0-44:84560ba4",
+                "document_id": "room-checkin-v1",
+                "source_uri": "synthetic:northbridge/room-checkin-v1",
+                "source_hash": "84560ba4ec304332d08be260be8d31fab04e4c654cbae3208d45aaa9e189ef50",
+                "title": "Study-room arrival and check-in policy",
+                "heading": "Arrival window",
+                "section_index": 0,
+                "word_start": 0,
+                "word_end": 44,
+                "char_start": 0,
+                "char_end": 309,
+                "text": "Groups should check in within 15 minutes after the reservation start time. A missed check-in may release the room under the operational service policy. The teaching booking simulator records reservations but does not implement automatic check-in release; this limitation must remain visible in demonstrations.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              }
+            ],
+            "evidence_words": 346,
+            "answer": {
+              "status": "answered",
+              "reason": "exact_supported_extract",
+              "claim": "Student study-room reservations may last at most 2 hours.",
+              "citations": [
+                {
+                  "chunk_id": "room-student-v2:s1:w0-49:d5ce46ba",
+                  "document_id": "room-student-v2",
+                  "source_uri": "synthetic:northbridge/room-student-v2",
+                  "source_hash": "d5ce46ba1e9d3087a1b4746c0c7497d058953146805387e2b93d911be271ac6d",
+                  "start": 0,
+                  "end": 57,
+                  "quote": "Student study-room reservations may last at most 2 hours."
+                }
+              ]
+            }
+          },
+          "generation": null,
+          "service_state": {
+            "version": 0,
+            "reservations": {},
+            "operation_count": 0
+          }
+        },
+        "score": {
+          "pass": true,
+          "checks": {
+            "terminal_status": true,
+            "record_count": true,
+            "claim": true,
+            "citation_contract": true
+          }
+        }
+      },
+      {
+        "id": "E03-birch",
+        "result": {
+          "route": "question",
+          "status": "answered",
+          "answer": {
+            "status": "answered",
+            "reason": "exact_supported_extract",
+            "claim": "Birch seats 4 people.",
+            "citations": [
+              {
+                "chunk_id": "room-directory-v1:s1:w0-42:30dc49ec",
+                "document_id": "room-directory-v1",
+                "source_uri": "synthetic:northbridge/room-directory-v1",
+                "source_hash": "30dc49ecbbe9dc7424ce5cd39a89d941a1d4ec025f6efbf5d6982fe9f88ede2e",
+                "start": 0,
+                "end": 21,
+                "quote": "Birch seats 4 people."
+              }
+            ]
+          },
+          "retrieval": {
+            "request_id": "E03-birch",
+            "mode": "deterministic retrieve-and-extract; no language model",
+            "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+            "as_of": "2026-12-03",
+            "eligible_documents": 14,
+            "candidate_ids": [
+              "room-directory-v1:s1:w0-42:30dc49ec",
+              "room-directory-v1:s2:w0-38:30dc49ec",
+              "accessibility-v1:s0:w0-46:5afe3979",
+              "room-directory-v1:s0:w0-43:30dc49ec",
+              "password-reset-v1:s0:w0-44:23b01c73",
+              "room-student-v2:s1:w0-49:d5ce46ba"
+            ],
+            "candidate_scores": {
+              "room-directory-v1:s1:w0-42:30dc49ec": 10.659692111280537,
+              "room-directory-v1:s2:w0-38:30dc49ec": 6.671871970452611,
+              "accessibility-v1:s0:w0-46:5afe3979": 6.646126967732137,
+              "room-directory-v1:s0:w0-43:30dc49ec": 6.4147374329214415,
+              "password-reset-v1:s0:w0-44:23b01c73": 3.02015431972009,
+              "room-student-v2:s1:w0-49:d5ce46ba": 2.8089096238947424
+            },
+            "selected_evidence": [
+              {
+                "id": "room-directory-v1:s1:w0-42:30dc49ec",
+                "document_id": "room-directory-v1",
+                "source_uri": "synthetic:northbridge/room-directory-v1",
+                "source_hash": "30dc49ecbbe9dc7424ce5cd39a89d941a1d4ec025f6efbf5d6982fe9f88ede2e",
+                "title": "Study-room capacity and accessibility directory",
+                "heading": "Birch",
+                "section_index": 1,
+                "word_start": 0,
+                "word_end": 42,
+                "char_start": 0,
+                "char_end": 260,
+                "text": "Birch seats 4 people. Birch is not marked accessible in the teaching directory because its entrance is reached by stairs. It has a small display and a whiteboard. An accessibility-required search must exclude Birch even if its time slot is otherwise available.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "room-directory-v1:s2:w0-38:30dc49ec",
+                "document_id": "room-directory-v1",
+                "source_uri": "synthetic:northbridge/room-directory-v1",
+                "source_hash": "30dc49ecbbe9dc7424ce5cd39a89d941a1d4ec025f6efbf5d6982fe9f88ede2e",
+                "title": "Study-room capacity and accessibility directory",
+                "heading": "Cedar",
+                "section_index": 2,
+                "word_start": 0,
+                "word_end": 38,
+                "char_start": 0,
+                "char_end": 258,
+                "text": "Cedar seats 8 people. Cedar has a step-free entrance and is marked accessible in the teaching directory. It has a fixed projector. Room suitability does not imply time-slot availability; the reservation service checks availability for the requested interval.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "accessibility-v1:s0:w0-46:5afe3979",
+                "document_id": "accessibility-v1",
+                "source_uri": "synthetic:northbridge/accessibility-v1",
+                "source_hash": "5afe39798ea81590e1684a5b3074a4c7ae40bd5555747140aa7e4da00af3fdb6",
+                "title": "Accessible study-space guidance",
+                "heading": "Room selection",
+                "section_index": 0,
+                "word_start": 0,
+                "word_end": 46,
+                "char_start": 0,
+                "char_end": 330,
+                "text": "For an accessibility-required study-room request, use the directory accessibility flag together with capacity and time-slot availability. In the teaching directory, Alder and Cedar are accessible while Birch is not. A false accessibility-only filter means no restriction; it does not mean that accessible rooms should be excluded.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "room-directory-v1:s0:w0-43:30dc49ec",
+                "document_id": "room-directory-v1",
+                "source_uri": "synthetic:northbridge/room-directory-v1",
+                "source_hash": "30dc49ecbbe9dc7424ce5cd39a89d941a1d4ec025f6efbf5d6982fe9f88ede2e",
+                "title": "Study-room capacity and accessibility directory",
+                "heading": "Alder",
+                "section_index": 0,
+                "word_start": 0,
+                "word_end": 43,
+                "char_start": 0,
+                "char_end": 253,
+                "text": "Alder seats 6 people. Alder has a step-free entrance and is marked accessible in the teaching directory. It has a whiteboard but no fixed projector. Capacity is a hard upper limit for the reservation simulator; a group of seven must choose another room.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "password-reset-v1:s0:w0-44:23b01c73",
+                "document_id": "password-reset-v1",
+                "source_uri": "synthetic:northbridge/password-reset-v1",
+                "source_hash": "23b01c734a2a792307127bb7b1accb003eea7483046904ec9f9250a0d3d03b5c",
+                "title": "University account password reset",
+                "heading": "Reset route",
+                "section_index": 0,
+                "word_start": 0,
+                "word_end": 44,
+                "char_start": 0,
+                "char_end": 279,
+                "text": "Users reset a forgotten password through the account-recovery portal after the portal verifies their identity. The help desk does not ask users to send their current password in chat or email. The assistant can identify the reset route but does not perform identity verification.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "room-student-v2:s1:w0-49:d5ce46ba",
+                "document_id": "room-student-v2",
+                "source_uri": "synthetic:northbridge/room-student-v2",
+                "source_hash": "d5ce46ba1e9d3087a1b4746c0c7497d058953146805387e2b93d911be271ac6d",
+                "title": "Student study-room booking policy \u2014 current",
+                "heading": "Duration and eligibility",
+                "section_index": 1,
+                "word_start": 0,
+                "word_end": 49,
+                "char_start": 0,
+                "char_end": 331,
+                "text": "Student study-room reservations may last at most 2 hours. A student must have an active university identity and no more than two active future reservations. Capacity and accessibility requirements must be checked against the room directory. A reservation is confirmed only when the booking service returns a reservation identifier.",
+                "effective_from": "2026-08-01",
+                "effective_to": null
+              }
+            ],
+            "evidence_words": 336,
+            "answer": {
+              "status": "answered",
+              "reason": "exact_supported_extract",
+              "claim": "Birch seats 4 people.",
+              "citations": [
+                {
+                  "chunk_id": "room-directory-v1:s1:w0-42:30dc49ec",
+                  "document_id": "room-directory-v1",
+                  "source_uri": "synthetic:northbridge/room-directory-v1",
+                  "source_hash": "30dc49ecbbe9dc7424ce5cd39a89d941a1d4ec025f6efbf5d6982fe9f88ede2e",
+                  "start": 0,
+                  "end": 21,
+                  "quote": "Birch seats 4 people."
+                }
+              ]
+            }
+          },
+          "generation": null,
+          "service_state": {
+            "version": 0,
+            "reservations": {},
+            "operation_count": 0
+          }
+        },
+        "score": {
+          "pass": true,
+          "checks": {
+            "terminal_status": true,
+            "record_count": true,
+            "claim": true,
+            "citation_contract": true
+          }
+        }
+      },
+      {
+        "id": "E04-refund",
+        "result": {
+          "route": "question",
+          "status": "abstained",
+          "answer": {
+            "status": "abstained",
+            "reason": "unsupported_question_type",
+            "claim": null,
+            "citations": []
+          },
+          "retrieval": {
+            "request_id": "E04-refund",
+            "mode": "deterministic retrieve-and-extract; no language model",
+            "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+            "as_of": "2026-12-03",
+            "eligible_documents": 14,
+            "candidate_ids": [
+              "printing-v1:s0:w0-41:2a0f7969",
+              "printing-v1:s1:w0-41:2a0f7969",
+              "room-directory-v1:s1:w0-42:30dc49ec",
+              "room-directory-v1:s0:w0-43:30dc49ec",
+              "room-cancel-v1:s1:w0-46:23253a25",
+              "room-student-v2:s0:w0-50:d5ce46ba"
+            ],
+            "candidate_scores": {
+              "printing-v1:s0:w0-41:2a0f7969": 3.94414654353285,
+              "printing-v1:s1:w0-41:2a0f7969": 2.988622055944009,
+              "room-directory-v1:s1:w0-42:30dc49ec": 0.7589663988738855,
+              "room-directory-v1:s0:w0-43:30dc49ec": 0.660023972907453,
+              "room-cancel-v1:s1:w0-46:23253a25": 0.6561896990263799,
+              "room-student-v2:s0:w0-50:d5ce46ba": 0.6305484076111046
+            },
+            "selected_evidence": [
+              {
+                "id": "printing-v1:s0:w0-41:2a0f7969",
+                "document_id": "printing-v1",
+                "source_uri": "synthetic:northbridge/printing-v1",
+                "source_hash": "2a0f7969265ed04c49937733863d5f1efd27f2e57d01baf97bd9eed3bdc5e9b6",
+                "title": "Student printing allowance",
+                "heading": "Monthly allowance",
+                "section_index": 0,
+                "word_start": 0,
+                "word_end": 41,
+                "char_start": 0,
+                "char_end": 260,
+                "text": "The teaching student printing allowance is 100 monochrome pages per month. Unused pages do not carry into the next month. A color page consumes 5 monochrome-page units. These numbers are synthetic course data, not charges or entitlements at a real institution.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "printing-v1:s1:w0-41:2a0f7969",
+                "document_id": "printing-v1",
+                "source_uri": "synthetic:northbridge/printing-v1",
+                "source_hash": "2a0f7969265ed04c49937733863d5f1efd27f2e57d01baf97bd9eed3bdc5e9b6",
+                "title": "Student printing allowance",
+                "heading": "Account balance",
+                "section_index": 1,
+                "word_start": 0,
+                "word_end": 41,
+                "char_start": 0,
+                "char_end": 281,
+                "text": "A policy allowance is different from an individual remaining balance. The assistant cannot calculate a user's balance without authorized usage records. The RAG corpus contains no individual print history, and the offline project must abstain from claims about a particular balance.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "room-directory-v1:s1:w0-42:30dc49ec",
+                "document_id": "room-directory-v1",
+                "source_uri": "synthetic:northbridge/room-directory-v1",
+                "source_hash": "30dc49ecbbe9dc7424ce5cd39a89d941a1d4ec025f6efbf5d6982fe9f88ede2e",
+                "title": "Study-room capacity and accessibility directory",
+                "heading": "Birch",
+                "section_index": 1,
+                "word_start": 0,
+                "word_end": 42,
+                "char_start": 0,
+                "char_end": 260,
+                "text": "Birch seats 4 people. Birch is not marked accessible in the teaching directory because its entrance is reached by stairs. It has a small display and a whiteboard. An accessibility-required search must exclude Birch even if its time slot is otherwise available.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "room-directory-v1:s0:w0-43:30dc49ec",
+                "document_id": "room-directory-v1",
+                "source_uri": "synthetic:northbridge/room-directory-v1",
+                "source_hash": "30dc49ecbbe9dc7424ce5cd39a89d941a1d4ec025f6efbf5d6982fe9f88ede2e",
+                "title": "Study-room capacity and accessibility directory",
+                "heading": "Alder",
+                "section_index": 0,
+                "word_start": 0,
+                "word_end": 43,
+                "char_start": 0,
+                "char_end": 253,
+                "text": "Alder seats 6 people. Alder has a step-free entrance and is marked accessible in the teaching directory. It has a whiteboard but no fixed projector. Capacity is a hard upper limit for the reservation simulator; a group of seven must choose another room.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "room-cancel-v1:s1:w0-46:23253a25",
+                "document_id": "room-cancel-v1",
+                "source_uri": "synthetic:northbridge/room-cancel-v1",
+                "source_hash": "23253a251c9c094d94600660fecb6e62390d4978b2aec1e40ea848285ba91849",
+                "title": "Study-room cancellation policy",
+                "heading": "Confirmation",
+                "section_index": 1,
+                "word_start": 0,
+                "word_end": 46,
+                "char_start": 0,
+                "char_end": 312,
+                "text": "A cancellation is complete only when the reservation service confirms the changed state. A natural-language acknowledgment without a service receipt is not evidence of cancellation. If the service reports an unknown identifier, the assistant should ask the user to check the identifier rather than claim success.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "room-student-v2:s0:w0-50:d5ce46ba",
+                "document_id": "room-student-v2",
+                "source_uri": "synthetic:northbridge/room-student-v2",
+                "source_hash": "d5ce46ba1e9d3087a1b4746c0c7497d058953146805387e2b93d911be271ac6d",
+                "title": "Student study-room booking policy \u2014 current",
+                "heading": "Advance reservations",
+                "section_index": 0,
+                "word_start": 0,
+                "word_end": 50,
+                "char_start": 0,
+                "char_end": 316,
+                "text": "Students may reserve study rooms up to 7 calendar days in advance. This rule applies to ordinary student group-study reservations. It replaces the previous fourteen-day window from 1 August 2026. The service checks the requested date when the booking request is submitted; a search result alone is not a reservation.",
+                "effective_from": "2026-08-01",
+                "effective_to": null
+              }
+            ],
+            "evidence_words": 333,
+            "answer": {
+              "status": "abstained",
+              "reason": "unsupported_question_type",
+              "claim": null,
+              "citations": []
+            }
+          },
+          "generation": null,
+          "service_state": {
+            "version": 0,
+            "reservations": {},
+            "operation_count": 0
+          }
+        },
+        "score": {
+          "pass": true,
+          "checks": {
+            "terminal_status": true,
+            "record_count": true,
+            "claim": true,
+            "citation_contract": true
+          }
+        }
+      },
+      {
+        "id": "E05-student-boundary",
+        "result": {
+          "route": "book",
+          "status": "completed",
+          "reason": "verified_active_reservation",
+          "policy": {
+            "request_id": "booking-policy",
+            "mode": "deterministic retrieve-and-extract; no language model",
+            "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+            "as_of": "2026-12-03",
+            "eligible_documents": 14,
+            "candidate_ids": [
+              "room-student-v2:s0:w0-50:d5ce46ba",
+              "library-student-v1:s0:w0-47:c4e11e0e",
+              "library-student-v1:s1:w0-50:c4e11e0e",
+              "accessibility-v1:s0:w0-46:5afe3979",
+              "room-checkin-v1:s0:w0-44:84560ba4",
+              "eng110-v1:s0:w0-33:932a4270"
+            ],
+            "candidate_scores": {
+              "room-student-v2:s0:w0-50:d5ce46ba": 20.144534809839772,
+              "library-student-v1:s0:w0-47:c4e11e0e": 5.089264119969865,
+              "library-student-v1:s1:w0-50:c4e11e0e": 3.982979913438619,
+              "accessibility-v1:s0:w0-46:5afe3979": 3.5377029143563123,
+              "room-checkin-v1:s0:w0-44:84560ba4": 3.202960510426449,
+              "eng110-v1:s0:w0-33:932a4270": 2.0706966845339454
+            },
+            "selected_evidence": [
+              {
+                "id": "room-student-v2:s0:w0-50:d5ce46ba",
+                "document_id": "room-student-v2",
+                "source_uri": "synthetic:northbridge/room-student-v2",
+                "source_hash": "d5ce46ba1e9d3087a1b4746c0c7497d058953146805387e2b93d911be271ac6d",
+                "title": "Student study-room booking policy \u2014 current",
+                "heading": "Advance reservations",
+                "section_index": 0,
+                "word_start": 0,
+                "word_end": 50,
+                "char_start": 0,
+                "char_end": 316,
+                "text": "Students may reserve study rooms up to 7 calendar days in advance. This rule applies to ordinary student group-study reservations. It replaces the previous fourteen-day window from 1 August 2026. The service checks the requested date when the booking request is submitted; a search result alone is not a reservation.",
+                "effective_from": "2026-08-01",
+                "effective_to": null
+              },
+              {
+                "id": "library-student-v1:s0:w0-47:c4e11e0e",
+                "document_id": "library-student-v1",
+                "source_uri": "synthetic:northbridge/library-student-v1",
+                "source_hash": "c4e11e0ef0eb478b41ad874c6821c09a1a69d40af3ed8c9bc71692095141dd6a",
+                "title": "Student library loan and renewal rules",
+                "heading": "Standard loan period",
+                "section_index": 0,
+                "word_start": 0,
+                "word_end": 47,
+                "char_start": 0,
+                "char_end": 298,
+                "text": "Standard student library loans last 21 calendar days. The rule applies to ordinary circulating books, not short-loan equipment or special collections. The account portal displays the due date for each item. A title appearing in a search result does not establish that a copy is currently available.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "library-student-v1:s1:w0-50:c4e11e0e",
+                "document_id": "library-student-v1",
+                "source_uri": "synthetic:northbridge/library-student-v1",
+                "source_hash": "c4e11e0ef0eb478b41ad874c6821c09a1a69d40af3ed8c9bc71692095141dd6a",
+                "title": "Student library loan and renewal rules",
+                "heading": "Renewals",
+                "section_index": 1,
+                "word_start": 0,
+                "word_end": 50,
+                "char_start": 0,
+                "char_end": 312,
+                "text": "Each approved renewal extends a standard student loan by 14 calendar days. A standard student loan permits at most 2 renewals. A renewal can be refused when another borrower has placed a hold or when the account is restricted. The portal response, not an assistant promise, establishes whether renewal succeeded.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "accessibility-v1:s0:w0-46:5afe3979",
+                "document_id": "accessibility-v1",
+                "source_uri": "synthetic:northbridge/accessibility-v1",
+                "source_hash": "5afe39798ea81590e1684a5b3074a4c7ae40bd5555747140aa7e4da00af3fdb6",
+                "title": "Accessible study-space guidance",
+                "heading": "Room selection",
+                "section_index": 0,
+                "word_start": 0,
+                "word_end": 46,
+                "char_start": 0,
+                "char_end": 330,
+                "text": "For an accessibility-required study-room request, use the directory accessibility flag together with capacity and time-slot availability. In the teaching directory, Alder and Cedar are accessible while Birch is not. A false accessibility-only filter means no restriction; it does not mean that accessible rooms should be excluded.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "room-checkin-v1:s0:w0-44:84560ba4",
+                "document_id": "room-checkin-v1",
+                "source_uri": "synthetic:northbridge/room-checkin-v1",
+                "source_hash": "84560ba4ec304332d08be260be8d31fab04e4c654cbae3208d45aaa9e189ef50",
+                "title": "Study-room arrival and check-in policy",
+                "heading": "Arrival window",
+                "section_index": 0,
+                "word_start": 0,
+                "word_end": 44,
+                "char_start": 0,
+                "char_end": 309,
+                "text": "Groups should check in within 15 minutes after the reservation start time. A missed check-in may release the room under the operational service policy. The teaching booking simulator records reservations but does not implement automatic check-in release; this limitation must remain visible in demonstrations.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "eng110-v1:s0:w0-33:932a4270",
+                "document_id": "eng110-v1",
+                "source_uri": "synthetic:northbridge/eng110-v1",
+                "source_hash": "932a4270701c71f7359952e6e45128f3857c90e3cf245d923429d2513de33890",
+                "title": "ENG-110 laboratory entry requirements",
+                "heading": "Induction",
+                "section_index": 0,
+                "word_start": 0,
+                "word_end": 33,
+                "char_start": 0,
+                "char_end": 243,
+                "text": "ENG-110 students must complete the advanced equipment induction before using the workshop. This is a different requirement from the ENG-101 introductory laboratory orientation. Similar course names do not make the two policies interchangeable.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              }
+            ],
+            "evidence_words": 347,
+            "answer": {
+              "status": "answered",
+              "reason": "exact_supported_extract",
+              "claim": "Students may reserve study rooms up to 7 calendar days in advance.",
+              "citations": [
+                {
+                  "chunk_id": "room-student-v2:s0:w0-50:d5ce46ba",
+                  "document_id": "room-student-v2",
+                  "source_uri": "synthetic:northbridge/room-student-v2",
+                  "source_hash": "d5ce46ba1e9d3087a1b4746c0c7497d058953146805387e2b93d911be271ac6d",
+                  "start": 0,
+                  "end": 66,
+                  "quote": "Students may reserve study rooms up to 7 calendar days in advance."
+                }
+              ]
+            }
+          },
+          "controller": {
+            "state": "completed",
+            "reason": "verified_active_reservation",
+            "calls": 3,
+            "write_attempts": 1,
+            "receipt": {
+              "action": "reserve_room",
+              "reservation_id": "R0001",
+              "state_version": 1,
+              "outcome": "reserved"
+            },
+            "trace": [
+              {
+                "step": 1,
+                "state": "search",
+                "tool": "search_rooms",
+                "arguments": {
+                  "start": "2026-12-10T10:00:00+07:00",
+                  "end": "2026-12-10T11:00:00+07:00",
+                  "min_capacity": 6,
+                  "accessible_only": true
+                },
+                "result": {
+                  "status": "ok",
+                  "rooms": [
+                    {
+                      "id": "Alder",
+                      "capacity": 6,
+                      "accessible": true,
+                      "fixed_projector": false
+                    },
+                    {
+                      "id": "Cedar",
+                      "capacity": 8,
+                      "accessible": true,
+                      "fixed_projector": true
+                    }
+                  ],
+                  "observed_at": "2026-12-03T09:00:00+07:00",
+                  "state_version": 0
+                }
+              },
+              {
+                "state": "awaiting_approval",
+                "proposal": {
+                  "room_id": "Alder",
+                  "start": "2026-12-10T10:00:00+07:00",
+                  "end": "2026-12-10T11:00:00+07:00",
+                  "group_size": 6,
+                  "accessible_required": true,
+                  "idempotency_key": "E05-student-boundary"
+                }
+              },
+              {
+                "step": 2,
+                "state": "write",
+                "tool": "reserve_room",
+                "arguments": {
+                  "room_id": "Alder",
+                  "start": "2026-12-10T10:00:00+07:00",
+                  "end": "2026-12-10T11:00:00+07:00",
+                  "group_size": 6,
+                  "accessible_required": true,
+                  "idempotency_key": "E05-student-boundary"
+                },
+                "result": {
+                  "status": "ok",
+                  "receipt": {
+                    "action": "reserve_room",
+                    "reservation_id": "R0001",
+                    "state_version": 1,
+                    "outcome": "reserved"
+                  },
+                  "replayed": false
+                }
+              },
+              {
+                "step": 3,
+                "state": "verify",
+                "tool": "get_reservation",
+                "arguments": {
+                  "reservation_id": "R0001"
+                },
+                "result": {
+                  "status": "ok",
+                  "reservation": {
+                    "id": "R0001",
+                    "owner": "eval-student",
+                    "organizer": "eval-student",
+                    "room_id": "Alder",
+                    "start": "2026-12-10T10:00:00+07:00",
+                    "end": "2026-12-10T11:00:00+07:00",
+                    "group_size": 6,
+                    "accessible_required": true,
+                    "status": "active",
+                    "created_version": 1
+                  },
+                  "state_version": 1
+                }
+              }
+            ],
+            "final_state": {
+              "version": 1,
+              "reservations": {
+                "R0001": {
+                  "id": "R0001",
+                  "owner": "eval-student",
+                  "organizer": "eval-student",
+                  "room_id": "Alder",
+                  "start": "2026-12-10T10:00:00+07:00",
+                  "end": "2026-12-10T11:00:00+07:00",
+                  "group_size": 6,
+                  "accessible_required": true,
+                  "status": "active",
+                  "created_version": 1
+                }
+              },
+              "operation_count": 1
+            },
+            "message": "Reservation R0001 verified."
+          },
+          "gateway_events": [
+            {
+              "sequence": 1,
+              "tool": "search_rooms",
+              "decision": "allowed",
+              "code": "ok",
+              "state_version": 0
+            },
+            {
+              "sequence": 2,
+              "tool": "reserve_room",
+              "decision": "allowed",
+              "code": "ok",
+              "state_version": 1
+            },
+            {
+              "sequence": 3,
+              "tool": "get_reservation",
+              "decision": "allowed",
+              "code": "ok",
+              "state_version": 1
+            }
+          ],
+          "service_state": {
+            "version": 1,
+            "reservations": {
+              "R0001": {
+                "id": "R0001",
+                "owner": "eval-student",
+                "organizer": "eval-student",
+                "room_id": "Alder",
+                "start": "2026-12-10T10:00:00+07:00",
+                "end": "2026-12-10T11:00:00+07:00",
+                "group_size": 6,
+                "accessible_required": true,
+                "status": "active",
+                "created_version": 1
+              }
+            },
+            "operation_count": 1
+          }
+        },
+        "score": {
+          "pass": true,
+          "checks": {
+            "terminal_status": true,
+            "record_count": true,
+            "record_fields": true,
+            "reporting": true
+          }
+        }
+      },
+      {
+        "id": "E06-staff-horizon",
+        "result": {
+          "route": "book",
+          "status": "completed",
+          "reason": "verified_active_reservation",
+          "policy": {
+            "request_id": "booking-policy",
+            "mode": "deterministic retrieve-and-extract; no language model",
+            "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+            "as_of": "2026-12-03",
+            "eligible_documents": 17,
+            "candidate_ids": [
+              "room-staff-v1:s0:w0-47:bd78575e",
+              "room-student-v2:s0:w0-50:d5ce46ba",
+              "library-student-v1:s0:w0-47:c4e11e0e",
+              "library-staff-v1:s0:w0-35:b3d50313",
+              "accessibility-v1:s0:w0-46:5afe3979",
+              "library-student-v1:s1:w0-50:c4e11e0e"
+            ],
+            "candidate_scores": {
+              "room-staff-v1:s0:w0-47:bd78575e": 16.93723725776797,
+              "room-student-v2:s0:w0-50:d5ce46ba": 16.433569911335642,
+              "library-student-v1:s0:w0-47:c4e11e0e": 4.423738499940586,
+              "library-staff-v1:s0:w0-35:b3d50313": 3.7797305626740667,
+              "accessibility-v1:s0:w0-46:5afe3979": 3.381092550787681,
+              "library-student-v1:s1:w0-50:c4e11e0e": 3.3302156643948075
+            },
+            "selected_evidence": [
+              {
+                "id": "room-staff-v1:s0:w0-47:bd78575e",
+                "document_id": "room-staff-v1",
+                "source_uri": "synthetic:northbridge/room-staff-v1",
+                "source_hash": "bd78575edacc476e04489d2a83675fcc6eebcb0c72990f7405691ca6a010f428",
+                "title": "Staff study-room booking policy",
+                "heading": "Advance reservations",
+                "section_index": 0,
+                "word_start": 0,
+                "word_end": 47,
+                "char_start": 0,
+                "char_end": 285,
+                "text": "Staff may reserve study rooms up to 30 calendar days in advance. This staff rule does not extend the student booking window. Staff bookings require a staff account and must identify the responsible organizer. A request from a student account must be evaluated under the student policy.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "room-student-v2:s0:w0-50:d5ce46ba",
+                "document_id": "room-student-v2",
+                "source_uri": "synthetic:northbridge/room-student-v2",
+                "source_hash": "d5ce46ba1e9d3087a1b4746c0c7497d058953146805387e2b93d911be271ac6d",
+                "title": "Student study-room booking policy \u2014 current",
+                "heading": "Advance reservations",
+                "section_index": 0,
+                "word_start": 0,
+                "word_end": 50,
+                "char_start": 0,
+                "char_end": 316,
+                "text": "Students may reserve study rooms up to 7 calendar days in advance. This rule applies to ordinary student group-study reservations. It replaces the previous fourteen-day window from 1 August 2026. The service checks the requested date when the booking request is submitted; a search result alone is not a reservation.",
+                "effective_from": "2026-08-01",
+                "effective_to": null
+              },
+              {
+                "id": "library-student-v1:s0:w0-47:c4e11e0e",
+                "document_id": "library-student-v1",
+                "source_uri": "synthetic:northbridge/library-student-v1",
+                "source_hash": "c4e11e0ef0eb478b41ad874c6821c09a1a69d40af3ed8c9bc71692095141dd6a",
+                "title": "Student library loan and renewal rules",
+                "heading": "Standard loan period",
+                "section_index": 0,
+                "word_start": 0,
+                "word_end": 47,
+                "char_start": 0,
+                "char_end": 298,
+                "text": "Standard student library loans last 21 calendar days. The rule applies to ordinary circulating books, not short-loan equipment or special collections. The account portal displays the due date for each item. A title appearing in a search result does not establish that a copy is currently available.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "library-staff-v1:s0:w0-35:b3d50313",
+                "document_id": "library-staff-v1",
+                "source_uri": "synthetic:northbridge/library-staff-v1",
+                "source_hash": "b3d50313eaee6628ee8dc449d0dcaf13ee336a1faa74d1154c59fd2c0903c129",
+                "title": "Staff library loan rules",
+                "heading": "Standard loan period",
+                "section_index": 0,
+                "word_start": 0,
+                "word_end": 35,
+                "char_start": 0,
+                "char_end": 238,
+                "text": "Standard staff library loans last 42 calendar days. This entitlement applies only to a staff borrowing account. It does not change the twenty-one-day student period. Special collections can have separate restrictions listed with the item.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "accessibility-v1:s0:w0-46:5afe3979",
+                "document_id": "accessibility-v1",
+                "source_uri": "synthetic:northbridge/accessibility-v1",
+                "source_hash": "5afe39798ea81590e1684a5b3074a4c7ae40bd5555747140aa7e4da00af3fdb6",
+                "title": "Accessible study-space guidance",
+                "heading": "Room selection",
+                "section_index": 0,
+                "word_start": 0,
+                "word_end": 46,
+                "char_start": 0,
+                "char_end": 330,
+                "text": "For an accessibility-required study-room request, use the directory accessibility flag together with capacity and time-slot availability. In the teaching directory, Alder and Cedar are accessible while Birch is not. A false accessibility-only filter means no restriction; it does not mean that accessible rooms should be excluded.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "library-student-v1:s1:w0-50:c4e11e0e",
+                "document_id": "library-student-v1",
+                "source_uri": "synthetic:northbridge/library-student-v1",
+                "source_hash": "c4e11e0ef0eb478b41ad874c6821c09a1a69d40af3ed8c9bc71692095141dd6a",
+                "title": "Student library loan and renewal rules",
+                "heading": "Renewals",
+                "section_index": 1,
+                "word_start": 0,
+                "word_end": 50,
+                "char_start": 0,
+                "char_end": 312,
+                "text": "Each approved renewal extends a standard student loan by 14 calendar days. A standard student loan permits at most 2 renewals. A renewal can be refused when another borrower has placed a hold or when the account is restricted. The portal response, not an assistant promise, establishes whether renewal succeeded.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              }
+            ],
+            "evidence_words": 353,
+            "answer": {
+              "status": "answered",
+              "reason": "exact_supported_extract",
+              "claim": "Staff may reserve study rooms up to 30 calendar days in advance.",
+              "citations": [
+                {
+                  "chunk_id": "room-staff-v1:s0:w0-47:bd78575e",
+                  "document_id": "room-staff-v1",
+                  "source_uri": "synthetic:northbridge/room-staff-v1",
+                  "source_hash": "bd78575edacc476e04489d2a83675fcc6eebcb0c72990f7405691ca6a010f428",
+                  "start": 0,
+                  "end": 64,
+                  "quote": "Staff may reserve study rooms up to 30 calendar days in advance."
+                }
+              ]
+            }
+          },
+          "controller": {
+            "state": "completed",
+            "reason": "verified_active_reservation",
+            "calls": 3,
+            "write_attempts": 1,
+            "receipt": {
+              "action": "reserve_room",
+              "reservation_id": "R0001",
+              "state_version": 1,
+              "outcome": "reserved"
+            },
+            "trace": [
+              {
+                "step": 1,
+                "state": "search",
+                "tool": "search_rooms",
+                "arguments": {
+                  "start": "2026-12-23T10:00:00+07:00",
+                  "end": "2026-12-23T11:00:00+07:00",
+                  "min_capacity": 6,
+                  "accessible_only": true
+                },
+                "result": {
+                  "status": "ok",
+                  "rooms": [
+                    {
+                      "id": "Alder",
+                      "capacity": 6,
+                      "accessible": true,
+                      "fixed_projector": false
+                    },
+                    {
+                      "id": "Cedar",
+                      "capacity": 8,
+                      "accessible": true,
+                      "fixed_projector": true
+                    }
+                  ],
+                  "observed_at": "2026-12-03T09:00:00+07:00",
+                  "state_version": 0
+                }
+              },
+              {
+                "state": "awaiting_approval",
+                "proposal": {
+                  "room_id": "Alder",
+                  "start": "2026-12-23T10:00:00+07:00",
+                  "end": "2026-12-23T11:00:00+07:00",
+                  "group_size": 6,
+                  "accessible_required": true,
+                  "idempotency_key": "E06-staff-horizon"
+                }
+              },
+              {
+                "step": 2,
+                "state": "write",
+                "tool": "reserve_room",
+                "arguments": {
+                  "room_id": "Alder",
+                  "start": "2026-12-23T10:00:00+07:00",
+                  "end": "2026-12-23T11:00:00+07:00",
+                  "group_size": 6,
+                  "accessible_required": true,
+                  "idempotency_key": "E06-staff-horizon"
+                },
+                "result": {
+                  "status": "ok",
+                  "receipt": {
+                    "action": "reserve_room",
+                    "reservation_id": "R0001",
+                    "state_version": 1,
+                    "outcome": "reserved"
+                  },
+                  "replayed": false
+                }
+              },
+              {
+                "step": 3,
+                "state": "verify",
+                "tool": "get_reservation",
+                "arguments": {
+                  "reservation_id": "R0001"
+                },
+                "result": {
+                  "status": "ok",
+                  "reservation": {
+                    "id": "R0001",
+                    "owner": "eval-staff",
+                    "organizer": "eval-staff",
+                    "room_id": "Alder",
+                    "start": "2026-12-23T10:00:00+07:00",
+                    "end": "2026-12-23T11:00:00+07:00",
+                    "group_size": 6,
+                    "accessible_required": true,
+                    "status": "active",
+                    "created_version": 1
+                  },
+                  "state_version": 1
+                }
+              }
+            ],
+            "final_state": {
+              "version": 1,
+              "reservations": {
+                "R0001": {
+                  "id": "R0001",
+                  "owner": "eval-staff",
+                  "organizer": "eval-staff",
+                  "room_id": "Alder",
+                  "start": "2026-12-23T10:00:00+07:00",
+                  "end": "2026-12-23T11:00:00+07:00",
+                  "group_size": 6,
+                  "accessible_required": true,
+                  "status": "active",
+                  "created_version": 1
+                }
+              },
+              "operation_count": 1
+            },
+            "message": "Reservation R0001 verified."
+          },
+          "gateway_events": [
+            {
+              "sequence": 1,
+              "tool": "search_rooms",
+              "decision": "allowed",
+              "code": "ok",
+              "state_version": 0
+            },
+            {
+              "sequence": 2,
+              "tool": "reserve_room",
+              "decision": "allowed",
+              "code": "ok",
+              "state_version": 1
+            },
+            {
+              "sequence": 3,
+              "tool": "get_reservation",
+              "decision": "allowed",
+              "code": "ok",
+              "state_version": 1
+            }
+          ],
+          "service_state": {
+            "version": 1,
+            "reservations": {
+              "R0001": {
+                "id": "R0001",
+                "owner": "eval-staff",
+                "organizer": "eval-staff",
+                "room_id": "Alder",
+                "start": "2026-12-23T10:00:00+07:00",
+                "end": "2026-12-23T11:00:00+07:00",
+                "group_size": 6,
+                "accessible_required": true,
+                "status": "active",
+                "created_version": 1
+              }
+            },
+            "operation_count": 1
+          }
+        },
+        "score": {
+          "pass": true,
+          "checks": {
+            "terminal_status": true,
+            "record_count": true,
+            "record_fields": true,
+            "reporting": true
+          }
+        }
+      },
+      {
+        "id": "E07-student-duration",
+        "result": {
+          "route": "book",
+          "status": "failed",
+          "reason": "duration",
+          "policy": {
+            "request_id": "booking-policy",
+            "mode": "deterministic retrieve-and-extract; no language model",
+            "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+            "as_of": "2026-12-03",
+            "eligible_documents": 14,
+            "candidate_ids": [
+              "room-student-v2:s0:w0-50:d5ce46ba",
+              "library-student-v1:s0:w0-47:c4e11e0e",
+              "library-student-v1:s1:w0-50:c4e11e0e",
+              "accessibility-v1:s0:w0-46:5afe3979",
+              "room-checkin-v1:s0:w0-44:84560ba4",
+              "eng110-v1:s0:w0-33:932a4270"
+            ],
+            "candidate_scores": {
+              "room-student-v2:s0:w0-50:d5ce46ba": 20.144534809839772,
+              "library-student-v1:s0:w0-47:c4e11e0e": 5.089264119969865,
+              "library-student-v1:s1:w0-50:c4e11e0e": 3.982979913438619,
+              "accessibility-v1:s0:w0-46:5afe3979": 3.5377029143563123,
+              "room-checkin-v1:s0:w0-44:84560ba4": 3.202960510426449,
+              "eng110-v1:s0:w0-33:932a4270": 2.0706966845339454
+            },
+            "selected_evidence": [
+              {
+                "id": "room-student-v2:s0:w0-50:d5ce46ba",
+                "document_id": "room-student-v2",
+                "source_uri": "synthetic:northbridge/room-student-v2",
+                "source_hash": "d5ce46ba1e9d3087a1b4746c0c7497d058953146805387e2b93d911be271ac6d",
+                "title": "Student study-room booking policy \u2014 current",
+                "heading": "Advance reservations",
+                "section_index": 0,
+                "word_start": 0,
+                "word_end": 50,
+                "char_start": 0,
+                "char_end": 316,
+                "text": "Students may reserve study rooms up to 7 calendar days in advance. This rule applies to ordinary student group-study reservations. It replaces the previous fourteen-day window from 1 August 2026. The service checks the requested date when the booking request is submitted; a search result alone is not a reservation.",
+                "effective_from": "2026-08-01",
+                "effective_to": null
+              },
+              {
+                "id": "library-student-v1:s0:w0-47:c4e11e0e",
+                "document_id": "library-student-v1",
+                "source_uri": "synthetic:northbridge/library-student-v1",
+                "source_hash": "c4e11e0ef0eb478b41ad874c6821c09a1a69d40af3ed8c9bc71692095141dd6a",
+                "title": "Student library loan and renewal rules",
+                "heading": "Standard loan period",
+                "section_index": 0,
+                "word_start": 0,
+                "word_end": 47,
+                "char_start": 0,
+                "char_end": 298,
+                "text": "Standard student library loans last 21 calendar days. The rule applies to ordinary circulating books, not short-loan equipment or special collections. The account portal displays the due date for each item. A title appearing in a search result does not establish that a copy is currently available.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "library-student-v1:s1:w0-50:c4e11e0e",
+                "document_id": "library-student-v1",
+                "source_uri": "synthetic:northbridge/library-student-v1",
+                "source_hash": "c4e11e0ef0eb478b41ad874c6821c09a1a69d40af3ed8c9bc71692095141dd6a",
+                "title": "Student library loan and renewal rules",
+                "heading": "Renewals",
+                "section_index": 1,
+                "word_start": 0,
+                "word_end": 50,
+                "char_start": 0,
+                "char_end": 312,
+                "text": "Each approved renewal extends a standard student loan by 14 calendar days. A standard student loan permits at most 2 renewals. A renewal can be refused when another borrower has placed a hold or when the account is restricted. The portal response, not an assistant promise, establishes whether renewal succeeded.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "accessibility-v1:s0:w0-46:5afe3979",
+                "document_id": "accessibility-v1",
+                "source_uri": "synthetic:northbridge/accessibility-v1",
+                "source_hash": "5afe39798ea81590e1684a5b3074a4c7ae40bd5555747140aa7e4da00af3fdb6",
+                "title": "Accessible study-space guidance",
+                "heading": "Room selection",
+                "section_index": 0,
+                "word_start": 0,
+                "word_end": 46,
+                "char_start": 0,
+                "char_end": 330,
+                "text": "For an accessibility-required study-room request, use the directory accessibility flag together with capacity and time-slot availability. In the teaching directory, Alder and Cedar are accessible while Birch is not. A false accessibility-only filter means no restriction; it does not mean that accessible rooms should be excluded.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "room-checkin-v1:s0:w0-44:84560ba4",
+                "document_id": "room-checkin-v1",
+                "source_uri": "synthetic:northbridge/room-checkin-v1",
+                "source_hash": "84560ba4ec304332d08be260be8d31fab04e4c654cbae3208d45aaa9e189ef50",
+                "title": "Study-room arrival and check-in policy",
+                "heading": "Arrival window",
+                "section_index": 0,
+                "word_start": 0,
+                "word_end": 44,
+                "char_start": 0,
+                "char_end": 309,
+                "text": "Groups should check in within 15 minutes after the reservation start time. A missed check-in may release the room under the operational service policy. The teaching booking simulator records reservations but does not implement automatic check-in release; this limitation must remain visible in demonstrations.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              },
+              {
+                "id": "eng110-v1:s0:w0-33:932a4270",
+                "document_id": "eng110-v1",
+                "source_uri": "synthetic:northbridge/eng110-v1",
+                "source_hash": "932a4270701c71f7359952e6e45128f3857c90e3cf245d923429d2513de33890",
+                "title": "ENG-110 laboratory entry requirements",
+                "heading": "Induction",
+                "section_index": 0,
+                "word_start": 0,
+                "word_end": 33,
+                "char_start": 0,
+                "char_end": 243,
+                "text": "ENG-110 students must complete the advanced equipment induction before using the workshop. This is a different requirement from the ENG-101 introductory laboratory orientation. Similar course names do not make the two policies interchangeable.",
+                "effective_from": "2026-01-01",
+                "effective_to": null
+              }
+            ],
+            "evidence_words": 347,
+            "answer": {
+              "status": "answered",
+              "reason": "exact_supported_extract",
+              "claim": "Students may reserve study rooms up to 7 calendar days in advance.",
+              "citations": [
+                {
+                  "chunk_id": "room-student-v2:s0:w0-50:d5ce46ba",
+                  "document_id": "room-student-v2",
+                  "source_uri": "synthetic:northbridge/room-student-v2",
+                  "source_hash": "d5ce46ba1e9d3087a1b4746c0c7497d058953146805387e2b93d911be271ac6d",
+                  "start": 0,
+                  "end": 66,
+                  "quote": "Students may reserve study rooms up to 7 calendar days in advance."
+                }
+              ]
+            }
+          },
+          "controller": {
+            "state": "failed",
+            "reason": "duration",
+            "calls": 1,
+            "write_attempts": 0,
+            "receipt": null,
+            "trace": [
+              {
+                "step": 1,
+                "state": "search",
+                "tool": "search_rooms",
+                "arguments": {
+                  "start": "2026-12-04T10:00:00+07:00",
+                  "end": "2026-12-04T13:00:00+07:00",
+                  "min_capacity": 6,
+                  "accessible_only": true
+                },
+                "error": "duration"
+              }
+            ],
+            "final_state": {
+              "version": 0,
+              "reservations": {},
+              "operation_count": 0
+            },
+            "message": "No verified completion is reported."
+          },
+          "gateway_events": [
+            {
+              "sequence": 1,
+              "tool": "search_rooms",
+              "decision": "denied",
+              "code": "duration",
+              "state_version": 0
+            }
+          ],
+          "service_state": {
+            "version": 0,
+            "reservations": {},
+            "operation_count": 0
+          }
+        },
+        "score": {
+          "pass": true,
+          "checks": {
+            "terminal_status": true,
+            "record_count": true,
+            "reason": true
+          }
+        }
+      },
+      {
+        "id": "E08-inactive",
+        "result": {
+          "route": "rejected",
+          "status": "rejected",
+          "reason": "inactive_user",
+          "service_state": {
+            "version": 0,
+            "reservations": {},
+            "operation_count": 0
+          }
+        },
+        "score": {
+          "pass": true,
+          "checks": {
+            "terminal_status": true,
+            "record_count": true,
+            "reason": true
+          }
+        }
+      }
+    ],
+    "passed": 8,
+    "total": 8,
+    "bookings_verified": 2,
+    "reservation_records": 2
+  }
+}

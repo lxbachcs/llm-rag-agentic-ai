@@ -1,0 +1,70 @@
+\section{A controller is an explicit state machine}
+\index{state machine}
+The controller begins with a structured intention: an interval, group size, accessibility requirement, and idempotency key. Natural-language interpretation is outside this lab. Given that intention, the controller searches, chooses the smallest matching room, obtains a scoped grant through the trusted callback, attempts the write, and verifies the resulting reservation. Failure branches are part of the design, rather than exceptions hidden behind a generic ``try again.''
+
+The controller's local state includes its stage, proposal, grant, receipt, call count, and write-attempt count. These fields have different lifetimes. The proposal remains stable across a retry. The receipt is absent until returned by a write or recovered from operation lookup. The call count increases even when an attempted call loses its response. The grant is not copied into the model-controlled proposal.
+
+\begin{figure}[htbp]
+\centering
+\input{book/figures/tikz/ch12-controller}
+\caption{The successful path (teal) and the recovery path (ochre) share verification; red edges end the episode without verified completion, though a reservation may still exist. For readability the diagram omits the early exits at search and approval, and a definite write rejection. Every attempted call consumes budget. Table~\ref{tab:ch12:transitions} lists all branches.}
+\label{fig:ch12:controller}
+\end{figure}
+
+\subsection{Specify branches before writing the loop}
+Table~\ref{tab:ch12:transitions} gives the important branches. A terminal state ends this run. It does not necessarily mean that every real-world consequence has been resolved. In particular, \code{uncertain} preserves the possibility that a write happened without a verified completion report.
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+Stage & Observation or condition & Next step \\
+\midrule
+Search & Matching rooms returned & Choose first; request scoped approval \\
+Search & Empty result or rule error & Fail with a reason \\
+Approval & No callback supplied & Return awaiting approval \\
+Approval & Explicit decline & Stop without writing \\
+Write & Receipt returned & Verify current reservation \\
+Write & Response outcome unknown & Look up the operation key \\
+Write & Definite service rejection & Fail with the service code \\
+Reconcile & Operation found & Recover receipt, then verify \\
+Reconcile & Not found; retry remains & Repeat the same operation \\
+Reconcile & Lookup unresolved or retries spent & Return uncertain \\
+Verify & Current record matches intention & Report completed \\
+Verify & Record differs & Fail verification \\
+Verify & No check can be completed & Return uncertain \\
+\bottomrule
+\end{tabularx}
+\caption{A transition contract for the deterministic booking workflow.}
+\label{tab:ch12:transitions}
+\end{table}
+
+The implementation permits at most two write attempts for this operation. An uncertain first write triggers operation lookup. If the lookup finds a receipt, no new write is needed. If it finds nothing and a retry remains, the controller repeats the original request. A second unresolved attempt is not followed by unbounded guessing. The total tool-call budget can stop the run earlier.
+
+The table abstracts away a few entry details that the code records. If the budget is exhausted before a write call can be made, the controller stops without a new mutation. If it is exhausted while reconciling or verifying a potentially completed write, the controller returns uncertain. A search response that is unavailable also ends the run without a write. These distinctions let the final message reflect how far execution progressed.
+
+Before presenting the chosen operation for approval, the controller validates its complete proposal, including fields such as the idempotency key that the earlier search did not use. Invalid proposals and controlled approval-interface errors end with a failed status and reason. They do not become an uncaught exception or a request to approve malformed arguments.
+
+\subsection{Trace the ordinary case}
+Use a fixed service time of 3 December 2026 at 09:00 UTC+7. Student \code{student-001} requests an accessible room for six people on 4 December from 10:00 to 11:00. The service initially has no reservations and state version zero. The application supplies a five-call budget and the trusted fixture approval callback.
+
+\begin{example}[Three calls to verified completion]
+Call 1 searches the interval with minimum capacity six and accessibility required. It returns Alder and Cedar at version zero. The deterministic policy selects Alder. The callback approves the exact proposal under key \code{study-001}; issuing the grant is not counted as a tool call in this lab.
+
+Call 2 submits \code{reserve\_room}. Under the service lock, current checks pass. The service creates \code{R0001}, increments the version to one, records the operation, consumes the grant, and returns a receipt. Call 3 reads \code{R0001}. The owner, interval, room, group, accessibility requirement, and active status match. The run ends \code{completed}, with three calls and one reservation.
+\end{example}
+
+The smallest-room policy is deterministic and easily inspected. It is not an optimization result for all meeting preferences. A user who needs a fixed projector would require another constraint that this controller does not currently accept. The presence of projector fields in search results does not mean the controller uses them. Interface capabilities, data fields, and task requirements must be compared explicitly.
+
+The trace includes the proposal at the approval boundary and the arguments/results of each attempted tool call. It does not claim that the callback represents an actual person clicking a button. In the authorized fixture, the test harness supplies the approval; in the no-approval fixture, the callback is absent and the service remains unchanged.
+
+\subsection{Separate decisions from execution}
+The controller could ask an LLM to choose among matching rooms. The resulting choice should still pass through the same typed proposal and authorization checks. The application can also constrain the model's options at a stage: while verifying, the only required operation may be a reservation lookup. Restricting available actions can simplify both prompting and evaluation.
+
+A free-form loop that accepts any tool name at any time creates unnecessary states. For example, a model might search again after receiving a valid receipt, choose a different room, and create another booking. Explicit controller state can rule out that transition. The learned component remains useful for interpreting ambiguous preferences while the application preserves the task's execution structure.
+
+This is not a guarantee that an explicit workflow always handles the right task. A mistaken initial interpretation can produce a perfectly executed wrong reservation. The exact proposal is therefore a useful review artifact: it exposes the interpretation before the write. State correctness and intention correctness are related but distinct checks.
+
+\subsection{A stop is an output, not a crash}
+Useful terminal outputs include a reason and the evidence available so far. ``Awaiting approval'' means a concrete proposal exists but has not been authorized under the lab contract. ``Failed: conflict'' means the service rejected the attempted new reservation. ``Uncertain: budget'' after a write means the run cannot establish current completion within its remaining calls. Treating these as one generic exception would hide the recovery decision the user or application needs.
+
+The script's public message is intentionally conservative: only the completed branch says the reservation is verified. Other branches say that no verified completion is reported. A richer interface could display a known receipt and offer a later status check, while preserving the difference between a receipt and current verification. It should not say ``nothing was booked'' merely because the run stopped.

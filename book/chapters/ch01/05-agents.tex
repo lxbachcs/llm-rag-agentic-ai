@@ -1,0 +1,52 @@
+\section{Tools turn text into interaction}
+\label{sec:ch01:agents}
+\index{tool}\index{workflow}\index{authorization}\index{state}
+A tool is a callable interface that performs a specified computation or interacts with another system. A search function returns documents. A calculator returns a numerical result. A reservation function may create a record. Tools can be read-only or state-changing, and that distinction affects how they should be used.
+
+A language model does not automatically gain the authority of a tool simply because it can produce the tool's name. The application interprets a proposal, validates its arguments, checks the relevant permissions, executes an allowed operation, and records the result. A model can assist with proposing the operation, but the boundary between proposal and execution must be explicit.
+
+\begin{definition}[Agent in this book]
+An \emph{agent} is a system that repeatedly selects actions using its current state and observations in pursuit of a task, and incorporates the resulting observations into later decisions. An LLM-based agent uses a language model in some part of that decision process. Its autonomy is bounded by the actions, state, and policies supplied by the application.
+\end{definition}
+
+The word agent has broader meanings in other areas of artificial intelligence. Our operational definition is chosen so that a student can implement and test the system. It does not imply consciousness, independent intentions, or unlimited autonomy. A small controller that chooses between search, clarification, and a permitted booking can satisfy the definition.
+
+\subsection{Workflows and dynamic choices}
+A workflow specifies a sequence or graph of steps in advance. For example: retrieve documents, rank them, assemble context, generate an answer, and validate citations. The data may change at each step, but the allowed order is largely fixed. An agent can choose its next step based on observations: search again after finding incomplete evidence, request clarification, or stop because a budget is exhausted.
+
+The boundary is a continuum in practice. A workflow can contain a model-based router, and an agent can be constrained by a predefined state machine. Naming a system an agent does not tell us whether its design is appropriate. We should ask what decisions are delegated, which constraints remain enforced, and how additional flexibility affects outcomes and resource use. The ReAct paper provides one concrete research example of interleaving reasoning and actions~\cite{react}.
+
+\begin{example}[A bounded reservation trace]
+\label{ex:ch01:reservation}
+A student asks for a room for four people between 18:00 and 19:00. Consider this illustrative controller trace; the later executable simulator uses different room names and receives a fully specified date:
+\begin{enumerate}
+\item Read the request and identify the missing date.
+\item Ask for the date; receive a valid date.
+\item Check the student's eligibility and search room availability.
+\item Propose room E2, whose capacity is six, for the requested interval.
+\item Obtain confirmation for that exact room, date, and interval.
+\item Call the reservation tool with a unique request identifier.
+\item Receive a success receipt and report its reservation identifier.
+\end{enumerate}
+The sequence is successful only if the relevant checks and tool outcome actually occur. Generating a narrative that describes these steps is not equivalent to executing them.
+\end{example}
+
+The trace has several kinds of information. The request expresses a goal. Eligibility is a policy fact about the user. Availability is an observation that may change. Confirmation authorizes a specific operation. The tool receipt records an outcome. Collapsing these into one undifferentiated text history makes it easier to confuse one for another.
+
+\subsection{State makes progress explicit}
+An application's \emph{state} is the information needed to determine its future behavior. For the reservation task, this might include the requested date, group size, proposed room, confirmation status, remaining tool-call budget, and any completed reservation identifier. State need not be stored as prose. A typed record can make missing or invalid values easier to detect.
+
+For example, the state can distinguish \code{proposed}, \code{confirmed}, and \code{completed}. A transition from proposed to completed is disallowed unless the intermediate authorization and tool result are present. If a tool fails, the state records failure rather than pretending that the intended action succeeded. Chapter 12 develops this idea into executable transition rules.
+
+A bounded agent also needs stopping conditions. It can stop when the task is complete, when it lacks authority, when essential information is unavailable, or when a resource limit is reached. A controller that keeps searching forever is not made reliable by its willingness to continue. Progress must be defined relative to the task and the evidence acquired.
+
+\subsection{A failed call is not always a failed action}
+Suppose a reservation request is sent and the network connection times out. There are at least two possibilities: the service never received the request, or it created the reservation but the response was lost. Blindly repeating the call can create a duplicate if the service allows one. A robust interface can use an \emph{idempotency key}, a unique identifier that lets repeated submissions refer to the same intended operation.
+
+Our simulator will implement a simple version of this idea. A repeated request with the same key and same arguments returns the existing result. Reusing the key with different arguments is rejected. This does not solve every distributed-systems problem, but it teaches why action design extends beyond generating a well-formed function call.
+
+\begin{pitfall}
+A model's explanation of why an action is appropriate is not an authorization record. Permission must come from the task context, user approval where required, and the application's enforced policy. Similarly, a proposed tool call is not evidence that the call ran.
+\end{pitfall}
+
+The useful engineering question is therefore not simply ``Can the model use tools?'' It is ``Can this application choose, authorize, execute, and verify the right operations under the conditions we expect?'' That question connects model behavior to the rest of the system.

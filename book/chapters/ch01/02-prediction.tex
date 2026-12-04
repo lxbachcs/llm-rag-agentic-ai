@@ -1,0 +1,68 @@
+\section{Language modeling as conditional prediction}
+\label{sec:ch01:prediction}
+\index{token}\index{conditional probability}\index{autoregressive model}
+A computer does not directly process a sentence as a single unit of meaning. A \emph{tokenizer} converts text into a sequence of units called tokens. Depending on the tokenizer, a token might represent a word, part of a word, a punctuation mark, or a sequence of bytes. For now, imagine a small vocabulary in which the words in our example are separate tokens. Chapter 3 examines the consequences of that simplification.
+
+Write a token sequence as $x_1,x_2,\ldots,x_T$, where $T$ is its length and $x_t$ is the token at position $t$. The prefix before position $t$ is written $x_{<t}$. Thus $x_{<4}$ means $x_1,x_2,x_3$. A next-token model assigns a probability to each possible continuation given the prefix.
+
+\begin{definition}[Autoregressive language model]
+For a vocabulary $\mathcal V$, an autoregressive language model supplies conditional probabilities
+\[
+ p_\theta(x_t=v\mid x_{<t}),\qquad v\in\mathcal V,
+\]
+where $\theta$ denotes the model parameters. For each fixed prefix, the probabilities are nonnegative and sum to one over the vocabulary. A finite sequence probability is obtained by multiplying the conditional probabilities along the sequence.
+\end{definition}
+
+The word \emph{autoregressive} means that earlier sequence elements are used to predict later ones. It does not mean that the system understands time in the human sense. An autoregressive model can predict a mathematical expression, program, or dialogue because each can be represented as an ordered sequence.
+
+Suppose the prefix is ``The library closes at''. A tiny model assigns probability $0.5$ to the token ``six'', $0.3$ to ``eight'', and $0.2$ to ``noon''. These values describe the model's predicted continuation distribution for that prefix. They do not establish the current library schedule. The same distribution could come from a collection of old notices, invented examples, or an imperfectly learned pattern.
+
+\begin{example}[A complete sequence calculation]
+\label{ex:ch01:sequence}
+Consider the three-token sequence ``library closes early''. Suppose the model assigns
+\[
+\begin{split}
+p_\theta(\text{library})&=0.2,\\
+p_\theta(\text{closes}\mid\text{library})&=0.5,\\
+p_\theta(\text{early}\mid\text{library closes})&=0.1.
+\end{split}
+\]
+The probability of this particular three-token sequence is
+\[
+0.2\times0.5\times0.1=0.01.
+\]
+This is the probability of the specified prefix of length three. If we require the text to end immediately afterward, we must also include the probability of an end-of-sequence token. If that probability is $0.4$, the probability of the complete terminated sequence is $0.004$.
+\end{example}
+
+The multiplication follows the chain rule of probability:
+\begin{equation}
+p_\theta(x_1,\ldots,x_T)
+=\prod_{t=1}^{T}p_\theta(x_t\mid x_{<t}).
+\label{eq:ch01:chain}
+\end{equation}
+The product symbol $\prod$ means multiply the terms for all listed positions. At the first position, the prefix is empty or consists of a designated beginning token. In a chat application, the initial context may already contain instructions, conversation history, and retrieved passages; the model generates a continuation conditional on that context.
+
+\subsection{From a distribution to text}
+A distribution is not yet an output token. A \emph{decoding rule} chooses a token from the distribution. Greedy decoding picks a token with maximum probability. Sampling draws a token according to a chosen distribution, possibly modified by temperature or filtering. After selecting a token, the program appends it to the prefix and asks for the next distribution. The process continues until an end condition or output limit is reached.
+
+Greedy selection is easy to understand but does not generally find the most probable complete sequence. A locally attractive first token can lead to less probable later tokens. Suppose the first choice is $A$ with probability $0.6$ or $B$ with probability $0.4$. The best second token after $A$ has probability $0.4$, while the best second token after $B$ has probability $0.9$. The best two-token continuation starting with $A$ has probability $0.24$, whereas the one starting with $B$ has probability $0.36$. Greedy decoding starts with $A$ and misses the latter.
+
+This example does not establish that maximizing complete-sequence probability is the ideal application objective. It shows that different decoding rules optimize or approximate different things. A student may prefer a concise, accurate explanation to the sequence the model assigns the highest probability. Later chapters distinguish model likelihood, decoding choices, and task utility.
+
+\subsection{Why prediction can support many tasks}
+A large training collection contains explanations, questions and answers, programs, arguments, tables, and many other patterns. Predicting later tokens can require learning relationships among their earlier contexts. A model can therefore acquire representations that are useful beyond completing a sentence fragment. A prompt can specify a task through an instruction, examples, or both. The GPT-3 study is a primary historical example of examining such few-shot behavior at scale~\cite{gpt3}.
+
+Consider two prompts. One ends with ``Translate 'library' into Spanish:''; the other contains several labeled sentiment examples and then an unlabeled sentence. In each case, the computational interface can still be next-token prediction. The task meaning comes from the context and from the patterns learned during training. This flexibility is part of the appeal of language models: one interface can express many different requests.
+
+Flexibility also creates ambiguity. If a prompt contains a quoted instruction as data, the desired task may be to summarize it rather than obey it. If two examples use inconsistent labels, the model may infer the wrong rule. If a question omits a needed date, the model may continue with a plausible assumption. The application must decide which ambiguities can be tolerated and which require clarification or validation.
+
+\begin{pitfall}
+A token probability is not a calibrated probability that the complete answer is true. The model probability is conditional on a particular prefix, tokenization, and parameter setting. Decoding may then transform that distribution before selecting a token. Multiplying token probabilities gives a sequence likelihood, not an automatic factual-confidence score.
+\end{pitfall}
+
+\subsection{What makes a model large?}
+The term \emph{large language model}, usually abbreviated LLM, refers to language models with substantial learned capacity and broad training, but there is no universal parameter-count boundary that makes a model large. Parameters are the adjustable numbers used in the computation. Increasing their number can increase representational capacity, while also increasing storage and computation. Data quality, training procedure, architecture, and evaluation matter alongside parameter count.
+
+For this book, the key mechanisms do not require billions of parameters. A tiny model can illustrate embedding lookup, attention, softmax, and gradient updates. It cannot demonstrate all the capabilities of a broadly trained model. We will separate those two uses of small examples: showing that a calculation works and showing that a model performs a real task. The former is necessary for understanding; it is not sufficient evidence for the latter.
+
+A good explanation of an LLM therefore has two levels. At the computational level, it describes arrays, parameters, distributions, and optimization. At the application level, it describes the task, data, interaction, and evidence of useful behavior. Moving carefully between the levels prevents a mechanism from being mistaken for a guarantee.

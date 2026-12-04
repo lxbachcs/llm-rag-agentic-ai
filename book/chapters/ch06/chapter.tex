@@ -1,0 +1,20 @@
+\chapter{Prompting, Decoding, and Reliable Interfaces}
+\label{chap:ch06}
+\chapterquote{The fundamental problem of communication is that of reproducing at one point either exactly or approximately a message selected at another point.}{Claude E. Shannon, ``A Mathematical Theory of Communication'' (1948)}
+\begin{learning}
+You will turn a task into an explicit prompt contract, distinguish in-context examples from parameter updates, calculate several decoding distributions, and explain why a likely sequence need not be a correct answer. You will also separate syntax, schema, meaning, and authorization checks, design bounded handling of invalid outputs, and compare prompt variants without changing the evaluation question.
+\end{learning}
+A student asks, ``Find an accessible study room for six people.'' A language model can produce a friendly paragraph, a search query, a JSON object, or an attempted reservation request. Which output is useful depends on what the application needs next. The model's ability to continue text does not determine that interface for us.
+
+Suppose the search service accepts four fields: a query string, minimum capacity, an accessibility flag, and a result limit. The application must preserve the group size and accessibility requirement, avoid inventing a booking action, and handle missing information. A polished sentence is not sufficient. Even a well-formed object can contain the wrong capacity.
+
+This chapter connects a trained distribution to a dependable application boundary. We begin by specifying the task, then examine how prompts and examples condition the model. We calculate how decoding transforms token probabilities and finish with an inspectable validation pipeline. The lab uses fixed probabilities and authored response fixtures. It demonstrates the mathematics and software contract without claiming to measure any particular language model.
+\input{book/chapters/ch06/01-contracts}
+\input{book/chapters/ch06/02-examples}
+\input{book/chapters/ch06/03-context}
+\input{book/chapters/ch06/04-decoding}
+\input{book/chapters/ch06/05-sequences}
+\input{book/chapters/ch06/06-validation}
+\input{book/chapters/ch06/07-reliability}
+\input{book/chapters/ch06/08-evaluation}
+\input{book/chapters/ch06/09-lab-exercises}

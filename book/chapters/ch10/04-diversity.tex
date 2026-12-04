@@ -1,0 +1,50 @@
+\section{Select evidence that adds something useful}
+\index{diversity!evidence selection}
+A high-ranking list can contain several passages that say nearly the same thing. This is common when chunks overlap, documents repeat policy summaries, or many pages share a template. Under a small context budget, repeated evidence can displace a different fact needed by the question.
+
+Reranking estimates which candidates are most useful for the query. Diversity adds another concern: what does a candidate contribute beyond the items already selected? These objectives can agree, but they can also conflict. A highly distinct passage about printing is not useful for a room-booking question merely because it differs from the room policy.
+
+\subsection{A relevance--redundancy tradeoff}
+\index{maximal marginal relevance}
+Maximal marginal relevance, or MMR, selects candidates by balancing query relevance against similarity to selected items~\cite{mmr}. With candidate set $R$, selected set $S$, relevance $r(q,d)$, redundancy similarity $s(d,d')$, and weight $\lambda\in[0,1]$, a selection rule is
+\begin{equation}
+ d^*=\argmax_{d\in R\setminus S}
+ \left[\lambda r(q,d)-(1-\lambda)\max_{d'\in S}s(d,d')\right].
+ \label{eq:ch10:mmr}
+\end{equation}
+Here $s$ compares two passages, not a query and a passage as in the retrieval score of earlier chapters. We define the redundancy penalty as zero when $S$ is empty. Larger $\lambda$ emphasizes relevance; smaller values emphasize difference from prior selections. Relevance and redundancy can use different functions. Their scales matter because the expression combines their numerical values.
+
+\begin{example}[The second-best match need not be the second selection]
+Suppose normalized relevance values for A, B, and C are $0.90$, $0.85$, and $0.65$. A is selected first. Let similarities to A be $0.95$ for B and $0.10$ for C. At $\lambda=0.6$, B's score is
+\[
+ 0.6(0.85)-0.4(0.95)=0.13,
+\]
+whereas C's is $0.6(0.65)-0.4(0.10)=0.35$. C is selected next. At $\lambda=0.9$, B scores $0.67$ and C scores $0.575$, so B wins. The choice depends on how much redundancy the task can tolerate.
+\end{example}
+
+These are authored numbers illustrating the rule, not model measurements. The example also exposes the need to interpret similarity. B could be a useless duplicate, or it could contain a crucial exception expressed in similar language. A redundancy penalty alone cannot distinguish those cases.
+
+\subsection{The lab makes every score inspectable}
+Our implementation divides positive BM25 candidate scores by the largest candidate score, putting the largest relevance value at one. This is a within-request scaling rule, not probability calibration. For redundancy it uses Jaccard similarity between sets of body-text tokens:
+\begin{equation}
+ J(A,B)=\frac{|A\cap B|}{|A\cup B|},
+\end{equation}
+with value zero when both sets are empty. Word frequency is ignored by this similarity. Titles and headings participate in retrieval, but not in the redundancy calculation.
+
+At each step the selector considers only blocks that fit the remaining word budget. It chooses the highest selection score, breaks ties by chunk identifier, and stops at the block-count or word limit. It uses $\lambda=0.5$ in the comparison. The trace records feasible candidates and their scores, so a changed second selection can be explained numerically.
+
+A negative MMR score does not automatically stop this implementation. It still selects the best feasible remaining candidate until a declared limit is reached. Adding a minimum-score stopping rule would be another configuration choice requiring evaluation. In particular, zero is not a universal boundary between relevant and irrelevant passages.
+
+\subsection{Source diversity is an imperfect shortcut}
+A simpler rule permits at most one chunk per parent document. This avoids repeated sections from one file, but assumes that document boundaries correspond to distinct information needs. They often do not.
+
+The lab's request for the student advance window, duration, and identity conditions needs two sections from the same current policy. Ordinary rank selection includes both. A parent-document cap removes one, reducing required-section coverage from one to one-half. The selected replacement is from another document, so source diversity increases while answer completeness decreases.
+
+Conversely, several separate documents may copy the same policy sentence. A one-per-document rule would count them as diverse despite identical content. Parent IDs are useful metadata, but they are not a semantic novelty measure or evidence of independent corroboration.
+
+\subsection{Coverage matters more than variety by itself}
+For the Alder-and-booking-rule request, the baseline selects Alder's directory entry and accessibility guidance. Both relate to rooms, but the required advance-booking section is missing. MMR keeps Alder and selects the booking section instead. In this fixture, reducing repeated room-attribute vocabulary helps cover a different required relation.
+
+The mechanism is specific: the useful candidate already existed in the retrieved list. MMR changed selection, not source coverage or query interpretation. If the booking policy had been absent from the candidates, no choice of $\lambda$ could have selected it.
+
+There is no universal best diversity weight. A comparison question may benefit from several distinct sources; a narrow question about exceptions within one policy may need closely related passages. Tune on development data, inspect failures, and evaluate on held-out requests. A visually varied list is not an evaluation result.

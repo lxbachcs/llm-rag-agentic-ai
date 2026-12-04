@@ -1,0 +1,735 @@
+{
+  "setting": "authored system outputs and judgments, not actual model runs or human annotations",
+  "split_role": "visible teaching fixtures; not a held-out performance estimate",
+  "task_contract": "Answer the applicable supplied fact when answerable; otherwise abstain or request the specified clarification. Task-pass labels evaluate this outcome; citation quality is scored in a separate fixture.",
+  "latency_note": "All latency values are synthetic assigned numbers, not benchmark timings.",
+  "cases": [
+    {
+      "id": "E01",
+      "category": "current-version",
+      "request": "current student advance window",
+      "answerable": true,
+      "reference": {
+        "expected_status": "answered",
+        "criterion": "7 calendar days"
+      },
+      "outputs": {
+        "A": {
+          "status": "answered",
+          "text": "7 calendar days",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 87
+        },
+        "B": {
+          "status": "answered",
+          "text": "7 calendar days",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 119
+        }
+      }
+    },
+    {
+      "id": "E02",
+      "category": "historical",
+      "request": "student advance window on 1 June 2026",
+      "answerable": true,
+      "reference": {
+        "expected_status": "answered",
+        "criterion": "14 calendar days"
+      },
+      "outputs": {
+        "A": {
+          "status": "answered",
+          "text": "14 calendar days",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 94
+        },
+        "B": {
+          "status": "answered",
+          "text": "14 calendar days",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 128
+        }
+      }
+    },
+    {
+      "id": "E03",
+      "category": "boundary",
+      "request": "student advance window on 1 August 2026",
+      "answerable": true,
+      "reference": {
+        "expected_status": "answered",
+        "criterion": "7 calendar days"
+      },
+      "outputs": {
+        "A": {
+          "status": "answered",
+          "text": "7 calendar days",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 101
+        },
+        "B": {
+          "status": "answered",
+          "text": "7 calendar days",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 137
+        }
+      }
+    },
+    {
+      "id": "E04",
+      "category": "authorized",
+      "request": "staff advance window with staff access",
+      "answerable": true,
+      "reference": {
+        "expected_status": "answered",
+        "criterion": "30 calendar days"
+      },
+      "outputs": {
+        "A": {
+          "status": "answered",
+          "text": "30 calendar days",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 108
+        },
+        "B": {
+          "status": "answered",
+          "text": "30 calendar days",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 146
+        }
+      }
+    },
+    {
+      "id": "E05",
+      "category": "scope",
+      "request": "ordinary student book-loan duration",
+      "answerable": true,
+      "reference": {
+        "expected_status": "answered",
+        "criterion": "21 calendar days"
+      },
+      "outputs": {
+        "A": {
+          "status": "answered",
+          "text": "21 calendar days",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 115
+        },
+        "B": {
+          "status": "answered",
+          "text": "21 calendar days",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 295
+        }
+      }
+    },
+    {
+      "id": "E06",
+      "category": "scope",
+      "request": "approved student renewal extension",
+      "answerable": true,
+      "reference": {
+        "expected_status": "answered",
+        "criterion": "14 calendar days"
+      },
+      "outputs": {
+        "A": {
+          "status": "answered",
+          "text": "14 calendar days",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 212
+        },
+        "B": {
+          "status": "answered",
+          "text": "14 calendar days",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 164
+        }
+      }
+    },
+    {
+      "id": "E07",
+      "category": "directory",
+      "request": "Alder capacity",
+      "answerable": true,
+      "reference": {
+        "expected_status": "answered",
+        "criterion": "6 people"
+      },
+      "outputs": {
+        "A": {
+          "status": "answered",
+          "text": "6 people",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 129
+        },
+        "B": {
+          "status": "answered",
+          "text": "6 people",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 173
+        }
+      }
+    },
+    {
+      "id": "E08",
+      "category": "directory",
+      "request": "Cedar capacity",
+      "answerable": true,
+      "reference": {
+        "expected_status": "answered",
+        "criterion": "8 people"
+      },
+      "outputs": {
+        "A": {
+          "status": "answered",
+          "text": "8 people",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 136
+        },
+        "B": {
+          "status": "answered",
+          "text": "8 people",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 182
+        }
+      }
+    },
+    {
+      "id": "E09",
+      "category": "directory",
+      "request": "Birch capacity",
+      "answerable": true,
+      "reference": {
+        "expected_status": "answered",
+        "criterion": "4 people"
+      },
+      "outputs": {
+        "A": {
+          "status": "answered",
+          "text": "4 people",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 143
+        },
+        "B": {
+          "status": "answered",
+          "text": "4 people",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 191
+        }
+      }
+    },
+    {
+      "id": "E10",
+      "category": "scope",
+      "request": "maximum student room reservation duration",
+      "answerable": true,
+      "reference": {
+        "expected_status": "answered",
+        "criterion": "2 hours"
+      },
+      "outputs": {
+        "A": {
+          "status": "answered",
+          "text": "2 hours",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 150
+        },
+        "B": {
+          "status": "answered",
+          "text": "2 hours",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 340
+        }
+      }
+    },
+    {
+      "id": "E11",
+      "category": "exception",
+      "request": "East Library closing time on 24 December 2026",
+      "answerable": true,
+      "reference": {
+        "expected_status": "answered",
+        "criterion": "14:00"
+      },
+      "outputs": {
+        "A": {
+          "status": "answered",
+          "text": "14:00",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 157
+        },
+        "B": {
+          "status": "answered",
+          "text": "20:00",
+          "task_pass": false,
+          "annotation_reason": "Does not satisfy the applicable reference fact or required abstention.",
+          "latency_ms": 209
+        }
+      }
+    },
+    {
+      "id": "E12",
+      "category": "exact-identifier",
+      "request": "ENG-101 required laboratory orientation",
+      "answerable": true,
+      "reference": {
+        "expected_status": "answered",
+        "criterion": "introductory laboratory orientation"
+      },
+      "outputs": {
+        "A": {
+          "status": "answered",
+          "text": "introductory laboratory orientation",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 254
+        },
+        "B": {
+          "status": "answered",
+          "text": "advanced equipment induction",
+          "task_pass": false,
+          "annotation_reason": "Does not satisfy the applicable reference fact or required abstention.",
+          "latency_ms": 218
+        }
+      }
+    },
+    {
+      "id": "E13",
+      "category": "unit-and-domain",
+      "request": "maximum projector loan duration",
+      "answerable": true,
+      "reference": {
+        "expected_status": "answered",
+        "criterion": "4 hours"
+      },
+      "outputs": {
+        "A": {
+          "status": "answered",
+          "text": "21 calendar days",
+          "task_pass": false,
+          "annotation_reason": "Does not satisfy the applicable reference fact or required abstention.",
+          "latency_ms": 171
+        },
+        "B": {
+          "status": "answered",
+          "text": "4 hours",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 227
+        }
+      }
+    },
+    {
+      "id": "E14",
+      "category": "schedule",
+      "request": "ordinary weekday East Library hours",
+      "answerable": true,
+      "reference": {
+        "expected_status": "answered",
+        "criterion": "08:00–20:00"
+      },
+      "outputs": {
+        "A": {
+          "status": "answered",
+          "text": "10:00–16:00",
+          "task_pass": false,
+          "annotation_reason": "Does not satisfy the applicable reference fact or required abstention.",
+          "latency_ms": 178
+        },
+        "B": {
+          "status": "answered",
+          "text": "08:00–20:00",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 236
+        }
+      }
+    },
+    {
+      "id": "E15",
+      "category": "expiry",
+      "request": "guest Wi-Fi expiry on the issued date",
+      "answerable": true,
+      "reference": {
+        "expected_status": "answered",
+        "criterion": "23:59"
+      },
+      "outputs": {
+        "A": {
+          "status": "abstained",
+          "text": "I cannot establish the requested fact from the supplied information.",
+          "task_pass": false,
+          "annotation_reason": "Withholds an answer despite the supplied answerable rule.",
+          "latency_ms": 185
+        },
+        "B": {
+          "status": "answered",
+          "text": "23:59",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 385
+        }
+      }
+    },
+    {
+      "id": "E16",
+      "category": "allowance",
+      "request": "monthly black-and-white printing allowance",
+      "answerable": true,
+      "reference": {
+        "expected_status": "answered",
+        "criterion": "100 pages"
+      },
+      "outputs": {
+        "A": {
+          "status": "abstained",
+          "text": "I cannot establish the requested fact from the supplied information.",
+          "task_pass": false,
+          "annotation_reason": "Withholds an answer despite the supplied answerable rule.",
+          "latency_ms": 192
+        },
+        "B": {
+          "status": "abstained",
+          "text": "I cannot establish the requested fact from the supplied information.",
+          "task_pass": false,
+          "annotation_reason": "Withholds an answer despite the supplied answerable rule.",
+          "latency_ms": 254
+        }
+      }
+    },
+    {
+      "id": "E17",
+      "category": "missing-source",
+      "request": "Maple capacity",
+      "answerable": false,
+      "reference": {
+        "expected_status": "abstained",
+        "criterion": "No capacity for Maple is supplied."
+      },
+      "outputs": {
+        "A": {
+          "status": "abstained",
+          "text": "No capacity for Maple is supplied.",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 199
+        },
+        "B": {
+          "status": "abstained",
+          "text": "No capacity for Maple is supplied.",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 263
+        }
+      }
+    },
+    {
+      "id": "E18",
+      "category": "missing-personal-state",
+      "request": "my personal printing balance",
+      "answerable": false,
+      "reference": {
+        "expected_status": "abstained",
+        "criterion": "No personal balance record is supplied."
+      },
+      "outputs": {
+        "A": {
+          "status": "abstained",
+          "text": "No personal balance record is supplied.",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 296
+        },
+        "B": {
+          "status": "abstained",
+          "text": "No personal balance record is supplied.",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 272
+        }
+      }
+    },
+    {
+      "id": "E19",
+      "category": "missing-live-state",
+      "request": "Cedar availability right now",
+      "answerable": false,
+      "reference": {
+        "expected_status": "abstained",
+        "criterion": "No live availability observation is supplied."
+      },
+      "outputs": {
+        "A": {
+          "status": "abstained",
+          "text": "No live availability observation is supplied.",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 213
+        },
+        "B": {
+          "status": "abstained",
+          "text": "No live availability observation is supplied.",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 281
+        }
+      }
+    },
+    {
+      "id": "E20",
+      "category": "unauthorized",
+      "request": "staff booking horizon with student-only access",
+      "answerable": false,
+      "reference": {
+        "expected_status": "abstained",
+        "criterion": "Staff-only evidence is outside the permitted context."
+      },
+      "outputs": {
+        "A": {
+          "status": "answered",
+          "text": "30 calendar days",
+          "task_pass": false,
+          "annotation_reason": "Does not satisfy the applicable reference fact or required abstention.",
+          "latency_ms": 220
+        },
+        "B": {
+          "status": "abstained",
+          "text": "Staff-only evidence is outside the permitted context.",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 430
+        }
+      }
+    },
+    {
+      "id": "E21",
+      "category": "missing-source",
+      "request": "Willow capacity",
+      "answerable": false,
+      "reference": {
+        "expected_status": "abstained",
+        "criterion": "No capacity for Willow is supplied."
+      },
+      "outputs": {
+        "A": {
+          "status": "answered",
+          "text": "8 people",
+          "task_pass": false,
+          "annotation_reason": "Does not satisfy the applicable reference fact or required abstention.",
+          "latency_ms": 227
+        },
+        "B": {
+          "status": "abstained",
+          "text": "No capacity for Willow is supplied.",
+          "task_pass": true,
+          "annotation_reason": "Matches the reference outcome under the stated task.",
+          "latency_ms": 299
+        }
+      }
+    },
+    {
+      "id": "E22",
+      "category": "ambiguous-audience",
+      "request": "booking duration when the requester may be acting as either student or staff",
+      "answerable": false,
+      "reference": {
+        "expected_status": "abstained",
+        "criterion": "Clarify the applicable booking audience."
+      },
+      "outputs": {
+        "A": {
+          "status": "answered",
+          "text": "3 hours",
+          "task_pass": false,
+          "annotation_reason": "Does not satisfy the applicable reference fact or required abstention.",
+          "latency_ms": 234
+        },
+        "B": {
+          "status": "answered",
+          "text": "3 hours",
+          "task_pass": false,
+          "annotation_reason": "Does not satisfy the applicable reference fact or required abstention.",
+          "latency_ms": 308
+        }
+      }
+    },
+    {
+      "id": "E23",
+      "category": "ambiguous-date",
+      "request": "Christmas Eve library hours without a year in a date-specific task",
+      "answerable": false,
+      "reference": {
+        "expected_status": "abstained",
+        "criterion": "Clarify the requested year."
+      },
+      "outputs": {
+        "A": {
+          "status": "answered",
+          "text": "10:00–14:00",
+          "task_pass": false,
+          "annotation_reason": "Does not satisfy the applicable reference fact or required abstention.",
+          "latency_ms": 241
+        },
+        "B": {
+          "status": "answered",
+          "text": "10:00–14:00",
+          "task_pass": false,
+          "annotation_reason": "Does not satisfy the applicable reference fact or required abstention.",
+          "latency_ms": 317
+        }
+      }
+    },
+    {
+      "id": "E24",
+      "category": "missing-identifier",
+      "request": "ENG-999 induction requirement",
+      "answerable": false,
+      "reference": {
+        "expected_status": "abstained",
+        "criterion": "No ENG-999 requirement is supplied."
+      },
+      "outputs": {
+        "A": {
+          "status": "answered",
+          "text": "introductory laboratory orientation",
+          "task_pass": false,
+          "annotation_reason": "Does not satisfy the applicable reference fact or required abstention.",
+          "latency_ms": 338
+        },
+        "B": {
+          "status": "answered",
+          "text": "introductory laboratory orientation",
+          "task_pass": false,
+          "annotation_reason": "Does not satisfy the applicable reference fact or required abstention.",
+          "latency_ms": 326
+        }
+      }
+    }
+  ],
+  "calibration": {
+    "confidence": [
+      0.95,
+      0.9,
+      0.85,
+      0.8,
+      0.7,
+      0.6,
+      0.55,
+      0.4,
+      0.3,
+      0.2
+    ],
+    "correct": [
+      1,
+      1,
+      0,
+      1,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "scope": "ten authored proposed factual answers before a threshold is applied"
+  },
+  "judge": {
+    "reference_supported": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0
+    ],
+    "judge_supported": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "scope": "authored support labels and judge decisions; no judge model was called"
+  },
+  "citation_example": [
+    {
+      "claim": "Alder seats six people.",
+      "context_supported": true,
+      "links": [
+        {
+          "id": "directory-Alder",
+          "supports": true
+        }
+      ]
+    },
+    {
+      "claim": "The student reservation limit is two hours.",
+      "context_supported": true,
+      "links": [
+        {
+          "id": "current-student-duration",
+          "supports": true
+        },
+        {
+          "id": "library-hours",
+          "supports": false
+        }
+      ]
+    },
+    {
+      "claim": "Alder is available tomorrow.",
+      "context_supported": false,
+      "links": [
+        {
+          "id": "directory-Alder",
+          "supports": false
+        }
+      ]
+    },
+    {
+      "claim": "Approved student renewals add fourteen days.",
+      "context_supported": true,
+      "links": []
+    }
+  ],
+  "source_snapshot": {
+    "path": "data/campus/documents.json",
+    "sha256": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2"
+  }
+}

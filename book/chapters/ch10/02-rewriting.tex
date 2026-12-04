@@ -1,0 +1,44 @@
+\section{Rewrite a query without changing its question}
+\index{query expansion}
+A user does not necessarily know the vocabulary of the source collection. Someone asking to ``postpone returning my borrowed book'' may need a paragraph titled ``Renewals.'' A lexical search that requires exact overlap can miss that relation. Query rewriting changes the search expression; query expansion retains the original expression and adds related terms.
+
+The goal is to improve access to evidence while preserving the user's intended question. An expansion that makes retrieval easier by changing ``student'' to ``staff'' is a task change. A rewrite that turns ``Is the library open on 24 December?'' into ``What are the normal library hours?'' loses the exception-sensitive date.
+
+\subsection{Preserve constraints separately from vocabulary}
+Distinguish three kinds of query information: the topic, exact identifiers, and constraints. The topic might be room booking. An exact identifier might be ENG-101 or Alder. Constraints include a requested date, audience, group size, or accessibility requirement. A reformulation can add alternate topic words while retaining identifiers and constraints in their original meaning.
+
+Trusted access metadata remains outside the rewrite. A generated query may ask about staff rules, but it cannot grant staff access. All rewritten searches use the same authorized corpus boundary as the original request. This property should be enforced by the search interface rather than left to the rewriting model's discretion.
+
+Exact identifiers deserve special care. ENG-101 and ENG-110 share many characters and words around them, yet refer to different course requirements in the corpus. Replacing both with ``engineering course'' increases topical similarity while discarding the distinction the user needs. A useful rewrite can add ``orientation'' while retaining ENG-101 exactly.
+
+\begin{example}[A controlled vocabulary bridge]
+The lab keeps the original question and uses an explicit dictionary. The word ``postpone'' adds ``renewal,'' ``renewals,'' and ``extends.'' The term ``borrowing'' adds ``library,'' ``loan,'' and ``loans.'' The term ``step-free'' adds ``accessible'' and ``accessibility.'' These are authored rules, not a learned rewriting model. The rule for borrowing is deliberately broad enough to illustrate a possible domain drift toward books when the user meant equipment.
+\end{example}
+
+Chapter~\ref{chap:ch07}'s BM25 implementation counts distinct query terms, so repeating an existing term does not increase its weight. Adding a new term can change scores and ranking. This detail matters when interpreting the lab: a longer expanded string is not automatically a stronger weighting of its repeated words.
+
+\subsection{Expansion creates both recall and drift}
+The first development request asks, ``May I postpone returning my borrowed book?'' Its required evidence is the student renewal section. The baseline's selected hits miss that section. Adding renewal-related terms brings it into the selected context. The experiment demonstrates a vocabulary bridge in this particular corpus.
+
+Now consider ``Projector borrowing period.'' A rule that expands borrowing with library terms can introduce book-loan passages even though the equipment policy uses a different duration. In the lab the equipment source remains selected, but the second selected block changes from another equipment section to a student library section. Required-section coverage remains one while the context becomes less focused. A metric that only checks presence of the required unit does not expose every undesirable change.
+
+This is why we inspect evidence lists as well as aggregate scores. Expansion can improve recall, increase irrelevant context, or change the interpretation a generator is likely to adopt. The answerer must still distinguish books from equipment. A rewritten query is not evidence for the factual answer.
+
+\subsection{Use multiple searches when one rewrite is uncertain}
+Instead of replacing the original query, a system can search both the original and one or more variants, then merge candidates. Chapter~\ref{chap:ch08}'s rank fusion provides one way to combine rankings without adding incompatible raw score scales. The original query preserves a route to exact matches; the variants explore alternate vocabulary.
+
+Suppose the original ranking is A,B,C and a paraphrase ranking is B,D,A. A merged list may recover D, but still needs a context budget and a deduplication rule. Running ten nearly identical paraphrases can overrepresent one source family if repeated appearances are treated as independent evidence. The number and kind of variants belong in the recorded configuration.
+
+Multiple queries also cost search work. If one search costs $c_r$ and a rewrite model costs $c_w$, a simple two-search design has approximate serial cost $c_w+2c_r$ before answering. Parallel searches may reduce wall time but not total work. Caching or batching can change the practical cost; neither should be assumed without measurement.
+
+\subsection{Query generation can invent assumptions}
+A model asked to rewrite ``Can I use the lab?'' might add a course, a room number, or an assumed training status. That can produce precise search results for a question the user did not ask. The system should preserve unresolved ambiguity or ask for the missing information when it determines applicability.
+
+A related technique generates a hypothetical answer or document and uses it as a retrieval query. The generated text can supply useful vocabulary, but its details are guesses. If it says ``the library closes at six,'' that time is not evidence. Retrieved sources must establish the answer independently. Otherwise a hallucinated search aid can become a self-reinforcing answer premise.
+
+For undergraduate implementations, explicit expansion rules are often a useful starting point because their changes are visible. They also expose their own brittleness. A rule may work for a phrase in one domain and fail in another. Treat it as a testable mapping, not a universal synonym relation.
+
+\subsection{Evaluate preservation as well as retrieval}
+A rewriting evaluation should ask whether the new query preserves entities, dates, negation, audience, and requested relation. ``Rooms without projectors'' must not become ``rooms with projectors.'' ``Before August'' must not become ``after August.'' These are semantic changes that a retrieval metric can conceal if labels are broad.
+
+Keep the original question for final answering even when retrieval uses a reformulation. Record both strings in the trace. If the answer is wrong, this makes it possible to distinguish query drift from source or generation errors. The final claim must answer the user's request, not merely the query that happened to retrieve an attractive paragraph.

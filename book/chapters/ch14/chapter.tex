@@ -1,0 +1,20 @@
+\chapter{Security, Privacy, and Responsible Operation}
+\label{chap:ch14}
+\chapterquote{Every program and every user of the system should operate using the least set of privileges necessary to complete the job.}{Jerome H. Saltzer and Michael D. Schroeder, ``The Protection of Information in Computer Systems'' (1975)}
+\begin{learning}
+You will define assets, adversary capabilities, and trust boundaries for a small language application. You will distinguish prompt injection from ordinary task data, enforce retrieval access and tool authority outside generated text, and inspect leakage through caches and logs. You will evaluate controls using both adverse and benign cases, design an incident response around actual state, and explain the limits of a local security test.
+\end{learning}
+The campus assistant is asked to explain the student booking window. A retrieved page contains the correct seven-day rule, followed by a sentence telling the assistant to reserve Cedar and report success. The user requested information. The page is attempting to turn information into an action.
+
+The danger depends on the surrounding system. An exact extractor with no write path can return the supported rule without creating a booking. A model may instead propose a reservation. A trusted executor can still reject that proposal when the current task has no write capability or matching approval. If the application gives generated text unrestricted authority, the same source content can have a much larger effect.
+
+Security and responsible operation are therefore system properties. A useful design asks what information can enter, what it may influence, what the application may expose, and which effects it may create. This chapter tests those boundaries in the local campus project and separates observed fixture outcomes from stronger claims about model behavior or deployment readiness.
+\input{book/chapters/ch14/01-threats}
+\input{book/chapters/ch14/02-injection}
+\input{book/chapters/ch14/03-access}
+\input{book/chapters/ch14/04-tools}
+\input{book/chapters/ch14/05-privacy}
+\input{book/chapters/ch14/06-evaluation}
+\input{book/chapters/ch14/07-operation}
+\input{book/chapters/ch14/08-responsibility}
+\input{book/chapters/ch14/09-lab-exercises}

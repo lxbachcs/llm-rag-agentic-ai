@@ -1,0 +1,20 @@
+\chapter{Tools, State, and Agent Control}
+\label{chap:ch12}
+\chapterquote{A distributed system is one in which the failure of a computer you didn't even know existed can render your own computer unusable.}{Leslie Lamport, email message (1987)}
+\begin{learning}
+You will distinguish an action proposal from an authorized state change, design a small typed tool interface, and trace a controller through success and failure. You will explain why availability must be checked again at the write, how idempotency helps recover from lost responses, and why a finite budget needs an honest stopping condition. You will test both the final environment state and the claims made about it.
+\end{learning}
+``Find an accessible room for six people tomorrow, from ten to eleven, and reserve it.'' A retrieval system can find the booking rules and room descriptions. A language model can turn those facts into a plausible plan. Neither operation creates a reservation. Someone must choose a concrete room, obtain the required authority, submit a valid request, and determine whether the service accepted it.
+
+Now suppose the service creates the reservation, but its reply never reaches the assistant. Repeating the request might create a duplicate. Reporting failure might persuade the user to book again. Reporting success without evidence might conceal that nothing happened. The difficulty is no longer just choosing the next words. It is keeping the assistant's account of events consistent with a changing environment.
+
+We will build this example using a fictional, in-memory campus reservation service. Its controller follows a deterministic workflow; it does not call an LLM. This makes every transition inspectable before a learned proposal policy is introduced. The same service boundary can later receive model proposals, while continuing to enforce types, identity, approval, and booking rules itself.
+\input{book/chapters/ch12/01-actions}
+\input{book/chapters/ch12/02-contracts}
+\input{book/chapters/ch12/03-authority}
+\input{book/chapters/ch12/04-transitions}
+\input{book/chapters/ch12/05-concurrency}
+\input{book/chapters/ch12/06-recovery}
+\input{book/chapters/ch12/07-bounds}
+\input{book/chapters/ch12/08-testing}
+\input{book/chapters/ch12/09-lab-exercises}

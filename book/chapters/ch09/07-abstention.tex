@@ -1,0 +1,52 @@
+\section{Abstention should identify the missing support}
+\index{abstention!retrieval systems}
+An answerer needs a way to decline a factual claim when evidence is insufficient. Otherwise every request becomes pressure to produce a plausible completion. Abstention is not one universal error message; it can represent several distinct situations that require different remedies.
+
+The campus pipeline returns a status and a reason. A typed question outside its supported forms yields \code{unsupported\_question\_type}. A supported type with no matching sentence in selected evidence yields \code{no\_answer\_in\_selected\_evidence}. Multiple distinct matching sentences yield \code{conflicting\_selected\_evidence}. These are internal diagnostic categories. A user-facing message should explain the relevant limitation in ordinary language without exposing restricted source contents.
+
+\subsection{Absence is local unless proved otherwise}
+Suppose a student asks how many people Maple seats. The corpus contains Alder, Birch, and Cedar, but no Maple entry. The retriever returns room-related passages, none of which supplies Maple's capacity. The extractor abstains. It should not answer zero, infer a number from another room, or conclude that Maple does not exist in the real world.
+
+In this authored corpus we can inspect every record and know that Maple's capacity is absent. The runtime answerer, however, only knows what its selected evidence supports. Its reason code deliberately reflects that narrower knowledge. On a much larger corpus, retrieval failure and source absence are often hard to distinguish without further investigation.
+
+The same abstention can occur when the source exists but is inaccessible, when the relevant chunk is ranked too low, when the evidence budget excludes it, or when the pattern cannot recognize its wording. These cases have different engineering fixes. Adding documents will not repair a broken span matcher; changing a prompt will not grant missing access.
+
+\subsection{Trace the first stage where support is lost}
+A practical diagnosis follows the evidence through successive sets:
+\[
+ \text{source corpus}\supseteq\text{eligible records}
+ \longrightarrow\text{chunks}\supseteq\text{candidates}
+ \supseteq\text{selected evidence}.
+\]
+The arrow to chunks is a transformation rather than a literal subset relation. At each stage, ask whether the required supporting text is still available in a usable form. Then inspect the answerer's interpretation and the final attribution.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Stage & Example diagnosis\\
+\midrule
+Source coverage & No record gives Maple's capacity.\\
+Eligibility & A staff-only policy is excluded for a student request.\\
+Chunking & A rule and its exception are separated without a link.\\
+Retrieval & A relevant eligible chunk falls below the candidate cutoff.\\
+Assembly & The relevant candidate does not fit the evidence budget.\\
+Answering & A generator changes seven days to fourteen.\\
+Attribution & The answer names a source ID that was never supplied.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+This table is a diagnosis framework, not a guarantee that failures have only one cause. A weak query and a small budget can both contribute. To isolate effects, change one stage while keeping the others fixed. For example, supplying the known supporting passage directly to the answerer can test whether the answerer succeeds when retrieval is removed from the experiment. It does not establish that the complete pipeline works.
+
+\subsection{Partial answers need an explicit boundary}
+A question may contain an answerable part and an unanswerable part. ``How long can students borrow a book, and what is my current due date?'' combines a general rule with an individual record. A well-designed answer can state the general twenty-one-day rule and explain that the personal due date is unavailable. It should not calculate a due date from an assumed checkout time.
+
+The current extractor returns one supported fact per typed request and does not decompose compound questions. A richer interface could represent separate subquestions and attach a status to each. That design would make partial success visible rather than treating the whole response as simply correct or incorrect.
+
+Over-abstention is also a failure when the evidence clearly supports a required answer. A system that always says ``I do not know'' avoids unsupported claims but fails the service's purpose. Evaluation should therefore measure both the correctness of answered cases and the ability to answer eligible, supported cases. Chapter~\ref{chap:ch11} will develop these tradeoffs with explicit denominators and uncertainty.
+
+\subsection{Confidence is not a substitute for evidence}
+A high BM25 score measures lexical match under a scoring function. A large dense similarity measures proximity under an embedding geometry. A generator's confident wording is an output style. None is automatically the probability that a factual claim is supported and applicable.
+
+A confidence threshold can be useful if calibrated against the actual task and failure costs, but its meaning must be measured. The tiny authored corpus does not provide such calibration. Our baseline uses a transparent structural rule: a supported exact form is either present in selected evidence or not. That rule is limited, yet its limitation is inspectable. Adding a numerical confidence field without a validated interpretation would make the output look more informative without supplying additional evidence.

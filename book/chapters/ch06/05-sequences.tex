@@ -1,0 +1,46 @@
+\section{A sequence is more than a succession of local choices}
+\index{beam search}\index{stopping}\index{length bias}
+A complete response has probability equal to the product of its conditional token probabilities, including termination under the chosen convention. Greedy decoding maximizes each immediate choice, but a locally likely prefix can lead to less likely continuations. This distinction helps explain both search algorithms and the limits of optimizing probability alone.
+
+\subsection{A small greedy counterexample}
+Consider outputs of exactly two tokens. The first token is A with probability 0.6 or B with probability 0.4. After A, the second token is x or y, each with probability 0.5. After B, x has probability 0.9 and y has probability 0.1. The complete probabilities are
+\[
+P(Ax)=0.30,\quad P(Ay)=0.30,\quad P(Bx)=0.36,\quad P(By)=0.04.
+\]
+Greedy decoding chooses A first, then x under our tie rule (treating x as the smaller token identifier), producing probability 0.30. The most probable complete sequence is Bx at 0.36. The example needs no factual content: it is a property of sequential maximization.
+
+\begin{example}[Keeping two prefixes]
+A beam of width two retains A and B after the first step. Expanding both at the second step reveals Bx with score 0.36 and the two A-prefixed sequences with score 0.30. The beam can select Bx in this small example. This does not establish that a width-two beam always finds the globally most probable output; a necessary prefix can be pruned in a larger tree.
+\end{example}
+
+Beam search maintains a bounded set of promising prefixes according to a score, often a sum of log probabilities. It trades computation and memory for a broader search than one greedy path. Practical implementations differ in how they retain completed sequences, normalize length, and stop. A reported beam width does not specify all those choices.
+
+\subsection{High probability is not the complete task objective}
+Even exact maximization of model probability would optimize the model's distribution, not an external truth or utility function. A generic answer can be highly probable and fail to address the user's specific constraint. A rare but correct identifier can be less probable than a familiar wrong one. Search quality and task quality therefore need separate evaluation.
+
+Sampling several responses and selecting one with a verifier can be useful when the verifier checks a meaningful property. For arithmetic, code can recompute a result. For a structured search request, code can inspect fields and preserve trusted constraints. A preference model or another language model can also rank candidates, but its errors become part of the system. More candidates increase opportunities for both finding a good answer and exploiting a weak selector.
+
+\subsection{Length changes the score}
+A product of probabilities tends to shrink as more factors are multiplied, although the comparison of complete variable-length sequences also depends on termination probabilities. Summed log probabilities are correspondingly more negative for many longer continuations. Dividing by length or applying a length penalty changes the objective. It can counter some unwanted behavior, but it is not the same as maximizing sequence probability.
+
+\begin{example}[Two scoring rules disagree]
+A completed two-token output has log probability $-1.2$, while a completed four-token output has log probability $-1.6$. The total-log-probability score favors the shorter output. The mean log probabilities are $-0.6$ and $-0.4$, so a mean-based score favors the longer output. Neither rule establishes that the selected answer is more useful; the calculation shows that normalization is a substantive decision.
+\end{example}
+
+For some tasks, a short response is required by the interface. For others, omitting an exception to shorten the answer is a serious error. Set a task-appropriate output budget and evaluate completeness separately from length. Avoid rewarding verbosity as a substitute for supported content.
+
+\subsection{Termination is an observable event}
+Generation can stop because an end marker is produced, a maximum token budget is reached, an application stop condition fires, or an error occurs. Preserve this finish reason. A truncated response may look fluent while missing a closing bracket, an exception, or the final step of a calculation.
+
+If a JSON response hits a token limit, do not treat its visible prefix as a complete object. Even if the prefix happens to parse, truncation may mean that required information was omitted. The interface should decide whether to reject, retry with a revised budget, or return a defined failure. Record both the text and the finish metadata needed to interpret it.
+
+A text stop string can also be ambiguous if it occurs naturally inside quoted content. Provider-specific stop mechanisms vary, so the book's offline lab does not assume a particular API. When integrating a model, test boundary cases involving escaped quotes, nested objects, and text that contains a stop delimiter as data.
+
+\subsection{Streaming has provisional and committed states}
+Streaming exposes text before the response is complete. This can improve perceived responsiveness, but a partial output is not yet a validated instruction. Displaying draft explanatory text is different from executing a tool call as soon as its opening characters arrive.
+
+For structured output, buffer enough information to parse and validate the completed message. If the application displays intermediate text, mark it as provisional where the distinction matters. A later correction or failure should not leave an earlier claim presented as final. The same principle applies to action acknowledgments: a streamed sentence saying ``Booked'' must not substitute for a confirmed receipt.
+
+\begin{checkpoint}
+For each response, identify the distribution used to choose tokens, the sequence-scoring rule if any, the stopping event, and the validation state. These four descriptions answer different questions. A single label such as ``deterministic generation'' does not replace them.
+\end{checkpoint}

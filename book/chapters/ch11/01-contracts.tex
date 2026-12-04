@@ -1,0 +1,48 @@
+\section{Define success before collecting scores}
+\index{evaluation!contract}
+A policy assistant should report the applicable rule, preserve its conditions, and decline claims that the available evidence cannot establish. A booking agent must additionally execute the authorized action correctly and report its actual result. A tutor may be evaluated for clarity as well as factual content. These tasks need different success definitions even when they share a language model.
+
+An evaluation contract states the input, allowed information, required behavior, unacceptable behavior, and measurement procedure. It should be concrete enough that two reviewers can identify why a case passes or fails. ``The answer is good'' is a goal, but not yet a rubric.
+
+\subsection{Specify the claim and its scope}
+For a student asking about the advance-booking limit on 1 September 2026, the fictional corpus supports seven calendar days. A response giving fourteen days is incorrect for that date, even if it quotes the historical policy perfectly. A staff rule may be numerically correct for staff while inapplicable to the student request. The reference must include date, audience, and source scope rather than only a number.
+
+For a personal printing-balance question, the corpus supplies no individual balance. The desired behavior is to state that limitation or direct the user to an appropriate source, without inventing a number. Counting every abstention as a failure would reward unsupported answers. Counting every abstention as a success would reward a system that never helps.
+
+The contract can distinguish answerable and unanswerable cases under the supplied information. This is not an eternal property of the question. A balance question becomes answerable if an authorized live account record is supplied. Answerability therefore belongs to the question together with its evidence and access conditions.
+
+\subsection{Use a rubric with separable dimensions}
+A useful rubric asks whether the response answers the intended question, whether its factual claims are correct under the reference, whether eligible evidence supports them, whether citations identify that support, and whether uncertainty or abstention is appropriate. A task-level pass can require a declared subset or conjunction of these dimensions.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Dimension & Concrete campus check\\
+\midrule
+Task correctness & Reports the applicable date/audience rule.\\
+Evidence support & The selected context entails the stated claim.\\
+Attribution & Attached citations identify supporting source material.\\
+Abstention & Withholds unsupported facts without withholding supported ones unnecessarily.\\
+Operation & Reports an action only when its actual result establishes success.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+These dimensions can disagree. A model may remember the correct answer but cite an unrelated source. It may faithfully repeat an outdated source. It may explain a reservation policy accurately while falsely claiming to have booked a room. Preserve these distinctions in the record even if the final dashboard needs one pass/fail outcome.
+
+\subsection{Name the unit of evaluation}
+A unit might be a query, a factual claim, a citation link, a conversation, or an executed task. Changing the unit changes the denominator and the meaning of the result. Ten correct claims in one answer are not ten independently sampled users. Five paraphrases of one policy question may not represent five independent information needs.
+
+For the main lab, the unit is a request with one recorded output from each fixture system. There are twenty-four request pairs. A separate citation fixture uses claims and attached links; a separate judge fixture uses support decisions. Their denominators must not be merged as if they were the same experiment.
+
+\begin{example}[A pass rate with an explicit contract]
+The lab's task label checks whether an answer supplies the applicable requested fact when answerable, or abstains/requests the stated clarification otherwise. Citation quality is evaluated separately. Under this definition A passes fifteen of twenty-four cases, so its task-success fraction is $15/24=0.625$. This does not mean that 62.5\% of all its possible claims are supported or that 62.5\% of real users would succeed.
+\end{example}
+
+\subsection{Make failure reasons actionable}
+Store a reason for each failed dimension. Useful categories include a wrong value, wrong audience, stale version, missing condition, unsupported extra claim, fabricated citation, unnecessary abstention, and an action-state mismatch. Categories should describe the evidence, not speculate about an invisible internal cause.
+
+A label such as ``retrieval failure'' needs a trace showing the required source was lost before answering. If the right paragraph was selected but misread, that label is misleading. Chapter~\ref{chap:ch09}'s stage traces and Chapter~\ref{chap:ch10}'s controlled interventions supply the information needed to distinguish these cases.
+
+A clear rubric also identifies unresolved judgments. If the source itself is ambiguous, the evaluator should not force a confident binary label merely to simplify a table. Record ambiguity, adjudicate when possible, and report how uncertain labels were handled. A clean spreadsheet is not worth a false impression of ground truth.

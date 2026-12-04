@@ -1,0 +1,54 @@
+\section{Approximate search trades work for search accuracy}
+\index{approximate nearest neighbor search}\index{HNSW}\index{ANN recall}
+Approximate nearest-neighbor search tries to find highly similar vectors without comparing the query with every stored vector. It introduces a search error relative to exact retrieval under the same metric. The benefit is workload-dependent: an approximate index may reduce query work, but it also needs construction time, storage, and maintenance.
+
+Several families of methods partition space, compress vectors, or connect vectors in a graph. We focus on graph navigation because it offers an intuitive example of how a promising local move can lead toward a good candidate---and how a limited search can miss one.
+
+\subsection{A local minimum in a tiny graph}
+Consider a one-dimensional query at zero and four stored points: A at five, B at six, C at one, and D at 0.2. The graph has undirected edges A--B, B--C, and C--D. Search starts at A. Its only neighbor is B, which is farther from the query. A greedy rule that moves only to a closer neighbor stops at A, although D is the true nearest point. Figure~\ref{fig:ch08:graph} draws this trap and the route a broader search takes out of it.
+
+\begin{figure}[htbp]
+\centering
+\input{book/figures/tikz/ch08-graph}
+\caption{Reaching D from A requires first visiting a farther neighbor. Greedy search stops at A; a broader search follows the numbered route. Nodes are drawn above the axis for legibility; only their $x$ positions matter.}
+\label{fig:ch08:graph}
+\end{figure}
+
+The problem is the available graph path and the search rule, not the distance calculation. A broader search can keep less-promising candidates long enough to discover useful routes. Graph construction aims to provide navigable connections; query search decides how much of that structure to explore.
+
+\subsection{A bounded best-first trace}
+Our teaching traversal maintains a priority queue of discovered but unexpanded nodes. It expands the discovered node closest to the query, evaluates unseen neighbors, and stops after a specified number of expansions. It retains all discovered candidates in this tiny example; this is not an implementation of HNSW.
+
+With an expansion budget of one, it expands A, evaluates B, and returns A as the best seen point. Two distances have been evaluated. With a budget of three, it expands A, then B, then C, discovering D. It returns D after evaluating four distances. The second run examines all four points, so it demonstrates recovery from a local trap rather than a speedup over exact search.
+
+The trace distinguishes an expansion from a distance evaluation. One expansion can discover many neighbors, so those counts are not interchangeable. A real performance report should state the work being measured rather than use a vague ``search budget'' label.
+
+\subsection{The hierarchical idea in HNSW}
+Hierarchical Navigable Small World graphs arrange stored vectors in multiple graph layers, with sparser upper layers and a denser bottom layer~\cite{hnsw}. A query begins near an entry point at an upper layer, uses navigation to find a promising region, and descends. The bottom-layer search retains a broader candidate set to improve the final neighbor result.
+
+An analogy is navigating a city with major roads before using local streets. The upper layers provide longer-range routes; the lower layer provides finer detail. The analogy does not imply an exact geographic partition or a proof that the shortest path will be found. The graph is built from vector relationships and algorithmic choices.
+
+Connectivity and candidate-list parameters affect construction cost, memory, and search accuracy. The original paper distinguishes construction search breadth from query-time search breadth. Increasing query breadth generally permits more exploration and often improves recall at additional cost, but practical outcomes depend on the fixed graph, query distribution, implementation, and filters. Do not infer an exact latency or recall guarantee from a parameter name alone.
+
+\subsection{Measure approximation against exact neighbors}
+Let $E_k(q)$ be the exact top-$k$ set under the chosen metric and eligible corpus, and $A_k(q)$ the approximate result set. A common search-accuracy measure is
+\[
+\operatorname{ANNRecall}@k=
+\frac{|E_k(q)\cap A_k(q)|}{k},
+\]
+assuming at least $k$ eligible items and a defined tie convention. This measures agreement with exact vector search, not relevance to the user's information need.
+
+\begin{example}[Two different recalls]
+Suppose exact vector search returns E1, E2, E3, E4 and approximate search returns E1, E3, E5, E6. ANN recall at four is $2/4=0.5$. If the only relevant documents are E1 and E5, relevance recall at four is one for the approximate list. The two metrics can move differently because the vector metric is not the relevance ground truth.
+\end{example}
+
+For the tiny graph, ANN recall at one is zero with one expansion and one with three expansions. These are two authored runs, not an empirical characterization of HNSW. On a real index, evaluate many representative queries and report latency distributions, recall, construction conditions, and memory together.
+
+\subsection{Filtering and updates complicate navigation}
+A graph may contain both eligible and ineligible documents. Excluding ineligible nodes from returned results is different from prohibiting traversal through their vectors; implementations make different choices. The application must ensure that unauthorized text does not reach downstream processing, and the evaluation must use the same eligible set in its exact reference.
+
+Deleted or replaced vectors can alter graph connectivity and result quality. A deletion marker may prevent return of a document while leaving structural state that requires later maintenance. Verify the actual index's update semantics instead of assuming that deleting a source file removes every indexed copy. Chapter~\ref{chap:ch07}'s versioning principle applies equally to dense indexes.
+
+\begin{checkpoint}
+An approximate index is justified by measured tradeoffs on the intended workload. Keep the encoder fixed while measuring search approximation, and keep the exact metric and filtering conditions aligned. Otherwise, a reported recall difference mixes several changes.
+\end{checkpoint}

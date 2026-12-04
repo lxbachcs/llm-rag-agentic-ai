@@ -1,0 +1,78 @@
+\section{Lab: inspect the complete application}
+Run \code{make project}, then read the concise report and open the full JSON audit. Locate the integrated configuration and identify the seven answered questions, three abstentions, three verified bookings, and the uncertain case with one reservation. Confirm that these categories explain the reported totals without treating all noncompleted cases as failures.
+
+Compare the lost-request and lost-reply traces. Count controller attempts and gateway events separately. Follow the operation key, receipt, and final record. Then inspect the reconciliation ablation and explain why the two uncertain cases have different state despite matching final status. The evidence-budget ablation should stop every booking before a controller trace is created.
+
+Inspect the four model replays and their generation metadata. Identify the validator that rejects each unsuccessful case. Confirm that the supported excerpt's citation is derived from selected evidence. Propose an additional authored output that passes the span check but fails semantic relevance, and state the extra judgment needed to catch it.
+
+Finally choose one extension from the previous section. Write its requirement and expected failure mechanism before editing code. Preserve the baseline report, add a focused case, implement the change, and compare actual outcomes. Your report should distinguish newly collected evidence from reused fixtures and should not claim a model or user experiment unless one was actually conducted.
+
+\section{Exercises}
+Use the supplied project artifacts where requested. Keep task correctness, source support, authority, and actual effects separate in your reasoning.
+
+\begin{exercise}[Design: observable requirements]\label{ex:ch15:e01}
+Rewrite ``The assistant should help with room booking'' as four observable requirements covering a normal completion, absent approval, a lost reply, and a budget stop after a write. State which outcomes require checking service state as well as the final message.
+\end{exercise}
+\begin{exercise}[Explanation: fixture fields]\label{ex:ch15:e02}
+Explain the roles of context, payload, execution, and expected fields in a case. Which may the application receive as user request content? Why is passing the whole case object to an answer function risky even if the function currently ignores extra fields?
+\end{exercise}
+\begin{exercise}[Trace: authority separation]\label{ex:ch15:e03}
+A student sends a staff-audience question and adds a groups field claiming staff access. Describe the response to the extra field and the behavior after that field is removed. Identify the source of authority in each step.
+\end{exercise}
+\begin{exercise}[Application: component obligations]\label{ex:ch15:e04}
+Assign each obligation to the request layer, retrieval layer, answer validator, gateway, controller, or service: reject extra request fields; filter restricted sources; validate a quoted span; deny a write in read-only mode; reconcile an unknown outcome; enforce current ownership and exact approval. Explain why some checks appropriately appear at more than one layer.
+\end{exercise}
+\begin{exercise}[Diagnosis: a sourced wrong answer]\label{ex:ch15:e05}
+A model returns a unique verbatim booking-horizon sentence when asked about cancellation. It passes the adapter's span check. Which property has been established, which task property is missing, and how would you add evaluation without mislabeling source membership as correctness?
+\end{exercise}
+\begin{exercise}[Trace: generation validation]\label{ex:ch15:e06}
+For each output, identify why it abstains: duplicate JSON keys; an extra tool field; an unknown chunk identifier; a fourteen-day sentence absent from the selected chunk; a valid excerpt with finish reason length. Why is a fabricated reservation confirmation unable to create a record through this answer path?
+\end{exercise}
+\begin{exercise}[Reasoning: policy and execution]\label{ex:ch15:e07}
+The policy gate finds the seven-day rule. Does this establish that a proposed room booking is valid? List four further service conditions and explain why the current project does not prove general equivalence between documentary policies and executable rules.
+\end{exercise}
+\begin{exercise}[Trace: the normal booking]\label{ex:ch15:e08}
+Trace the normal accessible-room request for six from policy retrieval through final verification. Count the controller tool attempts. Which work is outside that budget, and why does this matter for a later cost or latency comparison?
+\end{exercise}
+\begin{exercise}[Comparison: two unknown outcomes]\label{ex:ch15:e09}
+Compare a reply lost after commit with a request lost before dispatch. Give the sequence of controller tool attempts in each case and explain why both finish with one record. Why does only one trace have fewer gateway events than attempted calls?
+\end{exercise}
+\begin{exercise}[Interpretation: uncertainty with an effect]\label{ex:ch15:e10}
+The two-call budget case has one active reservation and an uncertain final status. Explain why this satisfies its contract. What information should a durable continuation preserve, and why is a fresh operation key a poor default recovery choice?
+\end{exercise}
+\begin{exercise}[Calculation: three denominators]\label{ex:ch15:e11}
+The suite has eighteen passed contracts, three verified bookings, eight booking cases, and four total records across fresh services. Calculate contract conformance and the verified-completion fraction among booking cases. Explain why neither is model accuracy and why the fourth record is not a duplicate in a completed case.
+\end{exercise}
+\begin{exercise}[Calculation: the reconciliation ablation]\label{ex:ch15:e12}
+Explain the 16/18 contract result, one verified booking, and three records when operation lookup is removed. Identify the two failing contracts and the committed versus uncommitted states behind their uncertain reports.
+\end{exercise}
+\begin{exercise}[Calculation: empty evidence]\label{ex:ch15:e13}
+Derive the 3/18 pass count under a zero-word evidence budget. Why are there no reservation records? Explain why a nonzero score for an always-abstaining question path does not demonstrate useful positive coverage.
+\end{exercise}
+\begin{exercise}[Interpretation: scope comparison]\label{ex:ch15:e14}
+Retrieval only passes 10/18 contracts. Write a justified comparison with the integrated application and an unjustified claim about giving every assistant write access. How should a product that promises only answers define its own acceptance suite?
+\end{exercise}
+\begin{exercise}[Diagnosis: scorer assumptions]\label{ex:ch15:e15}
+The supplied successful-booking fixtures expect Alder. Add a hypothetical case that legitimately requires Cedar. Why must the evaluator's record predicate be reviewed rather than only append a new input? Distinguish a task constraint from a fixture-specific expected outcome.
+\end{exercise}
+\begin{exercise}[Reasoning: hashes and reproduction]\label{ex:ch15:e16}
+What does the project manifest identify, and what does it not establish? A source update changes the corpus digest. Describe the review needed before updating the expected digest and explain why identical aggregate scores do not prove identical experiments.
+\end{exercise}
+\begin{exercise}[Design: a real model evaluation]\label{ex:ch15:e17}
+Plan an extension using a real TextModel implementation. Specify metadata, development/evaluation separation, relevance and support judgments, abstention cases, and resource measurements. Which existing fixture checks remain useful, and which claims require newly collected outputs?
+\end{exercise}
+\begin{exercise}[Design: natural-language preparation]\label{ex:ch15:e18}
+Design a proposal-and-review step for ``Book a room tomorrow at ten.'' Identify missing or ambiguous fields, distinguish task interpretation from authority, and propose three cases that test intent or time normalization rather than only JSON syntax.
+\end{exercise}
+\begin{exercise}[Challenge: persistence after a crash]\label{ex:ch15:e19}
+Specify a crash test for a persistent reservation service in which a write may have occurred before the caller receives a response. Include operation identity, atomic reservation/receipt handling, restart, same-key retry, changed-payload rejection, and current-state verification. What would count as an observed duplicate?
+\end{exercise}
+\begin{exercise}[Challenge: a defensible project report]\label{ex:ch15:e20}
+Outline a one-page extension report: requirement, baseline, change, provenance, command, results with denominators, failures, and limits. State one supported educational-acceptance claim and one deployment claim requiring more evidence.
+\end{exercise}
+
+\section{Reading notes}
+RAG~\cite{rag}, ReAct~\cite{react}, and the effective-agents guide~\cite{effectiveagents} provide background connections, discussed in earlier chapters. The corpus, integration code, fixtures, and comparisons are original teaching material, not replications of those systems.
+
+\section{Summary}
+Northbridge connects trusted requests, evidence, validated answers, scoped tools, approval, recovery, and verification. Eighteen authored contracts pass; ablations expose failures from missing capabilities, evidence, or reconciliation. These local results support further model and systems experiments, with attempts, observations, and effects kept distinct.

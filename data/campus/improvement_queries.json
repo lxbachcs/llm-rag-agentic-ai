@@ -1,0 +1,10 @@
+[
+ {"id":"I01-paraphrase","question":"May I postpone returning my borrowed book?","as_of":"2026-09-01","groups":["student"],"required_sections":[["library-student-v1",1]]},
+ {"id":"I02-room-and-rule","question":"Alder accessible room capacity and student advance booking rules","as_of":"2026-09-01","groups":["student"],"required_sections":[["room-directory-v1",0],["room-student-v2",0]]},
+ {"id":"I03-same-document","question":"Student study-room booking advance duration identity reservations","as_of":"2026-09-01","groups":["student"],"required_sections":[["room-student-v2",0],["room-student-v2",1]]},
+ {"id":"I04-holiday","question":"East Library opening hours on 24 December and ordinary weekly schedule","as_of":"2026-12-24","groups":["student"],"required_sections":[["library-hours-v1",0],["library-holiday-20261224",0]]},
+ {"id":"I05-exact-code","question":"ENG-101 introductory laboratory orientation","as_of":"2026-09-01","groups":["student"],"required_sections":[["eng101-v1",0]]},
+ {"id":"I06-equipment","question":"Projector borrowing period","as_of":"2026-09-01","groups":["student"],"required_sections":[["equipment-loan-v1",0]]},
+ {"id":"I07-accessibility","question":"Step-free space and accessibility-required search guidance","as_of":"2026-09-01","groups":["student"],"required_sections":[["accessibility-v1",0]]},
+ {"id":"I08-no-overlap","question":"Zorbax quindle","as_of":"2026-09-01","groups":["student"],"required_sections":[]}
+]

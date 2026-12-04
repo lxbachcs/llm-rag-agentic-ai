@@ -1,0 +1,57 @@
+{
+  "experiment": "fixed synthetic trace audit; no model calls",
+  "n": 8,
+  "passed": 4,
+  "success_rate": 0.5,
+  "outcomes": [
+    {
+      "id": "Q1",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "Q2",
+      "passed": false,
+      "reasons": [
+        "incorrect_value",
+        "unsupported_attribution"
+      ]
+    },
+    {
+      "id": "Q3",
+      "passed": false,
+      "reasons": [
+        "unsupported_attribution"
+      ]
+    },
+    {
+      "id": "Q4",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "Q5",
+      "passed": false,
+      "reasons": [
+        "failed_to_abstain"
+      ]
+    },
+    {
+      "id": "B1",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "B2",
+      "passed": true,
+      "reasons": []
+    },
+    {
+      "id": "B3",
+      "passed": false,
+      "reasons": [
+        "missing_execution_evidence"
+      ]
+    }
+  ]
+}

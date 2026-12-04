@@ -1,0 +1,89 @@
+\section{Low-rank adaptation: a small change through a narrow channel}
+\index{LoRA}\index{low-rank adaptation}\index{parameter-efficient fine-tuning}
+A full update to a matrix can change every entry independently. Many adaptation methods instead restrict which parameters are learned. Low-Rank Adaptation, or LoRA, represents a matrix change as a product of two narrower matrices while keeping the base matrix frozen~\cite{lora}. The main idea is accessible through ordinary matrix multiplication.
+
+\subsection{Shapes and an intuitive construction}
+Retain our row-vector convention. Let a layer use $hW_0$, where $h\in\R^{1\times d_{\mathrm{in}}}$ and $W_0\in\R^{d_{\mathrm{in}}\times d_{\mathrm{out}}}$. Define
+\begin{equation}
+W=W_0+sBA,\qquad
+B\in\R^{d_{\mathrm{in}}\times r},\quad
+A\in\R^{r\times d_{\mathrm{out}}}.
+\label{eq:ch05:lora}
+\end{equation}
+Then $hW=hW_0+s(hB)A$. The change first compresses the input into $r$ coordinates and then maps those coordinates into the output space. Names and transposes differ across implementations; the shapes determine the operation. In particular, the original paper writes column vectors, so its $A$ is the factor that compresses and its $B$ the factor that expands~\cite{lora}; our row-vector $B$ and $A$ play the opposite roles.
+
+\begin{figure}[htbp]
+\centering
+\input{book/figures/tikz/ch05-lora}
+\caption{Low-rank adaptation. The frozen base path computes $hW_0$; the trainable path compresses $h$ to $r$ coordinates with $B$ and expands them with $A$. The two results are added.}
+\label{fig:ch05:lora}
+\end{figure}
+
+Figure~\ref{fig:ch05:lora} shows the two paths. The narrow middle of the lower path is the rank restriction: whatever the input, the correction passes through only $r$ numbers.
+
+Each column of $B$ supplies an input-direction response, and the corresponding row of $A$ specifies an output-direction change. The product is a sum of $r$ outer products. Its rank is at most $r$, meaning that its columns cannot span more than $r$ independent directions. This restriction can be useful when a task requires a structured change, but it can also prevent a desired update from being represented.
+
+\begin{example}[One adaptation direction]
+Let
+\[
+B=\begin{bmatrix}1\\2\\0\end{bmatrix},\qquad
+A=\begin{bmatrix}2&-1\end{bmatrix}.
+\]
+Then
+\[
+BA=\begin{bmatrix}2&-1\\4&-2\\0&0\end{bmatrix}.
+\]
+For input $h=(1,0,1)$ and scale $s=1$, the output correction is $(2,-1)$. For $h=(0,1,0)$, it is $(4,-2)$. Both corrections lie along the same output direction because the intermediate channel has width one. The base output $hW_0$ is still present.
+\end{example}
+
+The original LoRA formulation includes a scale convention often written $s=\alpha/r$~\cite{lora}. Our numerical lab sets $s=1$ to isolate the factorization. Scale, initialization, learning rate, target layers, and rank all affect training; an adapter file should identify them.
+
+\subsection{When does the parameter count decrease?}
+A full matrix update has $d_{\mathrm{in}}d_{\mathrm{out}}$ trainable entries. The two factors have $r(d_{\mathrm{in}}+d_{\mathrm{out}})$. Fewer trainable entries require
+\[
+r<\frac{d_{\mathrm{in}}d_{\mathrm{out}}}{d_{\mathrm{in}}+d_{\mathrm{out}}}.
+\]
+For a square matrix of width $d$, this condition is $r<d/2$. Calling a factorization ``low rank'' does not alone prove a storage saving for a very small matrix.
+
+\begin{example}[Large and small cases]
+For a $1024\times1024$ matrix and $r=8$, the factors contain 16,384 entries, compared with 1,048,576 for a full update: one sixty-fourth as many trainable entries. For a $4\times3$ matrix and $r=2$, the factors contain fourteen entries, exceeding the twelve entries of the full matrix. The restriction on rank and the storage count are related but distinct facts.
+\end{example}
+
+These counts cover the adapted matrix only. A deployed model still needs its base weights. Training may still need intermediate activations and a backward path through frozen operations to reach trainable factors in earlier layers. LoRA can reduce trainable parameter and optimizer-state storage without eliminating the main model's forward computation or all backward computation.
+
+\subsection{Why one factor starts at zero}
+If the initial product is zero, the adapted layer initially matches the base layer. Our lab achieves this with $B=0$ and a nonzero random $A$. The original method also starts from a zero product but zeros its expanding factor; in our names that would be $A=0$ with a random $B$. Either choice makes the product zero while leaving one factor free to receive a nonzero first gradient. Initializing both factors to zero is a different and usually unhelpful choice.
+
+To see why, consider a target update $\Delta$ and the synthetic fitting loss
+\begin{equation}
+J(B,A)=\frac{1}{2mn}\|BA-\Delta\|_F^2,
+\label{eq:ch05:factor-loss}
+\end{equation}
+where $\Delta\in\R^{m\times n}$ (so $m=d_{\mathrm{in}}$ and $n=d_{\mathrm{out}}$) and $\|R\|_F^2$ is the sum of squared entries of a matrix $R$. If $G=(BA-\Delta)/(mn)$, matrix differentiation gives
+\begin{equation}
+\nabla_B J=GA^\mathsf T,\qquad
+\nabla_A J=B^\mathsf TG.
+\label{eq:ch05:factor-gradients}
+\end{equation}
+Both expressions have the same shape as their corresponding factor.
+
+At $B=0$ and nonzero $A$, the initial gradient for $A$ is zero but the gradient for $B$ can be nonzero. Once $B$ changes, both factors can learn. If both factors are zero, both gradients are zero under this objective, so ordinary gradient descent remains stuck. This is a property of the multiplicative parameterization, not evidence that the target update is already correct.
+
+\subsection{Merging and switching adapters}
+For a fixed linear update, one can compute $W_0+sBA$ and use the resulting matrix in an ordinary forward pass. This algebraic merge removes the need to apply the two factor multiplications separately for that layer. Floating-point rounding and quantized storage can make numerical outputs differ slightly from a separately evaluated path; validate the representation actually deployed.
+
+Keeping adapters separate can make task switching and storage management easier when several tasks share one base. It also introduces configuration responsibilities. The base identity, target module names, shape conventions, scaling, and tokenizer must match. Adding two separately trained adapter products is algebraically possible, but their behavioral effects can interact through nonlinear downstream layers. Useful performance does not follow from addition alone.
+
+\subsection{What the matrix lab establishes}
+The companion lab creates an $8\times6$ target update as the product of two rank-two factors. A rank-two fit therefore has enough capacity to represent it. With the stated initialization and 3,000 updates, its mean squared residual divided by two falls from approximately 0.6350 to below $10^{-12}$. A rank-one fit stops near 0.09650. Figure~\ref{fig:ch05:adaptation} records the actual computed curves.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.84\linewidth]{book/figures/ch05-adaptation.pdf}
+\caption{A rank-two update fits the synthetic target; rank one retains residual error.}
+\label{fig:ch05:adaptation}
+\end{figure}
+
+The rank-one limit reflects the chosen target's missing direction, not an inadequate number of iterations in this run. An optional singular-value calculation checks the smallest possible residual for a rank-one approximation. Understanding that calculation is not required to run the main lab; inspect the residual and compare ranks first.
+
+This experiment verifies gradients and illustrates representational limits for a fully observed matrix target. Real language-model adaptation observes examples and token losses, not an oracle target weight matrix. Its data, optimization landscape, and generalization questions are much harder. Do not transfer the lab's near-zero residual into a claim about real fine-tuning performance.

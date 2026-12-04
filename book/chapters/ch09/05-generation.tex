@@ -1,0 +1,55 @@
+\section{Specify what the answerer is allowed to produce}
+\index{answer contract}
+Once evidence is assembled, it is tempting to send it to a model with the instruction ``answer accurately.'' That instruction leaves many decisions unspecified. May the answer use facts from the model's training? Must every factual claim have a citation? What happens when two sources disagree? Is a partial answer acceptable? These are application choices and should be explicit before choosing a prompt.
+
+For the campus policy task, a useful contract is to answer from the supplied eligible evidence, identify supporting source spans, preserve material conditions, and abstain when the selected evidence does not support the requested fact. An answer must not claim that an action occurred merely because a policy says the action is allowed. The reservation workflow in Part III will supply separate execution evidence.
+
+\subsection{Extraction makes a narrow contract testable}
+The offline baseline accepts a typed request. Along with the natural-language question used for retrieval, the request declares an intent such as booking horizon, loan period, renewal extension, room capacity, or booking duration. It also supplies an audience and, for a capacity question, a room name. These fields come from a fixture or an explicit interface selection. They are not inferred by a trained language model.
+
+For a student booking-horizon request, the extractor looks for a complete sentence matching the declared form ``Students may reserve study rooms up to [number] calendar days in advance.'' It scans only selected evidence bodies. If all matching spans express one distinct sentence, it returns that sentence with a citation. If none match, it abstains. If different matching sentences remain, it reports conflicting selected evidence.
+
+This answerer is narrow by design. It can retrieve a passage containing a useful paraphrase yet fail to extract it because the wording does not match the pattern. That is an extraction limitation, not proof that the passage lacks the answer. Conversely, a matching sentence can still be inapplicable if eligibility metadata or the typed request is wrong. The pipeline's assumptions remain visible rather than disappearing behind a fluent answer.
+
+\begin{example}[A supported extract]
+The current student policy begins:
+\begin{quote}
+Students may reserve study rooms up to 7 calendar days in advance.
+\end{quote}
+For the declared student booking-horizon request on 1 September 2026, the baseline returns this exact sentence. Its citation identifies the current policy's first section and character interval $[0,66)$ within the selected chunk. The output is an extract from a synthetic source, not a generated paraphrase or a real university rule.
+\end{example}
+
+The distinction matters when describing results. ``Seven of ten fixtures produced the expected extracts and three abstained'' describes actual behavior. ``The language model achieved 70\% accuracy'' would be false: no language model was called, and the three abstentions were expected successes under the fixture contract.
+
+\subsection{A generator changes the testing problem}
+A language-model generator can express the same supported fact more naturally, combine evidence, and respond to questions outside a small pattern vocabulary. Those benefits come with a larger space of possible outputs. The model might omit a condition, choose the wrong date, invent a source identifier, or append a plausible sentence without support.
+
+The provider-independent \code{TextModel} protocol from Chapter~\ref{chap:ch06} supplies a boundary for such a generator. It accepts a prompt and generation configuration and returns text, a finish reason, a model revision, and token usage when available. The campus module's \code{render\_model\_prompt} builds an evidence-bearing prompt, but does not call that interface. Connecting an actual implementation would be a new experiment with a named model, configuration, and evaluation set.
+
+A possible control flow is:
+\begin{lstlisting}
+evidence = select_authorized_evidence(request)
+prompt = render_prompt(request.question, evidence)
+result = model.generate(prompt, generation_config)
+if result.finish_reason != "stop":
+    return abstain("incomplete_generation")
+proposal = parse_answer_contract(result.text)
+return validate_or_abstain(proposal, evidence)
+\end{lstlisting}
+This is schematic pseudocode, not the lab's implementation. Each named validator needs a definition. Parsing a JSON object is not the same as checking whether its claims follow from the sources. A successful finish reason means the provider reports normal termination, not that the content is correct.
+
+The prompt should state the task, the evidence boundary, the expected output structure, and what to do when support is insufficient. It can ask for a concise answer with source IDs and a short explanation of any limitation. It need not request an unrestricted internal reasoning transcript. The reader needs the relevant evidence and a justified answer, not a performance of confidence.
+
+\subsection{Separate policy from recalled knowledge}
+Suppose the supplied student policy says seven days, while a model's pretraining has taught it that university rooms are often reservable fourteen days ahead. The local task is to report the supplied applicable rule. The model's generic prior is not an additional policy source. A prompt and evaluation set should make that precedence explicit.
+
+There are other tasks in which general background knowledge is permitted. A tutor might explain the meaning of a technical term while using retrieved course notes for the course-specific claim. In that case, the answer contract should distinguish those roles. Silently mixing sourced policy with unsourced background makes it difficult for a reader to know which statements the references support.
+
+An evidence-only contract also has limits. If the selected sources are wrong, an answer can faithfully reproduce an error. If sources disagree, a model may be able to describe the disagreement but cannot create authority merely by choosing the more confident sentence. Source quality, interpretation, and output faithfulness are related but separate responsibilities.
+
+\subsection{Conditions are part of the answer}
+A numerical answer is often incomplete without its scope. The student library-loan period is twenty-one calendar days in the synthetic corpus. That does not imply that equipment loans also last twenty-one days, that every renewal lasts twenty-one days, or that a particular borrower is eligible to renew. The corpus assigns different rules to these situations.
+
+When a question asks, ``Can I renew my book?'' the renewal duration alone does not establish eligibility. A correct answer may explain the general renewal rule while noting that holds and account status require additional information. The current extractor supports the narrower question ``How many days does each approved renewal add?'' It does not claim to decide a personal account case.
+
+This is a useful discipline for both prompt design and evaluation: write down the exact claim being tested. ``Find a number in a relevant policy'' is a much easier task than ``decide whether this user's request is permitted now.'' A working system must not quietly substitute the first for the second.

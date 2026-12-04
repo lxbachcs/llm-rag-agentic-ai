@@ -1,0 +1,38 @@
+\section{Boolean matching and ranked candidates}
+\index{Boolean retrieval}\index{candidate generation}
+Boolean retrieval combines exact membership conditions. An AND query requires all specified terms, OR requires at least one, and NOT excludes a set. These operations are easy to explain when the intended terms are known, but strict matching can miss useful documents that express the same idea differently.
+
+\subsection{Intersection and union}
+For the query \texttt{student room}, the student posting set is $\{\mathrm{D1},\mathrm{D5}\}$ and the room set is $\{\mathrm{D1},\mathrm{D2},\mathrm{D4}\}$. Their intersection is $\{\mathrm{D1}\}$ and their union is $\{\mathrm{D1},\mathrm{D2},\mathrm{D4},\mathrm{D5}\}$.
+
+An AND search returns only D1. An OR search permits D5 even though it lacks the literal term room. Under our supplied task labels, D5 is partially relevant. This illustrates a recall tradeoff: demanding every query word can exclude a useful document. The OR set also includes nonrelevant candidates, which a ranking stage must order or filter.
+
+\begin{example}[A vocabulary mismatch]
+A student asks to ``extend a borrowing period,'' while a policy says ``loan renewal.'' An exact AND query can return nothing even when the policy fully answers the need. This is not an index-construction failure if the postings are correct. It is a mismatch between the query representation and the document vocabulary.
+\end{example}
+
+\subsection{Intersect sorted lists efficiently}
+If posting lists are sorted by document ID, their intersection can be computed with two pointers. Compare current IDs; when they match, emit the ID and advance both. Otherwise advance the smaller ID. Each pointer moves forward at most once per entry, giving work proportional to the sum of the list lengths for this basic algorithm.
+
+For an AND query with many terms, beginning with a short posting list can reduce intermediate candidate sets. More advanced indexing methods use skips or other structures, but the central idea is unchanged: exploit the organization of the index rather than repeatedly scanning unrelated text.
+
+The lab uses Python sets because the corpus is tiny and readability is the priority. A set intersection and a two-pointer intersection should agree on the result when given the same unique IDs. Their time and memory behavior need not be the same in a real deployment.
+
+\subsection{NOT requires a defined universe}
+The meaning of NOT depends on which documents are eligible for the query. If the user may access only a subset of a collection, complementing against the entire corpus is wrong. Define an authorized candidate universe and apply exclusions within it.
+
+An empty query also needs an explicit policy. It might mean no results, a browse view, or a default listing. Our lab returns no Boolean matches for an empty analyzed query. It does not interpret an empty conjunction as permission to return the entire collection. This is an interface choice that should be documented rather than left to a language's set behavior.
+
+\subsection{Filters encode constraints; scores encode preferences}
+A hard filter can require a document's audience, effective date, or permission label to match the request. A score orders the remaining candidates by estimated relevance. Mixing these roles can cause errors. A staff-only document should not become eligible for a student merely because it contains many query terms.
+
+\begin{example}[A current-policy filter]
+Suppose a query asks about the rule effective on 15 March. Filter versions by their validity intervals before treating them as eligible evidence. Among eligible versions, rank by relevance to the question. If no eligible source exists, returning the highest-scoring obsolete document without disclosure changes the task from current-policy answering to historical-policy guessing.
+\end{example}
+
+Some constraints can be applied before search, during candidate generation, or after ranking. Applying a restrictive filter only after taking a small top-$k$ list can leave too few results even when eligible matches exist deeper in the collection. The implementation should account for the filtered candidate universe when planning retrieval depth. Permission enforcement also needs to prevent unauthorized content from reaching later components, not merely hide it in the final display.
+
+\subsection{From a candidate set to an ordered list}
+Boolean matching treats all matches equally. Ranked retrieval assigns scores so the most promising candidates appear early. A common pipeline gathers candidates using OR over query terms and then adds term-specific contributions. The next two sections introduce two families of such scores: TF-IDF cosine similarity and BM25.
+
+A ranking stage cannot recover a document that the candidate stage never considers. This is why candidate recall matters even if a later model is a strong reranker. Keep track of where an item was lost: analysis, filtering, candidate generation, scoring, or final truncation. Each location suggests a different repair.

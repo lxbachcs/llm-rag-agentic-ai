@@ -1,0 +1,84 @@
+\section{Weight terms with TF-IDF}
+\index{TF-IDF}\index{inverse document frequency}\index{cosine similarity!retrieval}
+Two intuitions motivate term weighting. A term occurring repeatedly in a document may be more important to that document than a term appearing once. A term occurring in almost every document may be less useful for distinguishing documents than a rare term. TF-IDF combines a within-document frequency weight with an inverse document-frequency weight~\cite{slp,neuralir}.
+
+TF-IDF names a family of conventions, not one unique formula. We will state each choice so the lab can reproduce it. Our term-frequency weight is logarithmic:
+\[
+\operatorname{tf}(t,d)=
+\begin{cases}
+1+\log f(t,d),&f(t,d)>0,\\
+0,&f(t,d)=0.
+\end{cases}
+\]
+For a vocabulary term appearing in at least one of $N$ documents, use
+\[
+\operatorname{idf}(t)=\log\frac{N}{\operatorname{df}(t)},\qquad
+w_{t,d}=\operatorname{tf}(t,d)\operatorname{idf}(t).
+\]
+The query uses the same weighting rule, with its own term counts and the collection's document frequencies. Terms absent from the indexed vocabulary contribute no coordinates in this implementation.
+
+\subsection{Why use a logarithm for frequency?}
+Raw counts make ten occurrences contribute ten times as much as one. A logarithmic weight still rewards repetition but with diminishing increments. One occurrence has weight one, two have weight about 1.693, and ten have weight about 3.303. Repeating a term is evidence of topical focus, but the tenth repetition is not necessarily as informative as the first.
+
+The logarithm base and smoothing conventions matter for exact values. We use natural logarithms. Some variants use raw counts, binary presence, other log conventions, or additive smoothing in IDF. Compare named implementations only after checking these details.
+
+\begin{example}[Term frequency versus document frequency]
+In D1, room occurs twice, so its log-frequency weight is $1+\log2\approx1.6931$. Across the six documents, room appears in three, so its IDF is $\log(6/3)=\log2\approx0.6931$. Their product is approximately 1.1736. The repeated occurrence changes the first factor, not the document frequency count.
+\end{example}
+
+Student appears in two documents, giving IDF $\log3\approx1.0986$. A term appearing in all six has IDF zero under this convention. That zero reflects no discrimination among documents by presence; it does not mean the word is semantically meaningless in every task.
+
+\subsection{Documents become sparse vectors}
+Choose one coordinate per indexed term. Most documents contain only a small fraction of the vocabulary, so most coordinates are zero. This is a sparse representation. The dot product between a query and a document sums products of weights on shared terms.
+
+Without normalization, longer documents may accumulate larger weights simply because they contain more terms. Cosine similarity divides by the vector lengths:
+\begin{equation}
+\operatorname{score}_{\mathrm{tfidf}}(q,d)=
+\frac{\sum_t w_{t,q}w_{t,d}}
+{\sqrt{\sum_t w_{t,q}^2}\sqrt{\sum_t w_{t,d}^2}}.
+\label{eq:ch07:tfidf}
+\end{equation}
+If either vector has zero norm, our implementation returns score zero. This handles an out-of-vocabulary query or a vector whose retained terms all have zero IDF. It does not divide by zero or return an arbitrary maximum score.
+
+\subsection{A complete D1 calculation}
+For query \texttt{student room}, the nonzero weights are 1.0986 for student and 0.6931 for room, giving query norm approximately 1.2990. D1 has weights
+\[
+(\texttt{room}:1.1736,\quad
+\texttt{booking}:0.6931,\quad
+\texttt{student}:1.0986),
+\]
+and norm approximately 1.7506. Only student and room contribute to the numerator:
+\[
+\operatorname{score}(q,\mathrm{D1})
+=\frac{1.0986^2+0.6931(1.1736)}{1.2990(1.7506)}
+\approx0.88846,
+\]
+where the executable calculation uses unrounded values.
+
+The booking coordinate contributes to the document norm even though it is absent from the query. Leaving it out of the norm would define a different score. This is a common implementation mistake when a programmer computes a document norm using only matching query terms.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Document & TF-IDF cosine & Rank among positive scores\\
+\midrule
+D1 & 0.88846 & 1\\
+D5 & 0.41984 & 2\\
+D2 & 0.18109 & 3\\
+D4 & 0.14079 & 4\\
+D3 & 0 & ---\\
+D6 & 0 & ---\\
+\bottomrule
+\end{tabular}
+\end{center}
+D2 and D4 both match room once, but their other coordinates produce different document norms. This explains why cosine scores differ even with the same count for the only matching query term.
+
+\subsection{Normalization has its own behavior}
+Cosine similarity compares direction rather than raw vector magnitude. Multiplying an already constructed vector by a positive constant leaves the score unchanged. However, duplicating a document's text does not multiply its log-TF-IDF vector by a single constant, because the ratio $(1+\log 2f)/(1+\log f)$ depends on $f$: it is about 1.693 for $f=1$ but about 1.409 for $f=2$. Distinguish a geometric property of vectors from a property of the preceding text transformation.
+
+Length normalization can help prevent long documents from winning solely through size, but it can also penalize a long document with a short highly relevant section. Passage retrieval is one possible response, with its own need to retain context and provenance. No normalization rule removes the need to define the retrieval unit appropriately.
+
+\subsection{What the representation ignores}
+A bag-of-terms vector discards order and most relationships among terms. ``Staff may book student rooms'' and ``Students may book staff rooms'' can have similar or identical term content under some analyzers while expressing different rules. TF-IDF also cannot match an unseen synonym unless the analyzer or query expansion maps it to a shared term.
+
+These limitations do not make lexical retrieval useless. Exact names, rare codes, and distinctive terms can be powerful evidence, and the scoring rule is easy to inspect. The right question is which failures occur in the target collection and whether another representation or a later verification step addresses them.

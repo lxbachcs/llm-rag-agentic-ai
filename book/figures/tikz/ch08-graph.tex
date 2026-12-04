@@ -1,0 +1,29 @@
+\begin{tikzpicture}[x=1.65cm,y=1cm,
+  pt/.style={circle,draw=figBlue,fill=figBlueL,line width=0.8pt,minimum size=0.62cm,inner sep=0pt,font=\small\bfseries,text=figBlue},
+  edge/.style={draw=figGray,line width=1.1pt}]
+% axis
+\draw[->,figMuted,line width=0.6pt] (-0.45,-0.75)--(6.55,-0.75) node[right,font=\small,text=figInk] {$x$};
+\foreach \x in {0,...,6}{\draw[figMuted] (\x,-0.7)--(\x,-0.8);\node[below,font=\scriptsize,text=figMuted] at (\x,-0.8) {\x};}
+% query
+\node[star,star points=5,star point ratio=2.2,fill=figBrick,draw=figBrick,inner sep=1.4pt] (q) at (0,-0.75) {};
+\node[font=\scriptsize\bfseries,text=figBrick,anchor=north] at (0,-1.15) {query};
+% stored points
+\node[pt] (D) at (0.2,0) {D};
+\node[pt] (C) at (1,0) {C};
+\node[pt] (A) at (5,0) {A};
+\node[pt] (B) at (6,0) {B};
+\foreach \n/\x in {D/0.2,C/1,A/5,B/6}{\draw[figGray,dotted] (\n.south)--(\x,-0.75);}
+% graph edges
+\draw[edge] (C)--(D);
+\draw[edge] (A)--(B);
+\draw[edge] (B) to[out=140,in=40] (C);
+% start marker and greedy stop
+\node[font=\scriptsize,text=figInk,align=center,above=0.2cm of A] (start) {start};
+\draw[flow,figInk!70,line width=0.6pt] (start.south)--(A.north);
+\node[riskbox,font=\scriptsize,text width=3.6cm,anchor=north] at (5.35,-1.35) {\textbf{Greedy stops at A}\\its only neighbor B is farther: $6>5$};
+% broader search route
+\draw[flow,draw=figTeal,line width=0.9pt] ([yshift=-3pt]A.south east) to[out=-35,in=-145] node[pos=.5,below=1pt,font=\scriptsize\bfseries,text=figTeal]{1} ([yshift=-3pt]B.south west);
+\draw[flow,draw=figTeal,line width=0.9pt] ([yshift=4pt]B.north) to[out=125,in=55] node[pos=.5,above=1pt,font=\scriptsize\bfseries,text=figTeal]{2} ([yshift=4pt]C.north);
+\draw[flow,draw=figTeal,line width=0.9pt] (C.north west) to[out=140,in=40] node[pos=.5,above=0pt,font=\scriptsize\bfseries,text=figTeal]{3} (D.north east);
+\node[checkbox,font=\scriptsize,text width=4.3cm,anchor=north] at (2.6,-1.35) {\textbf{A broader search reaches D}\\by first accepting a farther node};
+\end{tikzpicture}

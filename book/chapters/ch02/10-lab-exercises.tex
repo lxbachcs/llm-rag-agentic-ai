@@ -1,0 +1,115 @@
+\section{Laboratory: learn a tiny softmax predictor}
+\label{sec:ch02:lab}
+This lab implements a three-class linear softmax predictor with two input features. The small dataset has six training points and three separately specified evaluation points. It is a synthetic geometry exercise, not a natural-language benchmark. Its purpose is to connect shapes, probabilities, loss, gradients, and a complete training loop.
+
+Run:
+\begin{lstlisting}[language=bash]
+.venv/bin/python code/ch02_softmax_learning.py
+\end{lstlisting}
+The script first checks the softmax values from Example~\ref{ex:ch02:softmax}, invariance to adding a common logit offset, a loss calculation with extreme logits, and the analytic gradients of a regularized batch objective. It uses central finite differences at a randomly initialized parameter setting with a fixed seed. The maximum absolute discrepancy in the reference run is below $10^{-10}$; the check permits a tolerance of $10^{-7}$ to avoid depending on insignificant platform-level differences.
+
+Training starts from zero weights and biases. It performs 400 full-batch gradient updates with learning rate $0.15$ and penalty coefficient $\lambda=0.01$, penalizing weights but not biases. The initial regularized mean loss is $\log3\approx1.098612$: with all parameters zero, every logit is zero, each class receives probability $1/3$, and the penalty is zero. The observed final regularized loss is approximately $0.110243$. All six training points and all three evaluation points are classified correctly in the reference run.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{book/figures/ch02-learning.pdf}
+\caption{An actual run of the tiny classifier. Left: regularized mean loss over 400 updates. Right: learned decision regions with the six training points (filled) and three evaluation points (hollow).}
+\label{fig:ch02:learning}
+\end{figure}
+
+Figure~\ref{fig:ch02:learning} shows the measured objective over updates and the learned decision regions around the training and evaluation points. The decreasing curve confirms progress on this objective. Three correct evaluation predictions are too little evidence to support a broad reliability claim, especially because the points come from a deliberately simple construction. The lab separates an implementation check from a substantive machine-learning evaluation.
+
+Inspect the gradient implementation before changing hyperparameters. Confirm the $1/n$ factor, the orientation of $X^\mathsf T(P-Y)$, the class axis used by softmax, and the fact that the regularization term excludes the bias. Then compare the final weights printed by the script with the directions of the three classes in the right panel of Figure~\ref{fig:ch02:learning}.
+
+Next, conduct one controlled change at a time. Increase the learning rate and inspect whether the objective still decreases. Set regularization to zero and compare parameter magnitudes. Remove one training point and examine the corresponding evaluation prediction. Record the configuration and full curve rather than reporting only the best result. Do not tune on the three evaluation points and then call them untouched test data.
+
+For a final diagnostic, intentionally transpose the error matrix in the weight-gradient calculation. On this dataset, the resulting dimensions should reveal the mistake. Then create an example with equal batch size and feature dimension, where a different axis error can remain shape-compatible. Explain why numerical gradient checks complement shape checks.
+
+\section{Exercises}
+Numerical answers may be rounded to four decimal places unless an exact expression is requested. State vector shapes and probability assumptions explicitly. Challenge exercises remain optional extensions of the material already developed.
+
+\begin{exercise}[Shape ledger]\label{ex:ch02:e01}
+Let $X\in\R^{5\times4}$, $W\in\R^{4\times3}$, and $\vect{b}\in\R^3$. Give the shapes of $XW$, $X^\mathsf T$, $P-Y$, and $X^\mathsf T(P-Y)$ for a three-class batch predictor. Explain how the bias is added.
+\end{exercise}
+
+\begin{exercise}[Matrix calculation]\label{ex:ch02:e02}
+Compute $AB$ for $A=\begin{bmatrix}1&2\\3&0\end{bmatrix}$ and $B=\begin{bmatrix}2&-1\\1&4\end{bmatrix}$. Compute $BA$ and use the results to explain why matrix multiplication cannot generally be reordered.
+\end{exercise}
+
+\begin{exercise}[Similarity]\label{ex:ch02:e03}
+For $\vect{x}=(3,4)^\mathsf T$ and $\vect{y}=(4,3)^\mathsf T$, calculate both norms, the dot product, cosine similarity, and Euclidean distance. What changes if $\vect{y}$ is multiplied by ten?
+\end{exercise}
+
+\begin{exercise}[Normalized rankings]\label{ex:ch02:e04}
+Derive $\|\vect{u}-\vect{v}\|_2^2=2-2\vect{u}^\mathsf T\vect{v}$ for unit vectors. Explain precisely when it implies agreement between cosine and Euclidean nearest-neighbor rankings. Give a zero-vector boundary case.
+\end{exercise}
+
+\begin{exercise}[Conditioning]\label{ex:ch02:e05}
+Among 200 synthetic query--document pairs, 40 are relevant. A flagger marks 30 relevant pairs and 20 irrelevant pairs. Compute $P(F\mid R)$, $P(R\mid F)$, and $P(F)$. Interpret each denominator.
+\end{exercise}
+
+\begin{exercise}[Expected calls]\label{ex:ch02:e06}
+An agent uses one, two, or four searches with probabilities $0.5$, $0.3$, and $0.2$. Compute its expected number of searches and variance. Does the expectation identify the worst-case cost?
+\end{exercise}
+
+\begin{exercise}[Softmax by hand]\label{ex:ch02:e07}
+Calculate softmax for logits $(\log2,\log3,0)$. Recalculate after adding ten to every logit without evaluating the large exponentials. Give the probability ratio of the second class to the first.
+\end{exercise}
+
+\begin{exercise}[Temperature]\label{ex:ch02:e08}
+For binary logits $(0,\log3)$, compute the probability of the second class at temperatures one and two. Explain which distribution is flatter and why the greedy class remains unchanged.
+\end{exercise}
+
+\begin{exercise}[Log loss]\label{ex:ch02:e09}
+Three observed targets receive probabilities $0.5$, $0.25$, and $0.125$. Compute the mean negative log likelihood in nats and the corresponding perplexity. Explain what must be held fixed to compare this perplexity with another system's value.
+\end{exercise}
+
+\begin{exercise}[Entropy and mismatch]\label{ex:ch02:e10}
+For $\vect{r}=(0.5,0.5)$ and $\vect{p}=(0.8,0.2)$, calculate $H(\vect{r})$, $H(\vect{r},\vect{p})$, and $D_{\mathrm{KL}}(\vect{r}\|\vect{p})$. Explain why the last quantity is nonnegative.
+\end{exercise}
+
+\begin{exercise}[Chain rule]\label{ex:ch02:e11}
+Let $z=3w-2$ and $L=z^2$. Derive $dL/dw$, evaluate it at $w=1$, and calculate the new loss after a gradient step with learning rate $0.1$. Compare the exact change with the first-order prediction.
+\end{exercise}
+
+\begin{exercise}[Softmax gradient]\label{ex:ch02:e12}
+A predictor has probabilities $(0.2,0.5,0.3)$ and the observed class is the third. Give the gradient of negative log likelihood with respect to the logits. Explain its signs and verify that its entries sum to zero.
+\end{exercise}
+
+\begin{exercise}[Binary update]\label{ex:ch02:e13}
+For a logistic predictor with $x=2$, $y=0$, $w=0$, and $b=0$, compute the gradients and one update with learning rate $0.1$. Calculate the new predicted probability of class one and explain why the loss decreases.
+\end{exercise}
+
+\begin{exercise}[Quadratic stability]\label{ex:ch02:e14}
+For $L(w)=2w^2$, derive the gradient-descent recurrence and the interval of positive constant learning rates that converges to zero from every initial $w$. Describe what happens at the upper endpoint.
+\end{exercise}
+
+\begin{exercise}[Regularization]\label{ex:ch02:e15}
+The empirical gradient for a weight is $0.4$, the weight is $-3$, and the penalty is $\lambda w^2/2$ with $\lambda=0.2$. Compute the total gradient and an update with learning rate $0.1$. Explain how the data and penalty contributions differ.
+\end{exercise}
+
+\begin{exercise}[A useful split]\label{ex:ch02:e16}
+A dataset contains ten paraphrases of each of 100 underlying policy questions. Design one split for testing new wording of known facts and another for testing new facts. Explain why the two evaluation claims differ.
+\end{exercise}
+
+\begin{exercise}[Sampling scale]\label{ex:ch02:e17}
+Under independent Bernoulli sampling with $p=0.75$, calculate the standard deviation of the sample success rate for $n=100$ and $n=400$. Explain why duplicating each of 100 tasks four times does not generally justify the second calculation.
+\end{exercise}
+
+\begin{exercise}[Numerical stability]\label{ex:ch02:e18}
+Explain how to compute the loss for logits $(1000,999)$ when the target is the second class without overflow. Give the result as an expression involving $\log(1+e^{-1})$. Explain why computing probabilities and then taking their logarithms can be less stable.
+\end{exercise}
+
+\begin{exercise}[Challenge: a gradient check]\label{ex:ch02:e19}
+Implement a finite-difference check for a two-feature, three-class predictor at a nonzero parameter setting. Include the weight penalty. Report the step size, maximum absolute error, and one deliberate implementation error the check detects. Explain why very small finite-difference steps can be misleading.
+\end{exercise}
+
+\begin{exercise}[Challenge: accuracy and log loss]\label{ex:ch02:e20}
+Construct two binary predictors on four labeled examples such that predictor A has higher accuracy but worse mean log loss than predictor B. Show the probabilities and both metrics. Explain how this can occur without contradiction.
+\end{exercise}
+
+\section{Reading notes}
+The linear algebra, calculus, and probability chapters of \citet{mml} develop these foundations more fully. The loss and optimization discussions in \citet{udl} connect them to neural networks. \citet{slp} provide language-model-specific context for negative log likelihood and perplexity. Different sources use different row/column and loss-averaging conventions; translate those choices before comparing equations.
+
+\section{Summary}
+Vectors and matrices make shapes explicit; geometry explains comparisons. Conditional probability specifies the reference set. Softmax normalizes scores, log loss evaluates predictions, and gradients guide parameter updates. Check optimization, generalization, and numerical stability separately: low training loss need not transfer, and valid algebra can fail in floating point. Next we apply these ideas to text and tokens.

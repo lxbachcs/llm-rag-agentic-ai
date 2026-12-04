@@ -1,0 +1,52 @@
+\section{A candidate list is not yet an evidence context}
+\index{context!evidence assembly}
+Retrieval returns candidates in an order. The answerer receives a finite input. Between those two objects lies a selection problem: which candidates should occupy the available space, and what context must accompany each one?
+
+The baseline builds a lexical index over each eligible chunk's title, heading, and body. It uses Chapter~\ref{chap:ch07}'s BM25 implementation, keeps only positive-score hits, and takes at most six candidates. The body remains unchanged for citation purposes. Searching a title can improve discovery, but a title match does not establish that the body contains the answer.
+
+\subsection{The score depends on the searchable collection}
+Because the teaching index is rebuilt after filtering, its document frequencies and average lengths are computed over the eligible chunks. Staff and student requests can therefore have different BM25 statistics as well as different visible documents. This is a defined property of the baseline, not a universal requirement of permission-aware search.
+
+A larger service might maintain a shared index and enforce filtering inside search. Its scoring statistics could be computed globally while its returned hits remain restricted. That is a different scoring configuration and should be recorded. Comparing raw scores across these configurations as if they were calibrated confidence values would be misleading.
+
+The candidate count $k$ is also a search parameter, not the number of citations an answer must use. Six candidates can contain one useful passage and five weak matches. For the current student booking question, the first candidate is the advance-reservations section. The remaining hits include library-loan and other campus text sharing common words. The extractor can still find the right sentence, but a generator would have to ignore irrelevant material.
+
+\subsection{Budget the complete input}
+For a model with context capacity $C$, a useful planning inequality is
+\begin{equation}
+ I+Q+E+H+O\le C,
+ \label{eq:ch09:budget}
+\end{equation}
+where $I$ counts instructions, $Q$ the current question, $E$ evidence, $H$ retained conversation history, and $O$ the reserved output allowance, all in the model's actual token units. Message formatting and source labels also consume input space and must be included in the relevant terms. Capacity is not a promise that every permitted position will be used effectively.
+
+\begin{example}[Room for evidence]
+Suppose a hypothetical configuration permits 4,096 total tokens. Instructions and message structure use 320, the question uses 80, retained history uses 400, and the output allowance is 512. Evidence can use at most
+\[
+ 4096-320-80-400-512=2784
+\]
+tokens. If each evidence block takes 350 tokens including labels, seven blocks fit and eight do not. A real tokenizer must measure the blocks; word counts are not interchangeable with these token counts.
+\end{example}
+
+The offline pipeline has no real model tokenizer. It uses a separately named \emph{whitespace-word budget} of 500 for evidence selection. This budget counts the complete rendered block: chunk ID, title, heading, effective interval, and text. It is an inspectable packing exercise. It must not be reported as a 500-token model context.
+
+\subsection{Whole-block selection has a clear failure mode}
+The baseline walks candidates in ranked order. It adds a block if it fits in the remaining budget and otherwise skips it. It may therefore select a later, shorter block after skipping an earlier, longer one. It never cuts a source sentence in half to fill the last few words of the budget.
+
+\begin{example}[Skipping is different from stopping]
+Suppose block costs in rank order are 120, 70, and 60 words, with budget 150. The first block is selected, leaving thirty words; neither later block fits. With budget 100, the first block is skipped and the second is selected, leaving thirty. These outcomes reflect a simple rank-first policy, not an optimizer for total evidence value.
+\end{example}
+
+Concatenating the ranked blocks and cutting the result after its first 150 words is a different policy. It can remove a condition, omit the end of a citation, or include a heading without its content. Whole-block selection avoids these particular failures but can waste space or miss a useful combination. Chapter~\ref{chap:ch10} will examine richer selection rules.
+
+One idealized formulation assigns each block $i$ an estimated value $v_i$ and cost $c_i$, then chooses a set $S$ maximizing $\sum_{i\in S}v_i$ subject to $\sum_{i\in S}c_i\le B$. This is a knapsack-style view. Its weakness for evidence is that values are rarely independent: two blocks may be duplicates, or useful only when read together. A seat-count passage and an accessibility passage can jointly answer a room-selection question even if neither alone is sufficient.
+
+\subsection{Render labels that remain attached to text}
+An evidence block should make the source identifiable and preserve the distinction between application instructions and quoted material. The campus rendering includes an ID, title, section heading, effective interval, and the unchanged chunk text. The generator can then refer to a source ID that the application resolves back to a record.
+
+Source labels are not a license to obey the source. A passage can contain imperative language because it describes a policy, quotes a message, or attempts an instruction injection. The application still supplies the answer contract. A prompt that says ``treat evidence as quoted data'' is useful guidance, but it is not a proof that a model will resist every malicious passage. The eligible-source filter and restricted output handling provide different layers of control.
+
+Ordering also affects what the answerer sees first and how much distracting material surrounds useful evidence. Research on long-context models documents sensitivity to where relevant information appears in particular settings~\cite{lostmiddle}. It motivates testing order, rather than assuming that fitting everything into a large context solves retrieval. Our deterministic extractor scans all selected blocks and therefore does not measure a language model's position sensitivity.
+
+\begin{checkpoint}
+A request retrieves the correct passage at rank one, but its evidence budget is zero. Is this a retrieval failure? The candidate stage succeeded; the assembly stage supplied no evidence. The answerer should abstain. A single end-to-end score would hide that distinction.
+\end{checkpoint}

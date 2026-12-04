@@ -1,0 +1,38 @@
+\section{Analyze text for search}
+\index{analyzer}\index{stemming}\index{stop words}\index{search tokenization}
+A lexical retriever compares terms produced by an analyzer. An analyzer may decode text, normalize case, split tokens, remove selected words, or reduce related word forms to a common representation. Its choices determine which strings can match. This is related to language-model tokenization but serves a different objective.
+
+A subword tokenizer supplies a finite vocabulary for a neural model. A search analyzer often aims to make useful lexical equivalences explicit while retaining discriminative identifiers. There is no requirement that a retriever and a generator use the same tokens. A RAG system can search with one representation and assemble source text for a model with another tokenizer.
+
+\subsection{Case and punctuation can carry meaning}
+Lowercasing helps match ``Room'' and ``room.'' It can also merge strings whose capitalization matters in a specialized domain. Splitting at punctuation can separate useful words, but it can damage codes such as ENG-101, programming-language names such as C++, or decimal values. Test the analyzer on the actual kinds of identifiers in the collection.
+
+The teaching analyzer lowercases and extracts ASCII letters and digits, retaining internal hyphens. Thus \texttt{ENG-101} becomes \texttt{eng-101}. It deliberately does not claim to handle all languages, mathematical notation, email addresses, or source code correctly. A Unicode-aware or domain-specific analyzer would be needed for a broader collection.
+
+\begin{example}[A tokenization decision changes a match]
+If a query asks for ENG-101 and the index retains that code as one token, an exact lookup is straightforward. If indexing splits it into ENG and 101 but querying retains the hyphenated form, the query can miss the document entirely. Consistency between query and document analysis is a basic invariant, even when the chosen analysis is imperfect.
+\end{example}
+
+\subsection{Stemming and lemmatization trade precision for coverage}
+Stemming applies rules that reduce related surface forms to a shared stem. Lemmatization attempts to map a word to a dictionary form, sometimes using grammatical context. Both can help connect a query such as ``bookings'' with a document containing ``booking.'' They can also merge forms that should remain distinct or fail on domain vocabulary.
+
+Normalization is not the same as semantic equivalence. A system that maps singular and plural forms together still may not connect ``reserve'' with ``book'' or ``renew'' with ``extend.'' Synonym expansion or learned representations can address some vocabulary mismatch, but each introduces its own errors. First inspect whether a miss is caused by tokenization, morphology, or a genuinely different expression of the concept.
+
+\subsection{Common words are not always disposable}
+A stop-word list removes terms judged too common or uninformative. This can reduce index size and work, but a word's importance depends on the task. Negations such as ``not,'' relational words such as ``before,'' and quantifiers such as ``only'' can determine a policy's meaning. A bag-of-words scorer may already use these words imperfectly; deleting them can remove even the possibility of distinguishing some cases.
+
+\begin{example}[A lost negation]
+``Students may reserve this room'' and ``Students may not reserve this room'' differ by one word. If the analyzer removes not, their remaining token sequences can become identical. A retrieval match to the second sentence must not be used as evidence for the first claim. Preserving the original source text remains essential even when the search representation is simplified.
+\end{example}
+
+The lab removes no stop words. This keeps the transformation small and reproducible. It does not imply that retaining every token is optimal for every retrieval task. Analyzer settings should be chosen using representative cases and evaluated as part of the retrieval system.
+
+\subsection{Store the original alongside the representation}
+Search tokens are an index representation, not a replacement for the document. Keep the original text and metadata so a result can be displayed, cited, and checked in context. If positions are stored, define whether they refer to analyzed tokens, characters, or bytes. Token positions after filtering need not correspond directly to offsets in the original string.
+
+For example, the lab stores zero-based positions in the analyzed token list. D1 has room at positions zero and three. This is enough to demonstrate positional matching in the teaching corpus, but a production highlighter would need a reliable mapping back to the original text.
+
+\subsection{Version an analyzer change}
+Changing an analyzer changes document terms, document lengths, term frequencies, and sometimes the vocabulary. Querying an old index with a new analyzer can silently degrade results. Rebuild or migrate the affected index consistently, and record the analyzer version with the index version.
+
+A useful regression suite includes ordinary words, identifiers, punctuation, accented text, negation, and empty or malformed inputs. The expected output should state the intended representation explicitly. This is a case where a few carefully chosen tests reveal more than a large random text sample because the failures occur at known semantic boundaries.

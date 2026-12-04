@@ -1,0 +1,44 @@
+\section{Reflection is useful when feedback is informative}
+\index{reflection}\index{Reflexion}
+After a failed attempt, an assistant can record what happened and propose a better next step. This is often called reflection. The term can describe a useful feedback mechanism, but it can also hide a model generating a persuasive explanation without new evidence. The quality of the feedback and the way it changes later behavior matter more than the length of the reflection.
+
+Reflexion stores linguistic feedback in episodic memory to influence subsequent trials, without updating model weights~\cite{reflexion}. That distinction is important for this course. A model can behave differently because its context contains a new note even when its parameters are unchanged. This is adaptation through application state and prompting, not gradient-based training of the base model.
+
+\subsection{Ground the note in an observed failure}
+A useful reflection separates observation, interpretation, and proposed change. For the room conflict, the observation is that the service rejected the write because the room was no longer available. A supported interpretation is that the earlier search did not reserve the room. The proposed change is to refresh availability and obtain authority for any replacement proposal.
+
+An unsupported reflection might say, ``Alder is unreliable; always avoid it.'' One conflict does not establish that generalization. Another might blame the student's account even though the actual error code was \code{conflict}. Repeating such a note in future prompts can make a local mistake persistent.
+
+\begin{example}[A compact, scoped reflection]
+``The search result described availability before the competing write. The service rejected the student's reservation with no student effect. Refresh availability; if a different room is selected, obtain a matching approval. Keep the original interval and group requirements.'' Each sentence is tied to the observed trace or the declared task contract. None claims that all future Alder requests will fail.
+\end{example}
+
+The lab's repair is implemented directly as a deterministic rule. It does not generate this reflection with an LLM or claim to measure the effectiveness of reflection prompts. The example explains what a grounded note could preserve in a model-backed version.
+
+\subsection{Prefer feedback that tests the requested outcome}
+Feedback can come from a service error, a compiler, a unit test, a reference answer, a human judgment, or a model critic. These signals have different authority and coverage. A compiler can establish that a program parses under a language implementation; it cannot establish that the program solves the user's task. A passing test checks the cases encoded by that test, not every possible execution.
+
+SWE-bench uses real software issues and execution-based checks to evaluate proposed code changes~\cite{swebench}. Its relevance here is the importance of testing artifacts in their environment. We do not transfer a benchmark score to the campus task or treat every self-written test as an independent oracle. A repair that passes only tests invented from its own mistaken assumptions can still be wrong.
+
+For the booking task, the service's current record is a stronger basis for reporting an active reservation than a model critic's opinion that the plan looks complete. The critic can help notice omitted requirements, but it should not manufacture a receipt or override a service conflict. Choose feedback according to the claim being checked.
+
+\subsection{Self-critique can repeat the original error}
+If the same model generates an answer and critiques it using the same misleading context, both stages may share the same error. A second prompt does not automatically create independent evidence. Asking for a criticism may improve attention to certain issues, but its effect must be tested against an external criterion.
+
+A critic can also introduce a new mistake. For example, it may ``repair'' a valid seven-day student rule to fourteen days because an old memory was retrieved. Track the proposed change and the evidence supporting it. Automatically accepting every criticism rewards confidence rather than correctness.
+
+\begin{checkpoint}
+An evaluator says, ``The booking probably succeeded because the assistant sounded certain.'' What has it checked? Only the style of the report. The appropriate evidence is the operation result and current record under the completion contract. A reflection based on tone cannot close that gap.
+\end{checkpoint}
+
+\subsection{Make reflection a bounded intervention}
+A reflection loop needs a stopping rule. Repeatedly asking a model to improve its answer can consume resources without improving correctness. Define which failure classes justify another attempt, what new information is available, and how many revisions are allowed. A request that violates a fixed policy does not become valid after three more critiques.
+
+Record the initial output, feedback, proposed revision, and final outcome. This allows a comparison between useful corrections, unchanged outputs, and harmful changes. For a real experiment, freeze the feedback protocol and use task cases not repeatedly inspected during prompt tuning. Chapter~\ref{chap:ch11}'s leakage and paired-comparison principles apply directly.
+
+One useful ablation compares the same base system with no memory, raw failure history, and a concise grounded reflection, under comparable budgets. The comparison should include the cost of generating and reading the reflection. A claimed gain from extra context is not free if it doubles the total work, and a cost increase may still be justified if it prevents important failures. Report both outcomes and resources.
+
+\subsection{Reflection does not create authority}
+An episode saying ``the user approved Alder last time'' cannot authorize Cedar now under the chapter's exact-scope contract. A reflection that recommends bypassing a check is a proposed procedure, not permission to alter the service. Stored notes remain data presented to the controller, while authority arrives through the trusted application boundary.
+
+This distinction prevents a subtle form of error accumulation. A mistaken note can be retrieved, summarized as established practice, and then cited by another component as if it were policy. Preserve the original observation and its limits so later components can challenge the inference. Memory is most useful when it makes past evidence available, rather than making past conclusions unquestionable.

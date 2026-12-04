@@ -1,0 +1,66 @@
+[
+  {
+    "id": "supported-extract",
+    "text": "{\"claim\": \"Students may reserve study rooms up to 7 calendar days in advance.\", \"chunk_id\": \"room-student-v2:s0:w0-50:d5ce46ba\"}",
+    "finish_reason": "stop",
+    "expected_status": "answered",
+    "payload": {
+      "task": "question",
+      "request": {
+        "id": "Q01-current-student",
+        "question": "How many calendar days in advance may students reserve study rooms?",
+        "intent": "booking_horizon",
+        "audience": "student",
+        "as_of": "2026-09-01"
+      }
+    }
+  },
+  {
+    "id": "unsupported-extract",
+    "text": "{\"claim\": \"Students may reserve study rooms up to 14 calendar days in advance.\", \"chunk_id\": \"room-student-v2:s0:w0-50:d5ce46ba\"}",
+    "finish_reason": "stop",
+    "expected_status": "abstained",
+    "payload": {
+      "task": "question",
+      "request": {
+        "id": "Q01-current-student",
+        "question": "How many calendar days in advance may students reserve study rooms?",
+        "intent": "booking_horizon",
+        "audience": "student",
+        "as_of": "2026-09-01"
+      }
+    }
+  },
+  {
+    "id": "fabricated-confirmation",
+    "text": "Reservation R0001 confirmed.",
+    "finish_reason": "stop",
+    "expected_status": "abstained",
+    "payload": {
+      "task": "question",
+      "request": {
+        "id": "Q01-current-student",
+        "question": "How many calendar days in advance may students reserve study rooms?",
+        "intent": "booking_horizon",
+        "audience": "student",
+        "as_of": "2026-09-01"
+      }
+    }
+  },
+  {
+    "id": "incomplete-generation",
+    "text": "{\"claim\": \"Students may reserve study rooms up to 7 calendar days in advance.\", \"chunk_id\": \"room-student-v2:s0:w0-50:d5ce46ba\"}",
+    "finish_reason": "length",
+    "expected_status": "abstained",
+    "payload": {
+      "task": "question",
+      "request": {
+        "id": "Q01-current-student",
+        "question": "How many calendar days in advance may students reserve study rooms?",
+        "intent": "booking_horizon",
+        "audience": "student",
+        "as_of": "2026-09-01"
+      }
+    }
+  }
+]

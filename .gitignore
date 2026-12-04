@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+build/
+tmp/
+references/originals/
+references/text/
+output/
+.DS_Store
+# Old local build snapshot and logs containing local machine paths
+audit/deep-review/baseline/
+audit/deep-review/original-freeze-rejection.log

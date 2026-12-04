@@ -1,0 +1,59 @@
+\section{Geometry for similarity and representation}
+\label{sec:ch02:geometry}
+\index{dot product}\index{cosine similarity}\index{norm}
+A vector can be viewed as a point or direction in a coordinate space. This picture is easy to draw in two dimensions and still useful algebraically in hundreds of dimensions. In retrieval, a query and a passage may be mapped to vectors, then compared by a scoring rule. To understand that rule, distinguish length, direction, and distance.
+
+The \emph{dot product} of $\vect{x},\vect{y}\in\R^d$ is
+\[
+\vect{x}^{\mathsf T}\vect{y}=\sum_{j=1}^{d}x_jy_j.
+\]
+The Euclidean norm is
+\[
+\|\vect{x}\|_2=\sqrt{\sum_{j=1}^{d}x_j^2}.
+\]
+The Euclidean distance between vectors is $\|\vect{x}-\vect{y}\|_2$. These formulas use the chosen coordinates; rescaling a feature can change the comparison.
+
+\begin{example}[Direction and length]
+\label{ex:ch02:cosine}
+For $\vect{x}=(1,2)^\mathsf T$ and $\vect{y}=(2,1)^\mathsf T$, the dot product is $4$, both norms are $\sqrt{5}$, and the distance is $\sqrt{2}$. Their cosine similarity is
+\[
+\operatorname{cos}(\vect{x},\vect{y})
+=\frac{\vect{x}^{\mathsf T}\vect{y}}{\|\vect{x}\|_2\|\vect{y}\|_2}
+=\frac45=0.8.
+\]
+Replacing $\vect{y}$ with $3\vect{y}$ multiplies the dot product by three but leaves cosine similarity unchanged. The two scoring rules therefore respond differently to vector magnitude.
+\end{example}
+
+For nonzero vectors, cosine similarity is the cosine of the angle between them and lies between $-1$ and $1$. Parallel vectors pointing in the same direction have cosine one. Orthogonal vectors have dot product and cosine zero. Opposite directions have cosine minus one. A zero vector has no defined cosine because the denominator vanishes; the application must handle it explicitly rather than silently treating it as an ordinary embedding.
+
+\begin{figure}[htbp]
+\centering
+\input{book/figures/tikz/ch02-geometry}
+\caption{Cosine compares directions through the angle $\phi$; Euclidean distance compares endpoints.}
+\label{fig:ch02:geometry}
+\end{figure}
+
+Figure~\ref{fig:ch02:geometry} shows why the two quantities differ. Multiplying a vector by a positive constant moves its endpoint along the same ray. Its angle remains unchanged, while its distance from another endpoint may grow. In a learned representation, magnitude may carry useful information or may be an unwanted effect. Choose the metric in conjunction with the training objective and evaluate it on the task.
+
+\subsection{Normalization connects common scores}
+Normalizing a nonzero vector gives $\widehat{\vect{x}}=\vect{x}/\|\vect{x}\|_2$, whose norm is one. For two unit vectors,
+\begin{align*}
+\|\widehat{\vect{x}}-\widehat{\vect{y}}\|_2^2
+&=(\widehat{\vect{x}}-\widehat{\vect{y}})^\mathsf T(\widehat{\vect{x}}-\widehat{\vect{y}})\\
+&=1+1-2\widehat{\vect{x}}^\mathsf T\widehat{\vect{y}}\\
+&=2-2\operatorname{cos}(\vect{x},\vect{y}).
+\end{align*}
+Thus maximizing cosine similarity is equivalent to minimizing Euclidean distance when all compared vectors are normalized. The numerical scores are different, but their rankings agree apart from ties and numerical effects. Without normalization, the equivalence need not hold.
+
+\begin{example}[A ranking reversal]
+Let the query be $\vect{q}=(1,0)^\mathsf T$, and compare documents represented by $\vect{a}=(2,2)^\mathsf T$ and $\vect{b}=(1,0.1)^\mathsf T$. Dot products are $2$ for $a$ and $1$ for $b$, so dot-product ranking prefers $a$. Cosines are $1/\sqrt2\approx0.707$ and $1/\sqrt{1.01}\approx0.995$, so cosine ranking prefers $b$. Neither ranking can be declared correct without a task-specific notion of relevance.
+\end{example}
+
+\subsection{Geometry does not supply semantics by itself}
+A vector representation assigns coordinates to objects. The coordinates become useful when the construction or learning procedure makes a chosen geometric relation correspond to a desired task relation. Two passages can have similar vocabulary but opposite conclusions. ``Students may reserve the room'' and ``Students may not reserve the room'' differ in a small piece of text with a large policy consequence.
+
+A representation trained for broad semantic similarity may place those sentences close together because they concern the same topic. That behavior is not necessarily a training bug: topical similarity and logical entailment are different tasks. A policy-answering system must avoid interpreting a high cosine score as proof that one sentence supports another.
+
+Feature scaling provides another warning. If one coordinate counts words and another measures document age in seconds, the second can dominate Euclidean distance purely because of its units. Standardization or learned weighting can change that behavior, but those choices must be fitted using appropriate data. Computing normalization statistics over a future test set leaks information about that set into the representation.
+
+Geometry gives us a precise language for these choices. It lets us calculate what a score does, identify invariances such as cosine's insensitivity to positive scaling, and test where those properties help. It does not remove the need to define relevance, preserve exact identifiers, or inspect errors.

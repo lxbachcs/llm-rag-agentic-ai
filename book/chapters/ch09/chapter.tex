@@ -1,0 +1,20 @@
+\chapter{Building a Retrieval-Augmented System}
+\label{chap:ch09}
+\chapterquote{Knowledge is of two kinds. We know a subject ourselves, or we know where we can find information upon it.}{Samuel Johnson, in James Boswell's \emph{Life of Samuel Johnson} (1791)}
+\begin{learning}
+You will turn a collection of documents into an inspectable question-answering pipeline. You will preserve source versions and permissions, choose chunk boundaries, assemble an evidence context, distinguish extraction from generation, and connect each answer claim to supporting text. You will also calculate a latent-document probability, diagnose failures by stage, and explain why updates and caches are part of answer correctness.
+\end{learning}
+``How far in advance can I book a study room?'' sounds like a question with one short answer. At our fictional Northbridge University, however, the student rule changed from fourteen to seven calendar days on 1 August 2026. Staff have a different rule. A community page repeats the old student rule. A correct answer depends on whose policy applies, the date being asked about, and which source has authority.
+
+Chapters~\ref{chap:ch07} and~\ref{chap:ch08} explain how to rank passages. This chapter connects ranking to an answer that a reader can inspect. The complete path includes choices made before retrieval, such as how documents are parsed, and after retrieval, such as whether a sentence is actually supported. A highly ranked passage is only one piece of that path.
+
+We will build a deliberately small system around twenty original synthetic documents. The offline answerer uses explicit question types and exact extraction, so every output can be traced without an external model. Alongside it, we specify where a language-model generator would fit and what additional evaluation it would need. This separation lets us learn the infrastructure without pretending that a regular expression has learned to understand questions.
+\input{book/chapters/ch09/01-architectures}
+\input{book/chapters/ch09/02-corpus}
+\input{book/chapters/ch09/03-chunks}
+\input{book/chapters/ch09/04-context}
+\input{book/chapters/ch09/05-generation}
+\input{book/chapters/ch09/06-citations}
+\input{book/chapters/ch09/07-abstention}
+\input{book/chapters/ch09/08-updates}
+\input{book/chapters/ch09/09-lab-exercises}

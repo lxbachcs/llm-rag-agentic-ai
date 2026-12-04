@@ -1,0 +1,58 @@
+\section{Computation, memory, and KV caches}
+\label{sec:ch04:efficiency}
+\index{KV cache}\index{prefill}\index{FlashAttention}\index{attention complexity}
+A formula can be mathematically simple and computationally expensive. Transformer cost depends on sequence length, width, depth, vocabulary size, batching, precision, and implementation. Distinguish learned parameter storage from temporary activations and from the state retained during generation.
+
+For a dense block with sequence length $T$, width $d$, and feed-forward width $d_{\mathrm{ff}}$, projections require work proportional to $Td^2$, attention interactions to $T^2d$ under the usual head-width convention, and the feed-forward matrices to $Tdd_{\mathrm{ff}}$. A vocabulary projection over all positions adds work proportional to $TdN$. These expressions omit constants and hardware details, but they identify how dimensions affect scaling.
+
+\subsection{Quadratic interactions and materialized weights}
+A full self-attention score matrix has $T^2$ entries per head. Doubling sequence length quadruples that entry count. Causal attention permits only the lower triangle, but its number of permitted pairs still grows quadratically: $T(T+1)/2$. A triangular pattern does not make full causal attention linear in sequence length.
+
+\begin{example}[A score-matrix estimate]
+For $T=4{,}096$, one dense head's score matrix has $16{,}777{,}216$ entries. At two bytes per entry, that is 32 MiB for one matrix. With 32 heads, storing one such matrix per head uses 1 GiB, before accounting for batches, other activations, gradients, or additional copies. This is a calculation for an implementation that materializes those matrices, not a lower bound on every attention implementation.
+\end{example}
+
+FlashAttention is an exact-attention method that organizes computation in tiles and reduces transfers between memory levels, avoiding the need to store the full attention matrix in high-bandwidth memory~\cite{flashattention}. The dense mathematical interaction pattern remains. Reducing memory traffic and storage is different from replacing full attention with a sparse or approximate pattern. Numerical ordering can still produce ordinary floating-point differences.
+
+A CPU NumPy implementation is useful for understanding shapes but does not reproduce a specialized GPU kernel's performance. We therefore do not report speedups from the teaching lab. Performance claims require a defined hardware, implementation, workload, precision, and measurement procedure.
+
+\subsection{Why old keys and values can be reused}
+In a causal decoder with deterministic evaluation, appending a new token does not change earlier token states. Earlier positions cannot attend to the new position. Consequently, the keys and values computed for earlier positions at each layer can be retained and reused. This retained state is a \emph{key--value cache}, or KV cache.
+
+For a new token, each layer computes only that token's current query, key, and value. It appends the new key and value to the layer's cache, compares the new query with all permitted cached keys, and combines the cached values. The new hidden state then proceeds to the next layer. Previous queries need not be retained for ordinary next-token decoding because the application is not recomputing previous outputs.
+
+The initial processing of the prompt is often called \emph{prefill}. Subsequent token-by-token processing is decoding. A production prefill can process the prompt in parallel and construct caches. Our lab instead steps through the prefix sequentially to make cache contents easy to inspect, then compares the results with a full masked forward pass.
+
+\begin{example}[A cache equivalence check]
+For a fixed five-token sequence, run the full decoder once and record every row of logits. Then feed the same tokens one at a time while maintaining one cache per layer. The corresponding logits should agree within numerical tolerance. The reference lab observes a maximum absolute disagreement of about $6.7\times10^{-16}$. This tests both the cache update and the position bookkeeping for the specified architecture.
+\end{example}
+
+Caching saves repeated projection and block computation for old tokens. Each new query still attends to an increasing number of retained positions under full attention. Across a long generated sequence, the sum of those interaction counts remains substantial. A cache does not make generation independent of context length.
+
+\subsection{Estimating cache storage}
+Let $L$ be layer count, $B$ batch size, $T$ retained token count, $h_{\mathrm{kv}}$ the number of key/value heads, $d_h$ their width, and $b$ bytes per stored number. Storing both keys and values requires approximately
+\begin{equation}
+M_{\mathrm{KV}}=2LBT h_{\mathrm{kv}}d_h b
+\label{eq:ch04:cache-memory}
+\end{equation}
+bytes, excluding allocator overhead, padding, metadata, and any compression. The leading two counts keys and values.
+
+\begin{example}[A hypothetical serving cache]
+With $L=32$, $B=1$, $T=4{,}096$, $h_{\mathrm{kv}}=8$, $d_h=128$, and two-byte storage,
+\[
+M_{\mathrm{KV}}=536{,}870{,}912\text{ bytes}=512\text{ MiB}.
+\]
+Increasing the batch to four multiplies this estimate by four. Using 32 key/value heads instead of eight also multiplies it by four. These are hypothetical dimensions, not specifications of a named commercial model.
+\end{example}
+
+In standard multi-head attention, query and key/value head counts often match. Multi-query or grouped-query designs share keys and values across more than one query head, reducing cache storage under their stated architecture. The sharing changes the parameterization and must be part of training or a validated conversion; it is not an arbitrary inference-time substitution.
+
+\subsection{A cache is tied to a particular prefix}
+A KV cache represents computation for a specific token prefix, model, positions, and configuration. It is not a reusable store of general facts. If an earlier token changes, later cached states may become invalid because their causal context changed. An unchanged prefix can sometimes be reused, but the dependent suffix must be recomputed.
+
+Changing the model checkpoint, tokenizer, position scheme, or relevant numerical settings can also invalidate a cache. In a multi-user service, cache isolation must preserve user and document permissions. A mathematically correct cache can still cause a data-access failure if the wrong user's state is reused.
+
+\subsection{Measure the complete workload}
+Latency includes tokenization, retrieval, model prefill, decoding, tool calls, and validation. Throughput and single-request latency are different quantities; batching may improve one while adding waiting time to the other. Peak memory and average memory can also differ substantially.
+
+For the Northbridge assistant, measure time to the first response token, total response time, output length, and any tool-call delays separately. These measurements connect architecture costs to user experience. The later deployment chapter will combine them with correctness and authorization outcomes rather than optimizing a speed number in isolation.

@@ -1,0 +1,45 @@
+\section{Use context space without losing conditions}
+\index{context!compression}
+The evidence budget limits how much an answerer can inspect. Compression aims to preserve the information needed for the question using fewer positions. It can remove irrelevant sentences, extract supporting spans, summarize a passage, or transform a table into a compact representation. These operations differ in how easily their output can be verified.
+
+A shorter context is not inherently better. Removing repeated navigation text can help; removing ``unless there is a hold'' from a renewal rule changes the claim. The useful question is what information the transformation preserves for this task.
+
+\subsection{Extractive compression preserves a direct mapping}
+Extractive compression selects source spans and retains their locations. For example, the student renewal paragraph contains a duration, a maximum number of renewals, conditions involving holds and account restrictions, and a statement about service confirmation. A question about general renewal eligibility needs more than the duration sentence.
+
+An extractive output can retain the duration and conditions as separate spans with the same source identifier. Each span remains checkable against the original. If gaps are displayed, the interface should make omissions visible so that separated sentences do not look like one uninterrupted quotation.
+
+\begin{example}[A small answer can need a larger evidence unit]
+Suppose a source paragraph has eighty words, of which a twelve-word sentence gives a renewal duration and a twenty-word sentence gives exceptions. Keeping only twelve words saves more space, but cannot support an unconditional claim that every borrower may renew. Keeping both sentences costs thirty-two source words before labels and preserves the relevant qualification. The compression ratio depends on whether labels and formatting are included; state the convention.
+\end{example}
+
+The numbers are hypothetical. The lesson is that word reduction and support preservation are separate measurements. A compression method can achieve a high reduction ratio while failing the answer contract.
+
+\subsection{Abstractive compression creates new text to verify}
+An abstractive summary paraphrases or combines source material. It can be easier to read and more compact than a set of snippets, but its sentences no longer have exact character-span equality with the source. The summary itself can introduce errors before the final answerer sees it.
+
+Consider compressing ``students may reserve up to seven days ahead; staff rules are separate'' to ``users may reserve seven days ahead.'' The paraphrase broadens the subject from students to all users. A later model can faithfully answer from this summary and still produce the wrong staff rule. The error arose in compression rather than final generation.
+
+Retain the original sources and a mapping from summary claims to supporting passages. If a final answer depends on a compressed claim, validation may need to follow that dependency back to the original. Citing only the generated summary can hide the first unsupported transformation.
+
+Compression also changes the cost model. If a model must read a long passage to summarize it before another model answers, total input processing may increase even though the final prompt is shorter. It can still be worthwhile when summaries are reused or the final model has a stricter context limit. Measure the complete workflow rather than only the last prompt's length.
+
+\subsection{Order the evidence deliberately}
+\index{context!ordering}
+Once blocks are selected, their order is another choice. Rank order places the strongest estimated match first. Source order preserves a document's argument. Topic grouping puts related facts together. A dependency order places a rule before its exception or an entity definition before a later reference.
+
+Each can help one task and hurt another. Grouping all room facts first may push a short date-specific library notice to the middle or end. Separating an exception from the general rule can make their relationship harder to follow. There is no need to assume one ordering is universally optimal.
+
+Lost in the Middle examines how answer-bearing information's position affects models in its tested tasks and settings~\cite{lostmiddle}. Its findings motivate position-controlled evaluation. They do not prove that every model has the same sensitivity or that moving one passage to the beginning always fixes a failure.
+
+A clean ordering experiment holds the question, selected blocks, source text, and output settings fixed, then varies only the order. A separate experiment varies the number of distractors. If both position and content change simultaneously, a difference in answer quality cannot be attributed to position alone.
+
+\subsection{The extractor and a generator react differently}
+Chapter~\ref{chap:ch09}'s extractor scans all selected blocks for its pattern. It does not have a learned attention bias toward the beginning. Reordering those blocks can change which citation is chosen when identical matching sentences appear more than once, but not the set of distinct matching sentences. This is a property of that program, not evidence about language models.
+
+A generator may use different passages after reordering even when the evidence set is identical. Repeated runs can also differ under stochastic decoding. Record the model revision and generation settings, and compare multiple outcomes when variability matters. One attractive example is insufficient to establish a reliable ordering strategy.
+
+\subsection{Keep units and negation during compression}
+Short factual claims often depend on small tokens: ``not,'' ``at most,'' ``calendar,'' a date, a unit, or a course-code digit. Dropping them can reverse or broaden the answer. A numerical compression check should therefore compare the relation, value, unit, and scope, not merely whether the same number appears.
+
+For the campus project, a compact evidence record might state the subject, relation, value, condition, source ID, and span. This is easier to validate than a free-form paragraph, but constructing it correctly is another extraction task. Structured formatting makes errors easier to inspect; it does not make the extracted values automatically correct.

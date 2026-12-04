@@ -1,0 +1,45 @@
+\chapter*{Reading and Teaching Routes}
+\addcontentsline{toc}{chapter}{Reading and Teaching Routes}
+\markboth{Reading and Teaching Routes}{Reading and Teaching Routes}
+The chapters form a cumulative course, but readers can choose different routes through the examples and laboratories. The common thread is the Northbridge assistant: predict text, retrieve evidence, then control actions. Keep that thread visible even when an instructor selects fewer technical derivations.
+
+\section*{A full undergraduate course}
+A fifteen-week schedule can assign one chapter per week, with the Chapter 15 project developed incrementally rather than postponed to the final week. Read the chapter before the laboratory, predict at least one numerical or control-flow result, then compare that prediction with the trace. Use exercises for written reasoning as well as code.
+
+Weeks 1--3 establish the system perspective, mathematical tools, and text representations. By the end of this stage, a student should distinguish a probability from a retrieval score, read an array shape, and explain how preprocessing affects evidence. These are practical prerequisites for later experiments, not preliminary material to rush through before the interesting topics.
+
+Weeks 4--6 develop attention, training/adaptation, and inference interfaces. Students should calculate a small attention result, explain what changes during training, and validate a structured output independently of its fluency. The tiny NumPy model is intended to expose mechanisms; matching the behavior of a large pretrained model is not its objective.
+
+Weeks 7--11 build the retrieval and evaluation core. Start with lexical retrieval, compare vector and hybrid search, assemble the corpus pipeline, inspect evidence selection, and evaluate outputs under explicit contracts. Keep development fixtures separate from claims about generalization. The integrated project's question route can be completed during this stage.
+
+Weeks 12--15 add stateful tools, planning, security boundaries, and the final integration. Students should inspect actual effects as well as messages, distinguish unknown outcomes from definite failures, and explain which inputs supply authority. The final report should connect requirements, traces, comparisons, and limitations.
+
+An instructor can adapt the pacing to a shorter term by combining related chapters while retaining their core examples. Reducing coverage is preferable to presenting every formula without time to interpret it. At minimum, preserve the retrieval evaluation and action-verification work; those sections explain why a plausible demonstration may fail its task.
+
+\section*{An application-focused route}
+Readers primarily interested in building a knowledge assistant can start with Chapters 1, 3, and 6, using Chapter 2 and Appendix~\ref{app:math} when a mathematical term is unfamiliar. Continue through Chapters 7--12, then Chapters 14--15. Read Chapter 13 when the project gains dependent tasks or memory that must survive changes.
+
+This route postpones some model-training detail, but it should not replace it with inaccurate intuition. Read Chapter 4's attention and context discussion before making assumptions about how a model uses a long prompt. Read Chapter 5 before deciding that fine-tuning is the appropriate way to maintain changing institutional facts. Retrieval, adaptation, and prompting solve different parts of the problem.
+
+A useful milestone sequence is an inspectable answer trace, a tested evidence-selection change, an evaluation report, and an approved action with verified state. Each milestone should include at least one supported case and one case that must abstain, stop, or reject. A project that only demonstrates a successful happy path has not yet exposed its most important assumptions.
+
+\section*{A mathematical and model-focused route}
+Readers who want to understand neural mechanisms should work through Chapters 2--5 in order and calculate the small examples by hand before running them. Compare analytic gradients with finite differences, inspect the attention mask, and trace how parameter counts change under tying or low-rank adaptation. Appendix~\ref{app:math} provides a reference for notation and sanity checks.
+
+Then use Chapters 7--11 to connect learned representations with retrieval and empirical evaluation. A representation is useful because of the comparisons and tasks it supports, not simply because it is a vector. Finish with Chapters 12--15 to see why an accurate predictor alone does not determine the behavior of an application that can change state.
+
+Optional derivations and challenge exercises can support a more mathematical course. They should remain connected to an observable consequence: a changed probability, memory requirement, ranking, uncertainty estimate, or execution outcome. The aim is to make equations explain behavior rather than serve as decorations around code.
+
+\section*{How to use the exercises and answers}
+Every chapter contains twenty exercises mixing explanation, calculation, diagnosis, design, and implementation. Attempt an exercise before consulting an answer. For calculations, write the intermediate expression and its units. For design questions, state assumptions and identify the observation that would test the design. Several answers can be defensible when they satisfy different explicitly stated contracts.
+
+Appendix~\ref{app:answers} gives selected answers to Exercises 2, 8, and 15 in each chapter. These provide regular checkpoints without revealing every solution immediately. The separate companion supplement contains sketches for all 300 exercises. A sketch is a guide to the essential reasoning, not a promise that every design question has one uniquely correct wording.
+
+When an answer disagrees with your work, first compare assumptions, indexing, normalization, and denominators. For a code result, inspect the relevant inputs and trace rather than changing the expected value immediately. For a conceptual answer, identify the distinction it depends on: source support versus relevance, request content versus authority, or a receipt versus verified current state.
+
+\section*{A suggested project assessment}
+Assess the integrated project on the clarity of its contract, correctness of its implementation, quality of its evidence, and honesty of its conclusions. A smaller extension with reproducible traces and a careful failure analysis can teach more than a broad demonstration with unclear inputs. Require the report to name the baseline and explain what changed.
+
+Students should be able to reproduce their own result, explain at least one negative case, and identify an important untested assumption. If a real model is added, its outputs and conditions must be recorded separately from authored fixtures. If external actions are added, the local simulator's guarantees must not be assumed to transfer automatically.
+
+The book's final achievement is not memorizing a list of model names. It is being able to connect a user task to evidence, computation, authority, and observed outcomes, then explain where that connection can fail and how to investigate it.

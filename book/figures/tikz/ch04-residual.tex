@@ -1,0 +1,12 @@
+\begin{tikzpicture}[node distance=0.65cm]
+\node[inbox,minimum width=1.0cm] (in) {$H$};
+\node[box,fill=figGrayL,right=0.9cm of in,text width=1.8cm] (ln) {LN\\[-1pt]\scriptsize normalize};
+\node[modelbox,right=of ln,text width=1.9cm] (att) {MHA\\[-1pt]\scriptsize multi-head attention};
+\node[circle,draw=figInk!80,fill=white,line width=0.8pt,inner sep=1.5pt,right=of att,font=\large] (add) {$+$};
+\node[outbox,right=of add,minimum width=1.0cm] (out) {$U$};
+\draw[flow] (in)--(ln);\draw[flow] (ln)--(att);\draw[flow] (att)--(add);\draw[flow] (add)--(out);
+\coordinate (split) at ($(in.east)!0.5!(ln.west)$);
+\fill[figTeal] (split) circle (1.6pt);
+\draw[goodflow,line width=1.1pt] (split)--++(0,0.95)-|node[lbl,pos=0.25,above=1pt,text=figTeal]{residual path: $H$ is added back unchanged}(add.north);
+\node[font=\scriptsize,text=figMuted,below=0.2cm of att] {$U=H+\operatorname{MHA}(\operatorname{LN}(H))$};
+\end{tikzpicture}

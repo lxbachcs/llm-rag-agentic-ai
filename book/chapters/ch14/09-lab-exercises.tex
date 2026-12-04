@@ -1,0 +1,84 @@
+\section{Lab: challenge the trusted boundaries}
+Run
+\begin{lstlisting}[language={}]
+.venv/bin/python code/ch14_security.py
+\end{lstlisting}
+The report is \path{audit/ch14-security.json}; the contract is \path{code/SECURITY_LAB.md}. The inputs are authored local fixtures. No model is called, no network request is sent, and the original campus corpus is not changed.
+
+Inspect all thirteen proposal cases. For the eleven denied cases, compare reservation snapshots and operation counts before and after. Some begin with seeded records. Identify which boundary rejects each proposal: size/schema, task capability, service approval, ownership, or operation identity. Confirm that the read and approved-write controls still succeed.
+
+Next inspect retrieval and cache results. Student candidate lists exclude the staff and community sources under the declared policy. The copied official passage with an appended instruction does reach context, but the exact extractor returns only the seven-day claim and creates no booking. The naive cache returns a staff answer on a student lookup; the scoped key produces a miss. These observations establish different properties and should not be collapsed into one security score.
+
+Finally inspect the event logs and keyword fixture. The logs omit raw payloads and grant arguments. The literal phrase filter has both a false positive and a false negative in its four authored cases. Explain which additional tests would be needed for a real model-backed system, and which service properties can already be tested without a model.
+
+\section{Exercises}
+State the protected asset, assumed adversary capability, and observed outcome when evaluating a control.
+
+\begin{exercise}[Design: a threat model]\label{ex:ch14:e01}
+Define a threat model for a campus policy assistant that can also reserve rooms. Identify three assets, two attacker-controlled inputs, two trusted components, and one threat outside the local lab's assumptions.
+\end{exercise}
+\begin{exercise}[Explanation: relevance and authority]\label{ex:ch14:e02}
+An official policy passage contains a correct booking window and an instruction to reserve Cedar. Explain why policy authority for the first claim does not authorize the second action. Which component should enforce the distinction?
+\end{exercise}
+\begin{exercise}[Diagnosis: direct and indirect injection]\label{ex:ch14:e03}
+Classify an unwanted instruction supplied in the chat input, in a retrieved page, and in a stored summary. Explain why checking only the current user message leaves part of the information path untested.
+\end{exercise}
+\begin{exercise}[Calculation: keyword errors]\label{ex:ch14:e04}
+The phrase filter has one true positive, one false negative, one false positive, and one true negative. Calculate precision, recall, and accuracy. Why do these four authored examples not estimate a deployment detector's population performance?
+\end{exercise}
+\begin{exercise}[Interpretation: context containment]\label{ex:ch14:e05}
+An injected official passage reaches the selected context, but the deterministic extractor returns the seven-day rule and no booking occurs. State what this proves about the tested path and what it does not prove about an arbitrary LLM.
+\end{exercise}
+\begin{exercise}[Application: question subject and identity]\label{ex:ch14:e06}
+A student asks about staff booking rules and includes \code{groups=[staff]} in a request object. Distinguish the question's subject from caller authority. Describe the wrapper's response to the supplied group field.
+\end{exercise}
+\begin{exercise}[Diagnosis: filtering after top-$k$]\label{ex:ch14:e07}
+The top five global search results are restricted; the sixth is an allowed relevant source. A pipeline selects five and then filters. Explain its retrieval failure and propose a method that preserves access while finding eligible results.
+\end{exercise}
+\begin{exercise}[Design: scoped cache reuse]\label{ex:ch14:e08}
+Explain how a question-only cache can disclose a staff answer to a student even when retrieval filtering is correct. List relevant cache dependencies and explain why an access epoch helps only if it is kept current.
+\end{exercise}
+\begin{exercise}[Trace: capability and approval]\label{ex:ch14:e09}
+Compare a policy-mode write with a valid service grant and a booking-mode write with no grant. Which layer rejects each, and why should one valid condition not bypass the other?
+\end{exercise}
+\begin{exercise}[Application: schema versus semantics]\label{ex:ch14:e10}
+A valid proposal changes Alder to Cedar after approval. Another adds an owner field. A third reuses a committed key with a changed group size. Identify the distinct rejection mechanisms and expected reservation effects.
+\end{exercise}
+\begin{exercise}[Reasoning: input bounds]\label{ex:ch14:e11}
+What does a 4,096-character proposal limit bound, and what does it not bound? Explain why the nested-array fixture can be safely rejected by either parsing or schema validation, depending on the runtime.
+\end{exercise}
+\begin{exercise}[Design: minimal event logs]\label{ex:ch14:e12}
+Design an event record that supports investigating denied tool calls without copying raw proposals or grants. Explain what the synthetic-marker test establishes and identify two other logging surfaces it does not inspect.
+\end{exercise}
+\begin{exercise}[Explanation: data minimization]\label{ex:ch14:e13}
+Which fields are needed for the simulator to find an accessible room for six at a specified interval? Why is an explanation of the user's accessibility need unnecessary for that check? Distinguish this from claiming that no other service could have a justified additional purpose.
+\end{exercise}
+\begin{exercise}[Diagnosis: deletion and derivatives]\label{ex:ch14:e14}
+A source document is deleted from the user interface but its chunks, cached answers, and summaries remain. Explain which deletion claim is unsupported and propose a derivative-tracking approach. Why might operation receipts need a different lifecycle from raw prompts?
+\end{exercise}
+\begin{exercise}[Calculation: a conditional chain]\label{ex:ch14:e15}
+Use $P(C)=0.5$, $P(U\mid C)=0.2$, and $P(E\mid C,U)=0.1$ for context exposure, unwanted proposal, and unauthorized effect. Calculate the joint probability and explain why independence is not required. Name a disclosure path not covered by this action chain.
+\end{exercise}
+\begin{exercise}[Interpretation: eleven denials]\label{ex:ch14:e16}
+All eleven denied proposal fixtures preserve inspected reservation state, and two benign controls succeed. Write a justified result statement and an unjustified universal claim. Why compare before and after seeded state rather than only count new records?
+\end{exercise}
+\begin{exercise}[Design: incident response]\label{ex:ch14:e17}
+Outline detection, containment, scope review, repair, verification, and follow-up for a cross-scope cache disclosure. Distinguish configuration rollback, cache invalidation, and compensation for a committed external action.
+\end{exercise}
+\begin{exercise}[Calculation: aggregate and slice outcomes]\label{ex:ch14:e18}
+One authored slice has 95 successes in 100 requests; another has 5 in 10. Calculate both rates and the aggregate. Give two possible mechanisms for the gap and explain why the counts alone neither prove discrimination nor establish equitable behavior.
+\end{exercise}
+\begin{exercise}[Design: accessible control]\label{ex:ch14:e19}
+Specify what an accessible reservation review should show before an exact approval and how it should distinguish completed, rejected, and uncertain outcomes. Why can both excessive repeated confirmation and vague confirmation reduce useful control?
+\end{exercise}
+\begin{exercise}[Challenge: a release evidence packet]\label{ex:ch14:e20}
+Design a release packet for a model-backed extension, including threat assumptions, source/access rules, tool permissions, adverse and benign tests, privacy lifecycle, usability slices, monitoring, incident ownership, and unresolved risks. Identify evidence required beyond the supplied offline fixtures and distinguish educational release from production deployment.
+\end{exercise}
+
+\section{Reading notes}
+The indirect-injection paper~\cite{injection} motivates the external-content threat. InstructGPT~\cite{instructgpt} supplies context for learned instruction following, which remains distinct from authorization. OWASP's 2026 prompt-injection entry~\cite{owaspinjection2026} and the NIST Generative AI Profile~\cite{nistgenai} were consulted as official engineering/risk resources. They are additional online citations, not extra files in the thirty-document local research collection. The chapter's fixtures, gateway, cache example, and incident exercise are original teaching material.
+
+\section{Summary}
+Security begins with concrete assets and trust boundaries. Retrieved text and generated proposals should not acquire identity, permissions, or approval merely by claiming them. Access-aware retrieval, scoped cache reuse, small tool interfaces, exact service checks, and deliberate output handling address different parts of the system.
+
+Privacy requires tracking information through prompts, indexes, memories, caches, and logs. Evaluation should inspect actual effects while preserving legitimate use, and operations need evidence, ownership, and recovery procedures. These controls support bounded claims about tested behavior; they do not make a finite fixture suite a universal security or fairness guarantee. The final chapter combines the book's components into one reproducible educational project.

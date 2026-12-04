@@ -1,0 +1,272 @@
+[
+  {
+    "id": "R01",
+    "key": "slp",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": null,
+    "version_in_bib": null
+  },
+  {
+    "id": "R02",
+    "key": "mml",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": null,
+    "version_in_bib": null
+  },
+  {
+    "id": "R03",
+    "key": "udl",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": null,
+    "version_in_bib": null
+  },
+  {
+    "id": "R04",
+    "key": "attention",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": "v7",
+    "version_in_bib": true
+  },
+  {
+    "id": "R05",
+    "key": "gpt3",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": "v4",
+    "version_in_bib": true
+  },
+  {
+    "id": "R06",
+    "key": "bert",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": "v2",
+    "version_in_bib": true
+  },
+  {
+    "id": "R07",
+    "key": "chinchilla",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": "v1",
+    "version_in_bib": true
+  },
+  {
+    "id": "R08",
+    "key": "instructgpt",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": "v1",
+    "version_in_bib": true
+  },
+  {
+    "id": "R09",
+    "key": "lora",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": "v2",
+    "version_in_bib": true
+  },
+  {
+    "id": "R10",
+    "key": "dpo",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": "v3",
+    "version_in_bib": true
+  },
+  {
+    "id": "R11",
+    "key": "dpr",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": "v3",
+    "version_in_bib": true
+  },
+  {
+    "id": "R12",
+    "key": "sbert",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": "v1",
+    "version_in_bib": true
+  },
+  {
+    "id": "R13",
+    "key": "rag",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": "v4",
+    "version_in_bib": true
+  },
+  {
+    "id": "R14",
+    "key": "fid",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": "v2",
+    "version_in_bib": true
+  },
+  {
+    "id": "R15",
+    "key": "ragsurvey",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": "v5",
+    "version_in_bib": true
+  },
+  {
+    "id": "R16",
+    "key": "lostmiddle",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": "v3",
+    "version_in_bib": true
+  },
+  {
+    "id": "R17",
+    "key": "ragas",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": "v2",
+    "version_in_bib": true
+  },
+  {
+    "id": "R18",
+    "key": "beir",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": "v4",
+    "version_in_bib": true
+  },
+  {
+    "id": "R19",
+    "key": "hnsw",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": null,
+    "version_in_bib": null
+  },
+  {
+    "id": "R20",
+    "key": "react",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": "v3",
+    "version_in_bib": true
+  },
+  {
+    "id": "R21",
+    "key": "toolformer",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": "v1",
+    "version_in_bib": true
+  },
+  {
+    "id": "R22",
+    "key": "reflexion",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": "v4",
+    "version_in_bib": true
+  },
+  {
+    "id": "R23",
+    "key": "swebench",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": "v3",
+    "version_in_bib": true
+  },
+  {
+    "id": "R24",
+    "key": "injection",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": "v2",
+    "version_in_bib": true
+  },
+  {
+    "id": "R25",
+    "key": "agentsurvey",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": "v7",
+    "version_in_bib": true
+  },
+  {
+    "id": "R26",
+    "key": "neuralir",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": "v1",
+    "version_in_bib": true
+  },
+  {
+    "id": "R27",
+    "key": "selfrag",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": "v1",
+    "version_in_bib": true
+  },
+  {
+    "id": "R28",
+    "key": "effectiveagents",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": null,
+    "version_in_bib": null
+  },
+  {
+    "id": "R29",
+    "key": "rope",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": "v5",
+    "version_in_bib": true
+  },
+  {
+    "id": "R30",
+    "key": "flashattention",
+    "download_hash_verified": true,
+    "authors_match": true,
+    "year_in_bib": true,
+    "version_in_pdf": "v2",
+    "version_in_bib": true
+  }
+]

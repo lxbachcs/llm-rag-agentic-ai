@@ -1,0 +1,46 @@
+\section{Combine lexical and dense rankings}
+\index{hybrid retrieval}\index{reciprocal rank fusion}
+Lexical and dense methods can find different useful items. Exact terms may identify a course code, while a learned representation may connect a paraphrase. Hybrid retrieval combines their candidate sets or scores. It is an empirical design choice: combining two systems can preserve complementary strengths, but can also reinforce shared errors or promote a distractor.
+
+\subsection{Raw score addition needs compatible scales}
+A BM25 score and a cosine score have different meanings and ranges. Adding them directly can allow one method's numerical scale to dominate. Multiplying every BM25 score by ten preserves its individual ranking but can change an unnormalized weighted sum with cosine scores.
+
+Score normalization, calibrated models, or learned combinations are possible, but require explicit choices and validation. A normalization fitted per query can behave differently when all scores are nearly equal or when an outlier appears. Do not treat normalization as a purely cosmetic preprocessing step.
+
+\subsection{Reciprocal rank fusion uses positions}
+Reciprocal rank fusion combines ranking positions rather than raw score magnitudes~\cite{rrf}. For lists $L_1,\ldots,L_m$, define
+\begin{equation}
+\operatorname{RRF}(d)=\sum_{j:d\in L_j}\frac{1}{c+r_j(d)},
+\label{eq:ch08:rrf}
+\end{equation}
+where ranks start at one and $c\ge0$ controls how sharply early ranks differ. Our truncated-list convention gives no contribution from a list in which the item is absent. A document may appear once in each list; duplicates within one list are rejected. We use $c=10$ for transparent arithmetic, not as a tuned recommendation.
+
+\begin{example}[Fuse two short rankings]
+Let the lexical list be A, C, B and the dense list be B, A, D. The scores are
+\begin{align*}
+A&:\quad1/11+1/12\approx0.17424,\\
+B&:\quad1/13+1/11\approx0.16783,\\
+C&:\quad1/12\approx0.08333,\\
+D&:\quad1/13\approx0.07692.
+\end{align*}
+The fused order is A, B, C, D. A benefits from appearing near the top of both lists. This arithmetic does not require comparing the original score units.
+\end{example}
+
+A larger $c$ reduces the relative difference between adjacent ranks: with $c=0$, ranks one and two contribute 1 and 0.5, while with $c=10$ they contribute about 0.091 and 0.083. List depth also matters: extending a list can add contributions for documents previously absent. Repeating the same ranking as if it were an independent method increases its influence. The choice of input lists is therefore part of the fusion model.
+
+\subsection{A counterexample from the lab}
+For ``renew loan,'' the lexical list is V1, V6 and the dense top three are V1, V2, V6. With $c=10$, V1 receives about 0.18182, V6 about 0.16026, and V2 about 0.08333. The fused top two are V1 and V6, even though the dense top two were V1 and V2.
+
+If the declared need is library-loan renewal, V1 and V2 are the useful passages and V6 concerns classroom equipment. Under that teaching relevance assignment, dense recall at two is one and fused recall at two is one half. Fusion has promoted an item supported by both lists over a paraphrase found only by the dense list. This is a deliberate counterexample to the claim that hybrid retrieval must improve every query.
+
+The example uses authored vectors and short text. It demonstrates a possible interaction of rankings, not a measured failure rate for a real hybrid system. A useful evaluation includes such disagreement cases rather than only cases where both methods already succeed.
+
+\subsection{Candidate union and final selection}
+Fusion can be used to order the union of candidates, after which a reranker or context selector chooses a smaller set. Keep the union depth, fusion cutoff, and final context depth separate. A useful document in the union can still be lost at the fusion cutoff before a stronger reranker sees it.
+
+Deduplicate by stable passage identity, not only by identical text. Two versions of the same policy can have similar content but different validity. Conversely, several chunks from one source can dominate the top list and crowd out a second needed source. Diversity selection and version-aware context assembly become important in the next chapters.
+
+\subsection{Evaluate the combination, not its reputation}
+Compare lexical, dense, and hybrid variants on the same query set, eligible corpus, and final cutoff. Inspect exact identifiers, paraphrases, ambiguous terms, and time-sensitive requests separately. A weighted aggregate can improve while an important category regresses.
+
+The original rank-fusion study reports results in its specific experimental settings~\cite{rrf}. Those results motivate a method to test; they do not certify a new campus collection. Preserve the baseline and explain which disagreement patterns a combination helps or harms.

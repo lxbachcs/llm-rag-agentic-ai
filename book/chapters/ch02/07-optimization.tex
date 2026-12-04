@@ -1,0 +1,60 @@
+\section{Optimization, regularization, and training choices}
+\label{sec:ch02:optimization}
+\index{gradient descent}\index{learning rate}\index{regularization}\index{mini-batch}
+Gradient descent updates parameters using
+\begin{equation}
+\theta_{t+1}=\theta_t-\eta_t\nabla L(\theta_t),
+\label{eq:ch02:gd}
+\end{equation}
+where $t$ counts updates and $\eta_t>0$ is the learning rate or step size. The gradient tells us a local direction; the learning rate determines how far to move. A step that is too large can increase the loss or produce unstable behavior. A very small step can make progress unnecessarily slow.
+
+\begin{example}[A step-size calculation]
+Consider $L(w)=\tfrac12w^2$, whose gradient is $w$. With a constant learning rate, the update is $w_{t+1}=(1-\eta)w_t$. If $0<\eta<2$, then $|1-\eta|<1$ and the iterates converge to zero. At $\eta=1$, the next iterate is exactly zero. At $\eta=2$, nonzero iterates alternate signs without shrinking. If $\eta>2$, their magnitude grows.
+
+The interval $(0,2)$ is specific to this curvature. For $L(w)=\tfrac12aw^2$ with $a>0$, the analogous interval is $(0,2/a)$. A learning rate is not safe independently of the objective's scale.
+\end{example}
+
+This example also shows why an update can cross the minimizer and still improve the loss. For $1<\eta<2$, the sign changes but the magnitude shrinks. In a high-dimensional problem, different directions can have different curvature. A single step size may move cautiously in one direction and too aggressively in another.
+
+\subsection{Full batches and mini-batches}
+Computing the exact gradient of a mean over millions of examples can be expensive. A mini-batch update estimates it using a subset $B_t$:
+\[
+g_t=\frac{1}{|B_t|}\sum_{i\in B_t}\nabla\ell_i(\theta_t),\qquad
+\theta_{t+1}=\theta_t-\eta_tg_t.
+\]
+When examples are sampled uniformly under suitable conditions, this estimate is unbiased for the full empirical gradient. Individual updates can still increase the full loss because of sampling variation. \emph{Stochastic gradient descent} refers to this family of noisy gradient procedures, including mini-batch implementations.
+
+An \emph{epoch} is one pass through the training examples under a specified batching scheme. An update is one parameter change. The terms are not interchangeable: with 1,000 examples and batches of 100, one full epoch has ten updates if every example is used once. If the final batch is smaller, its weighting should be handled consistently when reporting mean loss.
+
+Random shuffling can reduce systematic ordering effects, but it does not make a flawed split valid. If a training file accidentally contains the test answers, shuffling only changes their order. Data provenance and optimization are separate responsibilities.
+
+\subsection{Regularization changes the objective}
+A regularized objective adds a penalty to empirical loss. For a weight matrix $W$, one common choice is
+\[
+J(W,\vect{b})=L(W,\vect{b})+\frac{\lambda}{2}\|W\|_F^2,
+\]
+where $\|W\|_F^2=\sum_{i,j}W_{ij}^2$ is the squared Frobenius norm and $\lambda\ge0$ controls the penalty. The weight gradient becomes $\nabla_W L+\lambda W$. Here the bias is not penalized; other conventions are possible and must be stated.
+
+The penalty discourages large weights under the chosen representation. It can reduce overfitting or improve numerical behavior, but it is not a universal cure. Its effect depends on feature scale. Multiplying one feature by a large constant can allow a smaller corresponding weight to produce the same score, changing the penalty even when predictions remain similar.
+
+\begin{example}[Regularized update]
+Suppose the empirical-loss gradient for a scalar weight is $-0.3$, the current weight is $2$, and $\lambda=0.1$. The regularized gradient is $-0.3+0.1(2)=-0.1$. With learning rate $0.2$, the weight becomes $2-0.2(-0.1)=2.02$. The penalty opposes further growth, but the data term is still strong enough to make this particular update increase the weight.
+\end{example}
+
+This calculation prevents a misleading interpretation of regularization as always shrinking every weight on every step. The penalty contribution points toward zero, while the total update combines it with the data gradient. Some optimizers implement weight decay in a way that is not algebraically identical to adding this penalty under adaptive updates. When reproducing an experiment, record the actual optimizer rule.
+
+\subsection{Parameters and hyperparameters}
+Weights and biases are model parameters adjusted by the optimizer. A learning rate, regularization coefficient, batch size, or architecture choice is usually a \emph{hyperparameter}: a choice made outside the inner parameter-fitting process. Hyperparameters can be selected using development data, prior knowledge, or a constrained search.
+
+The distinction is procedural rather than metaphysical. One can build an outer algorithm that learns a hyperparameter. The evaluation boundary still matters: information used by that outer procedure is part of development, not untouched testing. A complete experiment describes both the inner fitting and the selection process.
+
+Early stopping chooses a checkpoint before training runs indefinitely, often using a development metric. It can act as regularization by limiting fitting to the training sample. The selected epoch is a development choice. Report the selected checkpoint's final test result rather than repeatedly selecting the best test epoch.
+
+\subsection{What optimization does not prove}
+A low objective value proves only that the stated quantity is low at the evaluated parameters, up to numerical error. It does not prove that the data is representative, the labels are correct, the global optimum was reached, or the application is reliable. For a nonconvex neural-network objective, many different parameter settings can have different local properties.
+
+A gradient norm near zero indicates little first-order change locally. It can occur at a minimum, maximum, saddle point, or a flat region. A training curve that decreases smoothly is encouraging evidence about optimization, but it is not a substitute for held-out evaluation. We will use training curves to diagnose behavior while keeping their scope explicit.
+
+\begin{checkpoint}
+If doubling the batch size changes a reported summed loss but leaves the mean per-example loss unchanged, has the predictor necessarily worsened? No. Check the reduction convention before interpreting the number. A sum and an average use different scales.
+\end{checkpoint}

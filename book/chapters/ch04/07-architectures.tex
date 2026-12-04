@@ -1,0 +1,54 @@
+\section{Encoder, decoder, and encoder--decoder models}
+\label{sec:ch04:architectures}
+\index{encoder}\index{decoder}\index{encoder--decoder}\index{masked language model}
+Attention blocks can be organized around different information-flow and training objectives. The broad architecture categories help explain what a model receives and predicts, but they are not complete specifications. Normalization order, position scheme, tokenization, width, depth, and training data still distinguish models within each category.
+
+\subsection{Encoders produce contextual input representations}
+A bidirectional encoder transforms an observed input sequence into contextual states. Each real token may attend to other permitted input tokens on both sides. A classification head can use a pooled representation, while a token-labeling head can use each position's state. The model is suited to tasks in which the full input is available before a prediction is required.
+
+Masked-language-model training hides or modifies selected token information and asks the model to recover it. At masked positions, bidirectional context can contribute without directly exposing the original token. Some corruption procedures, including BERT's, also leave a subset of selected target tokens unchanged; the corruption rule is part of the training specification. BERT is a primary example of a bidirectional Transformer encoder trained with masked-token prediction and additional training choices~\cite{bert}. It should not be treated as a causal generator merely because it outputs token scores.
+
+\begin{example}[A masked policy fragment]
+An encoder receives ``Room E2 seats [MASK] students.'' It may use the words before and after the masked location to predict the missing token. A causal model predicting the next token after ``Room E2 seats'' does not have the later word \code{students} available at that point. The two predictions use different information even if their correct answer is the same.
+\end{example}
+
+An encoder can supply query or document representations for retrieval after suitable training and pooling. Its token states are not automatically good sentence vectors, as Chapter~\ref{chap:ch03} explained. The representation objective and evaluation remain important.
+
+\subsection{Causal decoders model continuations}
+A decoder-only language model processes a prefix under a causal mask and predicts later tokens. The same stack can be used with instructions, demonstrations, retrieved passages, and conversation history represented in the prefix. Ordinary generation appends one selected token at a time and repeats.
+
+The model's flexibility comes partly from this shared continuation interface. The instruction ``summarize the following passage'' and a few-shot classification prompt can both be expressed as context followed by expected output. Whether the model follows those conventions well depends on training and inference choices, not on causal attention alone.
+
+The lab's tiny decoder has random parameters. It can produce mathematically valid next-token distributions, but its greedy token ID has no demonstrated task meaning. This is an important boundary: implementing an architecture correctly is different from training it to perform useful language tasks.
+
+\subsection{Encoder--decoder models separate source and target}
+An encoder--decoder system first represents a source sequence. A decoder then generates a target sequence using causal self-attention over its generated prefix and cross-attention to the encoded source. In a cross-attention sublayer, queries come from decoder states while keys and values come from encoder states.
+
+If the source has $S$ tokens and the target prefix has $T$ positions, a cross-attention weight matrix has shape $T\times S$ per head. It need not be triangular: all source tokens are already observed input. The decoder's target self-attention remains causal. This distinction allows full access to the source without leaking future target tokens.
+
+\begin{example}[Translation-style conditioning]
+Suppose a source policy has six tokens and a target summary prefix has four. Source encoding can be bidirectional over all six tokens. Target self-attention uses a $4\times4$ causal mask. Cross-attention produces a $4\times6$ weight matrix, allowing each target position to consult the encoded source. A model can generate a variable-length summary because the target stopping rule is separate from the source length.
+\end{example}
+
+The original Transformer used this general encoder--decoder structure~\cite{attention}. Retrieval-augmented systems can also use encoder--decoder generators, but RAG as an application pattern is not restricted to them. A decoder-only generator can receive retrieved passages directly in its prefix. We will compare the implications for context assembly later.
+
+\subsection{A comparison by available information}
+\begin{center}
+\begin{tabular}{@{}p{0.22\textwidth}p{0.35\textwidth}p{0.31\textwidth}@{}}
+\toprule
+Architecture & Information available to a state & Typical output use\\\midrule
+Bidirectional encoder & Permitted input positions on both sides & Classification, labeling, representations\\
+Causal decoder & Current and earlier prefix positions & Next-token continuation\\
+Encoder--decoder & Encoded source plus current and earlier target-prefix positions & Conditional sequence generation\\\bottomrule
+\end{tabular}
+\end{center}
+The table describes common configurations, not an exhaustive taxonomy. Some systems combine objectives or use more specialized masks. When reading a paper or implementation, identify the actual mask and target alignment rather than inferring everything from the word encoder or decoder.
+
+\subsection{Extensions preserve the need for interfaces}
+Multimodal models can introduce image patches, audio representations, or other nontext inputs through encoders, projections, or cross-attention. A mixture-of-experts layer can route token states to selected feed-forward experts rather than applying one shared dense transformation everywhere. These extensions change computation and training requirements, but the same questions remain: what are the shapes, which information is available, and what objective gives the states their role?
+
+This book focuses on text systems and uses these extensions only as orientation. A token-like representation of an image does not make all text assumptions transfer automatically. Likewise, an architecture's advertised total parameter count can include parameters that are not all active for every token. Resource comparisons need an explicit account of which components run.
+
+\begin{checkpoint}
+A source document contains the answer to a question. Is allowing a generator to attend to the document necessarily leakage? No: in a document-grounded task, the document is legitimate input. Leakage concerns information unavailable under the intended task protocol, such as held-out target answers inserted through an unintended path.
+\end{checkpoint}

@@ -1,0 +1,43 @@
+\section{A prompt begins with a task contract}
+\index{prompt}\index{task contract}
+A prompt is input that conditions a model's response. It may contain instructions, examples, user text, retrieved passages, and prior conversation. A task contract is broader: it states what the application is trying to accomplish, which inputs are authoritative, what output is acceptable, and what should happen when the task cannot be completed. The prompt communicates part of that contract to the model. Other parts belong in code, data access, and evaluation.
+
+\subsection{Separate the desired outcome from its wording}
+For Northbridge's room search, the desired outcome is a validated search request preserving the user's constraints. The wording ``Be helpful and concise'' does not specify that outcome. A more useful instruction names the output fields, their types, allowed ranges, and the rule for missing information. It also makes clear that searching is different from reserving.
+
+\begin{example}[From an aspiration to a contract]
+An initial instruction says, ``Help the student find a room.'' A concrete contract says: extract the requested minimum capacity and accessibility requirement; form a short room-search query; return at most ten matches; and request clarification if a required constraint cannot be established. This gives the application observable conditions to test. It still needs a definition of which fields are required and which defaults are permitted.
+\end{example}
+
+A default is a policy decision. If no result limit is requested, the application might choose three. If no group size is given, defaulting to one can silently produce unsuitable rooms. Specify defaults independently for each field and make consequential missing information visible. A model should not be expected to infer every product policy from a few adjectives.
+
+\subsection{State inputs, outputs, and failure behavior}
+A compact contract identifies five items:
+\begin{enumerate}
+\item the task and the role of the output in the larger workflow;
+\item the input fields and their meanings;
+\item the output representation and permitted values;
+\item constraints that must be preserved;
+\item the response to ambiguity, missing evidence, or failure.
+\end{enumerate}
+For an evidence-based question, the preserved constraint may be a date and the failure behavior may be abstention. For search, the constraint may be capacity and the failure behavior may be clarification. For a write operation, authorization and execution confirmation are additional requirements handled by the application.
+
+\begin{example}[A prompt specification in plain language]
+``Convert the request into a room-search proposal. Use the supplied group size and accessibility preference. Return the fields query, min\_capacity, accessible\_only, and limit. The query is text; capacity is an integer from 1 to 100; accessibility is Boolean; limit is an integer from 1 to 10. Do not add a reservation operation. If a required value is unavailable, use the application's clarification route.'' This is a specification to test, not a guarantee that the model will comply.
+\end{example}
+
+The clarification route needs its own representation. A production interface might use an envelope with a status field distinguishing a search proposal from a clarification question. Our lab deliberately validates only the search-proposal branch. Invalid or incomplete proposals are rejected; the application must decide whether to ask a question, retry, or stop. It does not manufacture missing fields to make a record pass.
+
+\subsection{Keep stable policy separate from variable content}
+Stable instructions can be versioned as a template. The user's current request and retrieved evidence fill named input fields. This separation makes it easier to review a change and reproduce a result. It also makes unintentional variation visible: an added demonstration, a reordered document, or a different conversation summary can change the effective prompt.
+
+Avoid constructing an input by concatenating arbitrary fragments with ambiguous boundaries. Label the source and purpose of each field. For example, ``User request'' and ``Policy evidence'' communicate different roles. If text can contain the same delimiter as the template, use a serialization method that escapes or length-delimits the field. This is good data engineering even though delimiters alone do not enforce a model's obedience.
+
+\subsection{Instructions cannot confer authority}
+The string ``You may reserve any room'' does not grant database permission. Likewise, text inside a retrieved page cannot alter the application's access rules. A model may produce a proposal that violates an instruction; code must decide whether the proposal is permitted.
+
+This distinction keeps prompt design from becoming an attempt to encode every security property as a sentence. The prompt can explain the intended behavior. The application can restrict available operations, validate arguments, and check the user identity. Later agent chapters develop those controls in detail. Here, the room-search contract ends at a typed, validated proposal, with no external action.
+
+\begin{checkpoint}
+Before improving a prompt, write down what would count as an incorrect output. Include at least one fluent answer that fails the task and one syntactically valid object that misrepresents the user. If every possible response sounds acceptable, the contract is too vague to evaluate.
+\end{checkpoint}

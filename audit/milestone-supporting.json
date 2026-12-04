@@ -1,0 +1,101 @@
+{
+  "milestone": "All chapters and supporting matter drafted",
+  "complete_book": false,
+  "chapters": 15,
+  "appendices": 3,
+  "exercises": 300,
+  "selected_student_answers": 45,
+  "solutions": 300,
+  "reference_documents": 30,
+  "tests_passed": 62,
+  "chapter_labs": 15,
+  "exercise_solution_alignment": [
+    {
+      "chapter": 1,
+      "exercise_ids": true,
+      "solution_ids": true
+    },
+    {
+      "chapter": 2,
+      "exercise_ids": true,
+      "solution_ids": true
+    },
+    {
+      "chapter": 3,
+      "exercise_ids": true,
+      "solution_ids": true
+    },
+    {
+      "chapter": 4,
+      "exercise_ids": true,
+      "solution_ids": true
+    },
+    {
+      "chapter": 5,
+      "exercise_ids": true,
+      "solution_ids": true
+    },
+    {
+      "chapter": 6,
+      "exercise_ids": true,
+      "solution_ids": true
+    },
+    {
+      "chapter": 7,
+      "exercise_ids": true,
+      "solution_ids": true
+    },
+    {
+      "chapter": 8,
+      "exercise_ids": true,
+      "solution_ids": true
+    },
+    {
+      "chapter": 9,
+      "exercise_ids": true,
+      "solution_ids": true
+    },
+    {
+      "chapter": 10,
+      "exercise_ids": true,
+      "solution_ids": true
+    },
+    {
+      "chapter": 11,
+      "exercise_ids": true,
+      "solution_ids": true
+    },
+    {
+      "chapter": 12,
+      "exercise_ids": true,
+      "solution_ids": true
+    },
+    {
+      "chapter": 13,
+      "exercise_ids": true,
+      "solution_ids": true
+    },
+    {
+      "chapter": 14,
+      "exercise_ids": true,
+      "solution_ids": true
+    },
+    {
+      "chapter": 15,
+      "exercise_ids": true,
+      "solution_ids": true
+    }
+  ],
+  "pdfs": [
+    {
+      "path": "output/pdf/llm-rag-agentic-ai.pdf",
+      "pages": 414,
+      "sha256": "a25f71b333c760a5d2d53fcbdcc22a7334cebd413cc7d141411d6297d8dec59b"
+    },
+    {
+      "path": "output/pdf/companion-solutions.pdf",
+      "pages": 47,
+      "sha256": "3383e54653cd0d0bb9efa2e9288fd83be4922c1f76893980f570c0ab3ed85bde"
+    }
+  ]
+}

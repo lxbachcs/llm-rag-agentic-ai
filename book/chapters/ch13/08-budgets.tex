@@ -1,0 +1,50 @@
+\section{Compare systems under explicit resource constraints}
+\index{critical path}\index{agent!resource comparison}
+A multi-agent system may improve an outcome by doing more work. That can be useful, but a comparison should reveal the tradeoff. If one system makes one model call and another makes twelve calls plus a reviewer, their raw success rates do not isolate the effect of coordination. Record the resources used and compare against alternatives with comparable budgets where appropriate.
+
+Several budgets may matter: node attempts, model calls, tool calls, generated and input tokens, monetary cost, elapsed time, and human approval effort. They measure different things. The chapter's executable step count treats every task attempt as one unit, while separately recording service calls and fixture writes. It does not claim equal runtime or price for every node.
+
+\subsection{Parallelism changes latency, not total work automatically}
+Assign hypothetical durations to the eight event tasks: policy two units, requirements one, availability two, selection one, approval three, reservation two, verification one, and brief one. The total work is thirteen units. Policy and requirements can begin independently, but the remaining chain waits for their relevant outputs.
+
+For a node $v$ with duration $d_v$, define its earliest finish time under unlimited workers and no overhead as
+\[
+ f(v)=d_v+\max_{u\in D(v)} f(u),
+\]
+with the maximum over an empty set taken as zero. The longest dependency path gives the critical-path duration $\max_v f(v)$. It is a lower bound on completion time under this model, not a measured service latency.
+
+\begin{example}[Limited parallel opportunity]
+Policy finishes at time two and requirements at time one. Availability finishes at four, selection at five, approval at eight, reservation at ten, verification at eleven, and brief at twelve. The critical path is twelve units. Even unlimited workers reduce the thirteen-unit sequential schedule by only one unit because most work lies on a dependency chain.
+\end{example}
+
+For $m$ workers and total work $W$, another idealized lower bound is $W/m$: even perfectly shared work needs that long. Writing $T_m$ for the completion time with $m$ workers, the two bounds combine as
+\[
+ T_m\geq\max\{W/m,L\},
+\]
+where $L$ is the critical-path duration. Finite workers, scheduling constraints, communication, and shared-resource limits can make actual completion slower. A human approval delay may also be unpredictable rather than a fixed three-unit task. The assigned numbers teach scheduling arithmetic; they are not observations of people or services.
+
+\subsection{Independent tasks can still compete for resources}
+The graph's policy and requirements nodes have no dependency edge, but both might need the same rate-limited model endpoint in a different implementation. Two independent retrieval tasks might compete for memory bandwidth or an index lock. Graph independence identifies absent data dependencies; it does not guarantee unlimited execution capacity.
+
+Likewise, two writes to different nodes can affect the same room or account quota. Resource conflicts may require serialization even if their data dependencies do not. A scheduler should consider both dependency constraints and shared-resource contracts. The service remains responsible for its own atomic checks under concurrent requests.
+
+\subsection{Budget all work, including coordination}
+Coordinator prompts, worker prompts, handoff summaries, retries, critique, and final synthesis all consume resources. Excluding these costs makes a multi-agent architecture appear cheaper than it is. Reused context may reduce some costs if the underlying system actually supports that reuse, but the comparison should record what was measured instead of assuming a discount.
+
+Useful reports include both per-request distributions and aggregate totals. A system that is cheap on easy cases but extremely expensive on unresolved cases can have an acceptable median and poor tail behavior. Record failures and budget stops rather than removing them from latency or cost calculations. Chapter~\ref{chap:ch11}'s treatment of timeouts applies to planning systems too.
+
+For the deterministic lab, the repaired run uses twelve node attempts instead of eight, and five student tool calls instead of three. The additional work buys recovery from one known conflict. Disabling repair uses fewer attempts but fails that case. This is a concrete tradeoff in authored scenarios, not evidence that a particular general agent architecture is superior.
+
+\subsection{Use matched baselines and ablations}
+A useful real comparison can include a single-agent baseline, a single agent given additional attempts, a fixed workflow, and a multi-agent protocol. Keep the task set, service permissions, source snapshot, completion criteria, and resource ceiling comparable. If one system receives extra privileged information, a gain cannot be attributed solely to its coordination strategy.
+
+Ablations can remove memory, plan repair, a reviewer, or parallel execution while retaining the other components. Their interpretation depends on what else changes. Removing a reviewer may also free tokens for another attempt; holding total cost fixed may require reallocating them. State whether the comparison holds architecture, attempt count, or total resources constant.
+
+Do not invent model outputs to report a performance gain. Authored fixtures are valuable for checking control semantics, as in this book, but they are not substitutes for collected model runs. The lab's exact vote probabilities and assigned scheduling durations are likewise analyses of declared models, not empirical measurements.
+
+\subsection{Stopping must preserve partial effects}
+With an eight-step budget in the conflict case, the executor completes six initial attempts, then refreshes availability and selects Cedar. It stops before a new approval. The staff fixture reservation exists, but no student reservation has been created. With a six-step budget in the ordinary case, the student's reservation does exist, but verification and the brief are unfinished.
+
+Both runs have an orchestration status of stopped. That status does not mean the same environmental outcome. The report therefore includes completed outputs, call counts, trace, and final evaluation state. A user-facing continuation should inspect those records before deciding whether to resume, reconcile, or propose new work. The generic DAG executor does not implement durable restart; it exposes enough local state to teach why restart needs a careful design.
+
+Longer plans are useful when their structure clarifies what to do next, what can be reused, and what remains uncertain. More tasks, more memory, or more agents do not by themselves establish progress. The final comparison should return to the user's requested outcome and the evidence that the system actually achieved it.

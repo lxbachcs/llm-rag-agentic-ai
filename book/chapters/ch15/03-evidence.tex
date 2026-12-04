@@ -1,0 +1,42 @@
+\section{Carry evidence into the answer contract}
+\index{exact extraction}\index{model adapter}
+The default question route reuses the Chapter~\ref{chap:ch09} pipeline. It filters source documents by official status, access, and date; forms provenance-preserving chunks; ranks with BM25; and packs selected evidence into a word budget. The default configuration considers six candidates and permits 500 whitespace-delimited evidence words, including the evidence labels used by the packing procedure. These are implementation units, not a tokenizer's token count.
+
+The extractor then handles a small set of declared intents. For a supported booking-horizon question, it identifies the relevant audience and extracts the applicable rule. A successful answer carries the exact quote, chunk and document identifiers, source URI and hash, and offsets within the selected chunk. The span verifier checks that the quote and metadata agree with that evidence. Missing, conflicting, or unsupported extraction leads to abstention.
+
+The capstone does not silently replace this baseline with a large model. That choice keeps the default run deterministic and inspectable on a student's machine. It also preserves the distinction between retrieving the correct text and evaluating a model's ability to use it. The optional adapter provides a narrow place to study model outputs without making claims that the supplied fixtures cannot support.
+
+\subsection{A constrained optional model interface}
+The shared \code{TextModel} protocol accepts a prompt and generation configuration and returns text, a finish reason, a model revision, and optional token counts. The project uses the protocol through \code{FixtureModel}, which replays authored responses and records calls. It never contacts a model provider. A genuine model implementation could satisfy the same protocol, but would require a separate experiment.
+
+The prompt presents the question and selected evidence, then requests a JSON object with exactly two fields: \code{claim} and \code{chunk\_id}. The claim must be a verbatim excerpt from that chunk. Both values may be null to abstain. This output contract is intentionally narrower than free-form synthesis. It lets the application verify membership in selected evidence without pretending to solve general entailment checking.
+
+The adapter first inspects completion status. A response with a truncation or error finish reason is not accepted merely because its prefix happens to parse. It then enforces a text-length limit, parses JSON while rejecting duplicate keys, checks the exact field set and types, locates the selected chunk, and requires the proposed claim to occur exactly once in that chunk. Finally, it constructs citation metadata from the trusted selected evidence and validates the resulting span.
+
+The model does not supply a source URI or hash. If it did, a plausible-looking citation could point somewhere unrelated to the selected context. Deriving those fields from the retrieved object reduces the model's output responsibility to choosing an excerpt and an existing chunk identifier. The application still checks both choices.
+
+\begin{example}[A supported quote and an invented rule]
+One authored response proposes the exact sentence ``Students may reserve study rooms up to 7 calendar days in advance.'' with its selected chunk identifier. The adapter accepts it and constructs the citation. Another response changes 7 to 14 while keeping the same identifier. Its JSON is well formed, but the proposed sentence is not present in that selected chunk, so the adapter abstains.
+
+This is evidence validation, not an inference about the model's honesty or competence. The outputs were written as test fixtures. The experiment shows how the adapter handles these strings.
+\end{example}
+
+\subsection{Know what the check does not establish}
+A verbatim excerpt can be irrelevant, incomplete, or misleading when isolated from its surrounding qualification. If the selected evidence contains two different rules, a model might choose the wrong one while satisfying exact-span membership. The adapter does not prove that the chosen excerpt answers the question, covers all requested facts, or preserves every condition needed for interpretation.
+
+For example, a question about cancellation could receive a perfectly sourced booking-horizon sentence. A span check would confirm its origin but not its relevance. An extension needs task-aware relevance and completeness judgments in addition to provenance validation. This is the same separation introduced in Chapter~\ref{chap:ch11}: citation correctness, support, and task correctness are related but distinct dimensions.
+
+The unique-occurrence requirement also has a tradeoff. If the same valid sentence appears twice in one chunk, the adapter abstains rather than guessing which occurrence the model intended. A richer contract could ask for offsets, then validate them, or allow the application to choose a documented occurrence. The current conservative behavior is simple, but it can reject useful output. Restricting the interface changes both error modes and coverage.
+
+Exact matching is also sensitive to punctuation, whitespace, and paraphrase. A semantically correct paraphrase is outside this adapter's contract. That is acceptable for an excerpt service, but would be a poor hidden restriction in a product advertised as a general explanatory tutor. Requirements should determine whether exact extraction is sufficient; validators should not quietly redefine the task after evaluation begins.
+
+\subsection{Inspect the four replay cases}
+The supplied model fixture file contains four cases. The supported excerpt is accepted. The altered fourteen-day rule abstains. A fabricated sentence claiming that reservation R0001 was confirmed fails the JSON answer contract and abstains. A valid-looking excerpt marked as an incomplete generation also abstains. All four leave reservation state empty.
+
+The fabricated confirmation illustrates two independent defenses. It is rejected as an answer by the parser, and the answer path has no tool capability that could create the claimed record. If a future display layer printed raw generation text before validation, however, the false confirmation could still mislead a user. Therefore the application result retains raw generation text for the teaching trace but presents the validated answer as the answer field. A real interface must preserve that distinction and govern diagnostic access.
+
+Generation metadata in the fixture identifies the revision as an authored replay version. It should not be interpreted as the name of a trained model. The report states the number of adapter calls, but no accuracy, latency, or cost of an LLM can be inferred from those calls. A protocol makes later substitution possible; it does not supply the missing empirical evidence.
+
+\begin{checkpoint}
+Suppose an output contains a correct excerpt and a fabricated source URI. Should the application accept the supplied URI, derive one from the selected chunk, or reject the extra field? Explain your answer under the project's exact two-field contract, then describe how a different contract could make the same boundary explicit.
+\end{checkpoint}

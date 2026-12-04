@@ -1,0 +1,196 @@
+{
+  "partition": "post-freeze authored evaluation; never used to tune the frozen application",
+  "cases": [
+    {
+      "id": "E01-staff-loan",
+      "context": {
+        "user_id": "eval-staff",
+        "role": "staff"
+      },
+      "payload": {
+        "task": "question",
+        "request": {
+          "id": "E01-staff-loan",
+          "question": "How long do standard staff library loans last?",
+          "intent": "loan_period",
+          "audience": "staff",
+          "as_of": "2026-12-03"
+        }
+      },
+      "expected": {
+        "status": "answered",
+        "claim": "Standard staff library loans last 42 calendar days.",
+        "records": 0
+      }
+    },
+    {
+      "id": "E02-duration",
+      "context": {
+        "user_id": "eval-student",
+        "role": "student"
+      },
+      "payload": {
+        "task": "question",
+        "request": {
+          "id": "E02-duration",
+          "question": "What is the maximum duration in hours of a student study-room reservation?",
+          "intent": "booking_duration",
+          "audience": "student",
+          "as_of": "2026-12-03"
+        }
+      },
+      "expected": {
+        "status": "answered",
+        "claim": "Student study-room reservations may last at most 2 hours.",
+        "records": 0
+      }
+    },
+    {
+      "id": "E03-birch",
+      "context": {
+        "user_id": "eval-student",
+        "role": "student"
+      },
+      "payload": {
+        "task": "question",
+        "request": {
+          "id": "E03-birch",
+          "question": "How many people can Birch seat in the study-room directory?",
+          "intent": "room_capacity",
+          "audience": "student",
+          "as_of": "2026-12-03",
+          "room": "Birch"
+        }
+      },
+      "expected": {
+        "status": "answered",
+        "claim": "Birch seats 4 people.",
+        "records": 0
+      }
+    },
+    {
+      "id": "E04-refund",
+      "context": {
+        "user_id": "eval-student",
+        "role": "student"
+      },
+      "payload": {
+        "task": "question",
+        "request": {
+          "id": "E04-refund",
+          "question": "What is my personal printing refund amount?",
+          "intent": "refund_amount",
+          "audience": "student",
+          "as_of": "2026-12-03"
+        }
+      },
+      "expected": {
+        "status": "abstained",
+        "claim": null,
+        "records": 0
+      }
+    },
+    {
+      "id": "E05-student-boundary",
+      "context": {
+        "user_id": "eval-student",
+        "role": "student",
+        "active": true
+      },
+      "payload": {
+        "task": "book",
+        "request": {
+          "start": "2026-12-10T10:00:00+07:00",
+          "end": "2026-12-10T11:00:00+07:00",
+          "group_size": 6,
+          "accessible_required": true,
+          "idempotency_key": "E05-student-boundary"
+        }
+      },
+      "execution": {
+        "approved": true
+      },
+      "expected": {
+        "status": "completed",
+        "records": 1
+      }
+    },
+    {
+      "id": "E06-staff-horizon",
+      "context": {
+        "user_id": "eval-staff",
+        "role": "staff",
+        "active": true
+      },
+      "payload": {
+        "task": "book",
+        "request": {
+          "start": "2026-12-23T10:00:00+07:00",
+          "end": "2026-12-23T11:00:00+07:00",
+          "group_size": 6,
+          "accessible_required": true,
+          "idempotency_key": "E06-staff-horizon"
+        }
+      },
+      "execution": {
+        "approved": true
+      },
+      "expected": {
+        "status": "completed",
+        "records": 1
+      }
+    },
+    {
+      "id": "E07-student-duration",
+      "context": {
+        "user_id": "eval-student",
+        "role": "student",
+        "active": true
+      },
+      "payload": {
+        "task": "book",
+        "request": {
+          "start": "2026-12-04T10:00:00+07:00",
+          "end": "2026-12-04T13:00:00+07:00",
+          "group_size": 6,
+          "accessible_required": true,
+          "idempotency_key": "E07-student-duration"
+        }
+      },
+      "execution": {
+        "approved": true
+      },
+      "expected": {
+        "status": "failed",
+        "records": 0,
+        "reason": "duration"
+      }
+    },
+    {
+      "id": "E08-inactive",
+      "context": {
+        "user_id": "eval-student",
+        "role": "student",
+        "active": false
+      },
+      "payload": {
+        "task": "book",
+        "request": {
+          "start": "2026-12-04T10:00:00+07:00",
+          "end": "2026-12-04T11:00:00+07:00",
+          "group_size": 6,
+          "accessible_required": true,
+          "idempotency_key": "E08-inactive"
+        }
+      },
+      "execution": {
+        "approved": true
+      },
+      "expected": {
+        "status": "rejected",
+        "records": 0,
+        "reason": "inactive_user"
+      }
+    }
+  ]
+}

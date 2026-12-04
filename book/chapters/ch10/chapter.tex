@@ -1,0 +1,21 @@
+\chapter{Improving Retrieval and Evidence Use}
+\label{chap:ch10}
+\chapterquote{A wise man, therefore, proportions his belief to the evidence.}{David Hume, \emph{An Enquiry Concerning Human Understanding} (1748)}
+\begin{learning}
+You will diagnose why a baseline misses needed evidence and choose an intervention that targets that failure. You will compare query expansion, decomposition, reranking, diversity, compression, and context ordering; trace a bounded follow-up search; and distinguish text retrieval from structured lookup. You will also design an ablation that measures what an improvement actually changes, including cases where it makes a result worse.
+\end{learning}
+A student asks whether an accessible room can accommodate six people, what booking limits apply, and whether the library will be open during a visit on 24 December. No single paragraph answers all three questions. A directory supplies room attributes, a policy supplies booking conditions, and a dated notice changes ordinary library hours. Retrieving three passages about rooms is not equivalent to retrieving these three kinds of evidence.
+
+Chapter~\ref{chap:ch09} established a working evidence path. This chapter changes that path carefully. We begin with an observed failure, propose a mechanism that could address it, and compare the changed system with the baseline. The objective is an answer supported by the right evidence, not a pipeline containing the greatest number of techniques.
+
+The lab reuses the synthetic campus corpus and introduces eight authored development requests. It compares evidence selection under a fixed budget; it does not evaluate a language model. This lets us inspect why a paraphrase expansion helps one request, why diversity changes another, and why an overly strict diversity rule removes necessary information.
+\input{book/chapters/ch10/01-diagnosis}
+\input{book/chapters/ch10/02-rewriting}
+\input{book/chapters/ch10/03-decomposition}
+\input{book/chapters/ch10/04-diversity}
+\input{book/chapters/ch10/05-compression}
+\input{book/chapters/ch10/06-adaptive}
+\input{book/chapters/ch10/07-structured}
+\input{book/chapters/ch10/08-long-context}
+\input{book/chapters/ch10/09-experiments}
+\input{book/chapters/ch10/10-exercises}

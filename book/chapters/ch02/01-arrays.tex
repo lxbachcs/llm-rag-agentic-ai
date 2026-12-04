@@ -1,0 +1,66 @@
+\section{Numbers, vectors, matrices, and shapes}
+\label{sec:ch02:arrays}
+\index{vector}\index{matrix}\index{tensor shape}
+A \emph{scalar} is a single number. A \emph{vector} is an ordered collection of numbers, and a \emph{matrix} arranges numbers in rows and columns. In this book, $\R$ denotes the real numbers. The notation $\vect{x}\in\R^d$ says that $\vect{x}$ has $d$ real entries. The notation $X\in\R^{n\times d}$ says that $X$ has $n$ rows and $d$ columns.
+
+The shape of an array is part of its meaning. If each row of $X$ represents one example and each column represents a feature, then $X_{ij}$ is feature $j$ of example $i$. Exchanging the rows and columns changes which operations are appropriate. Writing shapes beside equations is one of the simplest ways to catch implementation mistakes before running code.
+
+Suppose we describe a request using two synthetic features: the count of words related to opening hours and the count of words related to reservations. A request might have feature vector $\vect{x}=(2,1)^\mathsf T$. The superscript $\mathsf T$ denotes transpose: here it turns a row-style list into a column vector. The numbers are a deliberately simple representation, not a claim that two counts can understand language.
+
+A vector's entries depend on an agreed coordinate system. If the first feature means hours and the second means reservations during training, swapping them at inference changes the input meaning. The shape remains valid, so a shape check alone will not find the mistake. Correct computation requires both compatible dimensions and consistent semantics.
+
+\subsection{Summation and weighted combinations}
+The notation $\sum_{j=1}^{d} a_j$ means $a_1+\cdots+a_d$. A linear score combines features with weights:
+\[
+z=\sum_{j=1}^{d}w_jx_j+b=\vect{w}^{\mathsf T}\vect{x}+b.
+\]
+The weights $w_j$ determine how each coordinate contributes, and the scalar $b$ is a bias or intercept. A positive weight increases the score as its feature increases, holding other features fixed. A negative weight decreases it. The score can be any real number; it is not yet a probability.
+
+\begin{example}[A two-feature score]
+Let $\vect{x}=(2,1)^\mathsf T$, $\vect{w}=(0.5,-1)^\mathsf T$, and $b=0.2$. Then
+\[
+z=0.5(2)+(-1)(1)+0.2=0.2.
+\]
+If the second feature increases to two, the score becomes $-0.8$. This local calculation explains the weight's role in this representation. It does not imply that the second word category always has a negative causal effect on the real task.
+\end{example}
+
+The distinction between a feature's numerical influence and a real-world cause will matter when interpreting models. Changing a coordinate inside a representation is not necessarily a realistic intervention on a student's request. A feature may correlate with other features, and the model may be used outside the conditions on which its weights were learned.
+
+\subsection{Matrix multiplication}
+If $A\in\R^{m\times d}$ and $B\in\R^{d\times k}$, the product $AB$ has shape $m\times k$. Its entry in row $i$ and column $j$ is
+\[
+(AB)_{ij}=\sum_{r=1}^{d}A_{ir}B_{rj}.
+\]
+The inner dimension $d$ must match. Each output entry is the dot product of one row of $A$ and one column of $B$. Matrix multiplication is not the same as multiplying corresponding entries. It also generally does not commute: $AB$ and $BA$ may differ or one may not even be defined.
+
+\begin{example}[Three examples, three class scores]
+\label{ex:ch02:matrix}
+Let a batch of three two-feature examples and a weight matrix be
+\[
+X=\begin{bmatrix}1&2\\-1&0\\0&1\end{bmatrix},\qquad
+W=\begin{bmatrix}1&-1&0\\0&1&2\end{bmatrix}.
+\]
+The product is
+\[
+XW=\begin{bmatrix}1&1&4\\-1&1&0\\0&1&2\end{bmatrix}.
+\]
+For example, its first-row, third-column entry is $1(0)+2(2)=4$. Adding the bias row $\vect{b}^{\mathsf T}=(0,0,1)$ to every row gives
+\[
+Z=XW+\vect{1}\vect{b}^{\mathsf T}
+=\begin{bmatrix}1&1&5\\-1&1&1\\0&1&3\end{bmatrix},
+\]
+where $\vect{1}$ is a three-entry column of ones. The result contains one score per example and class.
+\end{example}
+
+Software often performs the repeated bias addition by \emph{broadcasting}, automatically expanding an array along compatible dimensions. That convenience can also hide errors. Adding a length-three vector to a $3\times3$ array may be interpreted along a particular axis even when the programmer intended the other one. State which axis represents classes and test a case where the batch size differs from the class count.
+
+\subsection{Transpose and batches}
+For a matrix, transpose exchanges rows and columns: $(X^\mathsf T)_{ij}=X_{ji}$. If $X$ is $n\times d$, then $X^\mathsf T$ is $d\times n$. The identity $(AB)^\mathsf T=B^\mathsf T A^\mathsf T$ reverses the order of multiplication. You can verify it by writing the summation for one entry of each side.
+
+In neural-network code, an array may have more than two dimensions. A batch of $B$ sequences, each padded to $T$ positions with $d$ features, has shape $B\times T\times d$. We call such a multidimensional array a \emph{tensor} in the computational sense. Its axes still need meanings. An operation that sums across tokens is different from one that sums across examples.
+
+This book uses sequence rows when presenting attention: a single sequence representation is $H\in\R^{T\times d}$. Individual vectors may be written as columns for algebra, so the corresponding row in $H$ is their transpose. The convention is not uniquely correct, but consistency is essential. If you consult another source with the opposite convention, translate shapes before comparing formulas.
+
+\begin{checkpoint}
+If $X$ has shape $7\times4$ and $W$ has shape $4\times3$, what shape does $XW$ have? It is $7\times3$. If someone labels its rows as classes, the dimensions are compatible but the stated meaning is wrong.
+\end{checkpoint}

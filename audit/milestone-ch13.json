@@ -1,0 +1,87 @@
+{
+  "milestone": "Chapters 1\u201313 first draft",
+  "complete_book": false,
+  "chapters": 13,
+  "active_parts": [
+    "Large Language Models",
+    "Retrieval-Augmented Generation",
+    "Agentic AI"
+  ],
+  "exercises": 260,
+  "reference_documents": 30,
+  "tests_passed": 51,
+  "chapter_labs": 13,
+  "chapter13_lab": {
+    "real_model_or_multi_agent_experiment": false,
+    "cases": {
+      "normal": {
+        "state": "completed",
+        "steps": 8,
+        "tool_calls": 3,
+        "student_reservations": 1
+      },
+      "conflict_repaired": {
+        "state": "completed",
+        "steps": 12,
+        "tool_calls": 5,
+        "student_reservations": 1
+      },
+      "repair_disabled": {
+        "state": "failed",
+        "steps": 6,
+        "tool_calls": 2,
+        "student_reservations": 0
+      },
+      "budget_during_repair": {
+        "state": "stopped",
+        "steps": 8,
+        "tool_calls": 3,
+        "student_reservations": 0
+      }
+    },
+    "voting": {
+      "individual": 0.7,
+      "independent_majority": 0.7839999999999999,
+      "mixture_majority": 0.742,
+      "pairwise_correlation": 0.5,
+      "mean_effective_sample_size": 1.5
+    },
+    "assigned_duration_example": {
+      "durations": {
+        "policy": 2,
+        "requirements": 1,
+        "availability": 2,
+        "select": 1,
+        "approve": 3,
+        "reserve": 2,
+        "verify": 1,
+        "brief": 1
+      },
+      "total_work": 13,
+      "critical_path": 12,
+      "finish": {
+        "policy": 2,
+        "requirements": 1,
+        "availability": 4,
+        "select": 5,
+        "approve": 8,
+        "reserve": 10,
+        "verify": 11,
+        "brief": 12
+      },
+      "unit": "hypothetical time units; not measurements"
+    }
+  },
+  "pdfs": [
+    {
+      "path": "output/pdf/llm-rag-agentic-ai.pdf",
+      "pages": 340,
+      "sha256": "957ec18a3b1570a1eea7fd5f056b6bb7ac8c2efaf941308c77e92a530e6ce3f1"
+    },
+    {
+      "path": "output/pdf/companion-solutions.pdf",
+      "pages": 41,
+      "sha256": "b69c50fc5a896aa8e61ebcba1cc9bd405b37850a567203bb003fb4d948515b2d"
+    }
+  ]
+}

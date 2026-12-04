@@ -1,0 +1,92 @@
+\section{Laboratory: compare geometry, search, and fusion}
+Run:
+\begin{lstlisting}
+.venv/bin/python code/ch08_dense.py
+\end{lstlisting}
+The file \texttt{data/ch08\_vectors.json} contains six short texts, their authored vectors, and the authored query vector. The script normalizes rows, computes exact cosine scores, runs Chapter~\ref{chap:ch07}'s lexical scorer on the same texts, and fuses the resulting lists. It also evaluates the contrastive-loss example and the separate four-node graph trace. Results are written to \texttt{audit/ch08-dense.json}.
+
+First, reproduce the exact top three V1, V2, V6, with cosine scores approximately 0.99504, 0.97619, and 0.8. Check the row-to-ID mapping before comparing ranks. Permuting vector rows without permuting IDs should fail a deliberately constructed mapping test even though the score computation remains numerically valid.
+
+Second, verify the normalized-distance identity for all six vectors. The recorded reference run's largest discrepancy is about $2.9\times10^{-16}$, well below $10^{-12}$. Try a zero vector and confirm that normalization rejects it. Then compare dot product and cosine on an example with unequal norms; a different ranking can be expected rather than a bug.
+
+Third, inspect the contrastive probabilities for scores $(2,1,0)$ with the first candidate positive. The loss is approximately 0.407606. Perturb one score and compare a central-difference derivative with the analytic gradient. This verifies the score-level loss; it does not train the text encoders needed for real dense retrieval.
+
+Fourth, trace the graph search with one and three expansions. Record which nodes are discovered, which are expanded, how many distances are evaluated, and which result is returned. The broader traversal recovers D by visiting B even though B is farther from the query than the start. This is an illustrative best-first search, not a substitute for the construction and search procedures of HNSW.
+
+Fifth, inspect the rank-fusion counterexample. Lexical retrieval finds V1 and V6; dense retrieval's top three add V2. Fusion at $c=10$ orders V1, V6, V2. If V1 and V2 are the declared relevant items, the dense top two have higher relevance recall than the fused top two. Explain the result from the rank contributions instead of assuming that the combined method must be superior.
+
+For an extension, change only one component: the vector assignment, metric, candidate depth, fusion constant, or declared relevance labels. Predict which reported quantities should change. A label change affects relevance evaluation without changing vector scores; a metric change affects search without changing the text; a candidate-depth change can affect fusion even when each individual ranking order is unchanged.
+
+A lab report should separate three claims: the numerical implementation is correct for the supplied vectors, the search procedure approximates an exact metric to some measured degree, and the representation retrieves useful evidence. The first two can be studied with these fixtures. The third needs a real encoder, a representative corpus, and held-out relevance judgments.
+
+\section{Exercises}
+Use the chapter's stated scoring and tie conventions. Synthetic vectors and hypothetical resource counts are not measurements of a commercial service.
+
+\begin{exercise}[Foundations: compatible representations]\label{ex:ch08:e01}
+Two encoders each output 768 numbers. Why is that insufficient to mix one encoder's query vectors with the other's document vectors? List four representation choices that should be recorded with an index.
+\end{exercise}
+\begin{exercise}[Application: dual and cross encoders]\label{ex:ch08:e02}
+Explain which computations can be precomputed in a dual encoder and which depend on the current query in a cross encoder. For 100,000 passages and a fifty-candidate reranking stage, compare the number of query--passage pair evaluations in exhaustive cross encoding and candidate-only cross encoding. Do not infer a wall-time ratio without further assumptions.
+\end{exercise}
+\begin{exercise}[Calculation: contrastive loss]\label{ex:ch08:e03}
+For candidate scores $(\log4,\log2,0)$ and temperature one, with the first candidate positive, calculate probabilities, loss, and gradients with respect to the three scores. Verify that the gradients sum to zero.
+\end{exercise}
+\begin{exercise}[Calculation: a harder negative set]\label{ex:ch08:e04}
+Start with positive score two and negatives one and zero at temperature one. Add another negative with score two. Express the new positive probability and loss, and compare with the original loss. What if the added passage is actually relevant?
+\end{exercise}
+\begin{exercise}[Calculation: in-batch labels]\label{ex:ch08:e05}
+A batch contains eight query--passage pairs with diagonal positives. How many pair scores, positive entries, and off-diagonal negative candidates are formed? Give a case where an off-diagonal entry should not be labeled negative.
+\end{exercise}
+\begin{exercise}[Application: multiple positives]\label{ex:ch08:e06}
+A candidate distribution assigns probabilities $(0.7,0.1,0.2)$, with the first two candidates positive. Calculate the negative log of their total probability mass. Explain why this objective does not require equal probability on the two positives or retrieval of two distinct evidence facts.
+\end{exercise}
+\begin{exercise}[Calculation: metric disagreement]\label{ex:ch08:e07}
+For $q=(1,0)$, $a=(1,1)$, and $b=(3,0)$, calculate dot products, cosine similarities, and squared Euclidean distances. Identify the preferred candidate under each rule and explain the role of norm.
+\end{exercise}
+\begin{exercise}[Derivation: unit-vector identity]\label{ex:ch08:e08}
+Derive $\|u-v\|^2=2-2u^\mathsf Tv$ for unit vectors. Verify it for normalized $(3,4)$ and $(4,3)$. State why it does not justify arbitrary normalization of a model trained for unnormalized dot-product retrieval.
+\end{exercise}
+\begin{exercise}[Diagnosis: valid numbers, wrong source]\label{ex:ch08:e09}
+A vector matrix is reordered during serialization, but its document-ID list is not. Explain why dimension and finite-value checks can pass while retrieval is wrong. Propose a fixture that detects the error.
+\end{exercise}
+\begin{exercise}[Calculation: exact cosine search]\label{ex:ch08:e10}
+Calculate V2's cosine with query $(1,0,0)$ and compare it with V6's score. How would multiplying V2's vector by ten affect cosine and dot product? Explain what remains unchanged and what changes.
+\end{exercise}
+\begin{exercise}[Trace: graph navigation]\label{ex:ch08:e11}
+Trace the A--B--C--D graph from A for one, two, and three expansions under the lab's best-first rule. Give the best discovered node and number of distance evaluations after each budget. Contrast the result with a rule that moves only to a strictly closer neighbor.
+\end{exercise}
+\begin{exercise}[Calculation: two recall definitions]\label{ex:ch08:e12}
+Exact top three are A, B, C; approximate top three are A, D, E; and the only relevant documents are A and D. Compute ANN recall at three and relevance recall at three. Explain why high agreement with exact neighbors would not itself certify relevance.
+\end{exercise}
+\begin{exercise}[Bound: candidate recall]\label{ex:ch08:e13}
+Five documents are relevant, but a candidate generator returns only three of them among twenty candidates. What is the maximum possible final recall for a reranker that only selects from those candidates? How could the pipeline exceed that bound without violating the argument?
+\end{exercise}
+\begin{exercise}[Calculation: reciprocal rank fusion]\label{ex:ch08:e14}
+Fuse lists A,B,C and C,A,D using $c=10$. Calculate every score and the final order. State the treatment of absent items and duplicate IDs within one list.
+\end{exercise}
+\begin{exercise}[Application: fusion can hurt]\label{ex:ch08:e15}
+Use the lab's V1,V6 lexical list and V1,V2,V6 dense list. Calculate the fusion scores at $c=10$ and compare relevance recall at two when only V1 and V2 are relevant. What extra evaluation would be needed before generalizing the result?
+\end{exercise}
+\begin{exercise}[Calculation: score-scale dependence]\label{ex:ch08:e16}
+Two documents have lexical scores $(2,1)$ and dense scores $(0.1,0.9)$. Rank them by an unweighted sum. Then multiply lexical scores by 0.1 and repeat. Explain why each component's ranking is unchanged while the combined ranking changes.
+\end{exercise}
+\begin{exercise}[Calculation: raw vector storage]\label{ex:ch08:e17}
+Estimate raw storage for two million vectors, width 384, at two bytes per coordinate. Express the result in decimal GB and approximate GiB. Name four additional storage contributors excluded from that number.
+\end{exercise}
+\begin{exercise}[Calculation: quantization error]\label{ex:ch08:e18}
+Round $(0.12,0.49,0.91)$ to the nearest multiple of 0.25. For query $q=(1,2,-1)$, calculate the original and rounded dot products and their difference. Explain why a small score gap between candidates can make a ranking sensitive to this error.
+\end{exercise}
+\begin{exercise}[Design: index migration]\label{ex:ch08:e19}
+Design an update from encoder A to encoder B while preserving a working service and a rollback path. Include source versions, document-ID mapping, query routing, eligibility metadata, and a comparison against exact search. Why is a successful file load insufficient?
+\end{exercise}
+\begin{exercise}[Challenge: isolate three error sources]\label{ex:ch08:e20}
+Propose an experiment that separates representation error, approximate-index error, and reranking error. Specify the fixed corpus, relevance labels, exact baseline, approximate-search comparison, candidate depth, and final task metrics. Include one reason a latency improvement might not improve total application latency much.
+\end{exercise}
+
+\section{Reading notes}
+The DPR paper~\cite{dpr} develops separately encoded query and passage representations with contrastive training. Sentence-BERT~\cite{sbert} supplies a complementary account of sentence representations and efficient comparison. The HNSW paper~\cite{hnsw} specifies the actual hierarchical construction and search procedures, which are richer than our illustrative graph traversal. The rank-fusion paper~\cite{rrf} defines a combination based on positions, and BEIR~\cite{beir} motivates heterogeneous retrieval evaluation. Read their empirical claims within their stated tasks and configurations.
+
+\section{Summary}
+Dense retrieval learns a representation in which useful query--passage pairs should score highly. The training labels, metric, normalization, and input conventions define that representation. Exact search establishes a numerical reference; approximate indexes trade work for agreement with it. Neither numerical agreement nor vector proximity establishes factual support.
+
+Reranking and hybrid fusion can exploit complementary signals but remain limited by candidates and evaluation. Versioned sources, encoders, metadata, and identifier mappings keep the index interpretable. The next chapter combines these retrieval ideas with ingestion, evidence assembly, citations, and a complete offline RAG pipeline.

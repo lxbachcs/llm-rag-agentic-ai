@@ -1,0 +1,13 @@
+{
+  "description":"Hand-authored three-dimensional vectors for mechanics only; no trained encoder.",
+  "query":"renew loan",
+  "query_vector":[1,0,0],
+  "documents":[
+    {"id":"V1","text":"renew a library loan before its due date","vector":[1,0.1,0]},
+    {"id":"V2","text":"extend a borrowing period using the account portal","vector":[0.9,0.2,0]},
+    {"id":"V3","text":"reserve a group study room","vector":[0.1,1,0]},
+    {"id":"V4","text":"ENG-101 laboratory safety instructions","vector":[0.1,0.1,1]},
+    {"id":"V5","text":"replace a lost student identity card","vector":[0.2,0.1,0.8]},
+    {"id":"V6","text":"equipment loan rules for classroom projectors","vector":[0.8,0.6,0]}
+  ]
+}

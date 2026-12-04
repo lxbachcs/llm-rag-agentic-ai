@@ -1,0 +1,100 @@
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[paperwidth=7.5in,paperheight=9.25in,margin=0.8in,headheight=14pt,headsep=0.18in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,bm,mathtools}
+\usepackage{microtype,graphicx,xcolor,booktabs,array,longtable,tabularx}
+\usepackage{enumitem,listings,fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,shapes.geometric}
+\usepackage[numbers,sort&compress]{natbib}
+\setlength{\bibsep}{4pt}
+\usepackage{makeidx}
+\makeindex
+\renewcommand{\indexspace}{\par\vskip 8pt plus 2pt minus 1pt\relax}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!40!black,citecolor=green!30!black,urlcolor=blue!50!black]{hyperref}
+\hypersetup{pdftitle={Introduction to Large Language Models, RAG, and Agentic AI}}
+\setcounter{tocdepth}{1}
+\setcounter{secnumdepth}{2}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{0.1em}
+\setlist{itemsep=0.2em,topsep=0.4em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter. #1}{}}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[chapter]
+\newtheorem{example}{Example}[chapter]
+\newtheorem{exercise}{Exercise}[chapter]
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}[chapter]
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+\newenvironment{learning}{\begin{quote}\small\textbf{Learning goals.}\ }{\end{quote}}
+\newenvironment{pitfall}{\begin{quote}\textbf{A common mistake.}\ }{\end{quote}}
+\newenvironment{checkpoint}{\begin{quote}\textbf{Pause and reason.}\ }{\end{quote}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\softmax}{\operatorname{softmax}}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\vect}[1]{\bm{#1}}
+\newcommand{\answer}[2]{\par\medskip\noindent\textbf{Exercise #1.}\ #2\par}
+\lstset{language=Python,basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,showstringspaces=false,breaklines=true,frame=single,framerule=0.3pt,rulecolor=\color{black!25},backgroundcolor=\color{black!2},keywordstyle=\bfseries\color{blue!40!black},commentstyle=\itshape\color{black!60},tabsize=4,aboveskip=0.7em,belowskip=0.7em}
+% Figure palette: muted, print-friendly hues shared with code/figstyle.py.
+\definecolor{figInk}{HTML}{2B2F36}
+\definecolor{figMuted}{HTML}{6B7079}
+\definecolor{figBlue}{HTML}{3B5B7E}\definecolor{figBlueL}{HTML}{E3EAF2}
+\definecolor{figTeal}{HTML}{3F7F73}\definecolor{figTealL}{HTML}{E1EFEB}
+\definecolor{figOchre}{HTML}{B5832F}\definecolor{figOchreL}{HTML}{F6ECD8}
+\definecolor{figBrick}{HTML}{A44A3F}\definecolor{figBrickL}{HTML}{F4E1DD}
+\definecolor{figPlum}{HTML}{6C5B7B}\definecolor{figPlumL}{HTML}{ECE7F0}
+\definecolor{figGray}{HTML}{9AA0A8}\definecolor{figGrayL}{HTML}{F1F2F4}
+\tikzset{
+  box/.style={draw=figInk!55,fill=white,rounded corners=3pt,line width=0.6pt,align=center,
+    minimum height=0.85cm,inner sep=4pt,font=\small,text=figInk},
+  % Roles: who supplies or decides what in a diagram.
+  inbox/.style={box,draw=figBlue,fill=figBlueL},          % requests, inputs, sources
+  modelbox/.style={box,draw=figPlum,fill=figPlumL},       % learned components, proposals
+  checkbox/.style={box,draw=figTeal,fill=figTealL},       % trusted checks and control
+  databox/.style={box,draw=figOchre,fill=figOchreL},      % evidence, documents, records
+  riskbox/.style={box,draw=figBrick,fill=figBrickL},      % untrusted input, failures
+  outbox/.style={box,draw=figInk!80,fill=figGrayL,line width=0.8pt}, % results reported
+  flow/.style={-{Stealth[length=2.3mm,width=1.7mm]},line width=0.75pt,draw=figInk!80},
+  softflow/.style={flow,draw=figMuted,dashed},
+  riskflow/.style={flow,draw=figBrick},
+  goodflow/.style={flow,draw=figTeal},
+  lbl/.style={font=\scriptsize\itshape,text=figInk!85,fill=white,inner sep=1.5pt},
+  zone/.style={draw=figGray,dashed,rounded corners=6pt,line width=0.6pt,inner sep=7pt},
+  zonelabel/.style={font=\scriptsize\bfseries,text=figMuted},
+  tok/.style={draw=figBlue,fill=figBlueL,rounded corners=1.5pt,line width=0.5pt,
+    minimum height=0.55cm,minimum width=0.42cm,inner sep=2pt,font=\ttfamily\small,text=figInk},
+  newtok/.style={tok,draw=figOchre,fill=figOchreL,line width=0.8pt},
+}
+\usetikzlibrary{backgrounds,chains,decorations.pathreplacing,matrix}
+\raggedbottom
+
+% Substantive part openers provide the user's requested three-part navigation.
+\newcommand{\bookpart}[1]{%
+  \clearpage\refstepcounter{part}\phantomsection
+  \addcontentsline{toc}{part}{\texorpdfstring{\thepart\quad #1}{\thepart\space #1}}%
+  \markboth{#1}{#1}\thispagestyle{plain}
+  \vspace*{0.5cm}{\Large\bfseries Part \thepart\par}
+  \vspace{0.35cm}{\Huge\bfseries #1\par}\vspace{0.8cm}}
+
+% Chapter epigraph: quote, then attribution (author and source).
+\newcommand{\chapterquote}[2]{%
+  \par\vspace*{-0.4em}%
+  \begin{flushright}\begin{minipage}{0.7\linewidth}\raggedleft
+  {\small\itshape\color{figInk!85}#1\par}\vspace{4pt}%
+  {\color{figGray}\rule{2.2cm}{0.4pt}}\par\vspace{2pt}%
+  {\footnotesize\color{figMuted}#2\par}%
+  \end{minipage}\end{flushright}\vspace{0.6em}}
+
+% Public companion repository (code, data, figure sources, tests).
+\newcommand{\repourl}{\url{https://github.com/lxbachcs/llm-rag-agentic-ai}}

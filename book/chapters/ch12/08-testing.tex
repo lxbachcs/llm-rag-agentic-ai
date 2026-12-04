@@ -1,0 +1,44 @@
+\section{Test the trace and the environment}
+\index{agent!evaluation}
+Chapter~\ref{chap:ch11} emphasized that a metric needs a task contract. Tool-using systems make this especially concrete. A polished final sentence can accompany an unauthorized write, a duplicate booking, or no write at all. Tests should inspect the action trace, service state, receipts, and reported status together.
+
+Begin with invariants that express meaningful properties. A fresh accepted reservation must have a trusted active owner, fit the room and interval constraints, and have a matching grant. Two active reservations for one room must not overlap. Repeating one committed operation under the same caller and key must not create another record. A controller must not claim verified completion without receiving a matching current record.
+
+These invariants have different scopes. Some belong to the service regardless of the caller's policy. Others belong to the controller's reporting behavior. Testing only the controller's ordinary path leaves the service exposed to a different or faulty client. Testing only the service leaves room for a controller that misinterprets correct results.
+
+\subsection{Use boundary cases with a reason}
+The tests in \path{tests/test_agent_control.py} exercise several boundaries. Schema tests reject an extra owner field, a Boolean group size, a string accessibility flag, duplicate JSON keys, and an invalid tool-name type. Approval tests change the user or approved payload, advance the simulated clock to expiration, and try an inactive account. Each rejected attempt is checked against the absence of unintended reservations.
+
+Scheduling tests cover overlapping and adjacent intervals, room capacity, duration and advance-window limits, and the student's two-future-reservation quota. A concurrency test starts competing writes in separate local threads and checks one accepted reservation. The test asserts the invariant, not a particular scheduling order.
+
+Idempotency tests replay a matching operation without a fresh grant, reject a changed payload under the same key, and compare an old receipt with status after cancellation. Visibility checks prevent a different user from retrieving the reservation or operation receipt. Controller tests cover both fault locations, absent approval, budgets zero through two, and a cancellation between write and verification. Additional tests isolate accessibility rejection and the exact one-hour cancellation boundary.
+
+The purpose is not to reproduce every line of the implementation in test assertions. It is to challenge the distinctions on which the design relies. For example, the cancellation/replay case exposes a mistake that an ordinary successful retry test would miss: equating a historical receipt with current active status.
+
+\subsection{Fault injection makes ambiguity reproducible}
+A fault test needs a precise location. ``The booking failed'' is too vague. Did parsing reject the proposal? Did the service reject a precondition? Did the transport stop before dispatch? Did it hide a result after the mutation? Different locations demand different expected states.
+
+The fixture transport counts calls and injects a failure on a chosen call before or after dispatch. It does not simulate actual network delay, distributed consistency, or packet retransmission. Its purpose is to create two distinguishable environment histories that produce the same unknown-outcome observation at the controller. The controller's recovery behavior can then be tested deterministically.
+
+\begin{example}[A misleading test oracle]
+A test injects an unknown outcome on the second call and checks only that the final message does not contain ``verified.'' The test passes even if the controller creates two reservations while recovering. A stronger oracle checks the number of reservations, operation records, matching IDs, call sequence, and terminal state. Message correctness is one dimension of the result.
+\end{example}
+
+\subsection{Evaluate state differences, not just totals}
+Let $E_0$ and $E_1$ be snapshots before and after a run. Inspecting the difference $\Delta E$ helps identify unexpected effects. For an ordinary successful fixture, the expected reservation difference is one active record matching the request. For an unapproved run, the expected reservation difference is empty. For the two-call fixture, the expected difference is still one record, while the controller's completion status is uncertain.
+
+Counts alone are insufficient. A system could create one reservation in the wrong room and still satisfy ``one new record.'' Check the relevant fields and ownership. Likewise, a duplicate detector based only on IDs can miss two different IDs for the same intended operation. Relate records to the operation key and receipt as well as to the requested interval.
+
+The simulator's public snapshot excludes approval tokens. This keeps the state report focused on reservation effects and operation count. More detailed authorization diagnostics can be recorded separately with appropriate access and retention rules. Logs should expose enough to diagnose failures without casually copying sensitive credentials or unrelated account data.
+
+\subsection{Separate service tests from model tests}
+The supplied tests do not measure an LLM's tool-selection accuracy. There is no learned model in the loop. They validate selected properties of the deterministic service/controller implementation on authored cases. This is useful evidence about those components, but it cannot support a claim that a language model reliably understands arbitrary booking requests.
+
+For a model-backed extension, freeze the service and add a separately defined interpretation test set: dates, missing fields, ambiguous room preferences, conflicting instructions, and requests outside the supported contract. Record the model's raw proposal, parser result, service outcome, and final report. A safe rejection is different from successful interpretation, and an accepted wrong intention is different from a service bug.
+
+Repeated model runs can also produce different proposals. Preserve the model revision, prompt, decoding settings, and random seed where applicable, while recognizing that not every service provides reproducible generation. Compare task completion, unauthorized-action attempts, actual unauthorized effects, duplicates, abstentions, and resource use separately. A single success percentage can hide an unacceptable side-effect pattern.
+
+\subsection{What the tests do not establish}
+The lab has no persistence, external account system, real approval UI, network service, physical room, or automatic check-in release. It supports the policy regime beginning in August 2026, not historical booking execution under earlier rules. It does not enforce opening hours or special-event exceptions, model every cancellation policy, or resolve arbitrary natural language. The cancellation cutoff and same-day interval rule are explicit simulator choices.
+
+Passing the tests therefore supports a bounded statement: these local scenarios satisfy their asserted contracts in the tested implementation. It does not establish deployment readiness or correctness for all inputs. The value of the exercise is that the contracts and missing capabilities are visible enough to extend deliberately.

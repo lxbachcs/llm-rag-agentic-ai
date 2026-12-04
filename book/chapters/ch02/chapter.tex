@@ -1,0 +1,19 @@
+\chapter{Mathematical and Learning Foundations}
+\label{chap:ch02}
+\chapterquote{The theory of probabilities is at bottom nothing but common sense reduced to calculus.}{Pierre-Simon Laplace, \emph{Essai philosophique sur les probabilit\'es} (1814), translated}
+\begin{learning}
+You will use vectors and matrices to describe a small predictor, calculate conditional probabilities and softmax outputs, derive log-loss gradients, and explain what a training update changes. You will also distinguish fitting from evaluation and recognize numerical computations that need more care than their algebraic formulas suggest.
+\end{learning}
+A model may contain a huge number of parameters, but many of its operations repeat a small set of ideas. A vector stores features. A matrix forms combinations of them. A probability distribution represents possible outcomes. A loss measures a prediction against an observed target. A gradient indicates a local direction in which the loss changes. Understanding these pieces on small examples makes a larger architecture easier to inspect.
+
+This chapter supplies the mathematics used throughout the book. Readers who have studied linear algebra, probability, and calculus can use the examples as a notation check. Readers meeting these topics for the first time should work through the calculations slowly. The aim is operational fluency with the stated assumptions, not a complete replacement for those subjects. The companion references provide more extensive development~\cite{mml,udl}.
+\input{book/chapters/ch02/01-arrays}
+\input{book/chapters/ch02/02-geometry}
+\input{book/chapters/ch02/03-probability}
+\input{book/chapters/ch02/04-softmax}
+\input{book/chapters/ch02/05-loss}
+\input{book/chapters/ch02/06-gradients}
+\input{book/chapters/ch02/07-optimization}
+\input{book/chapters/ch02/08-generalization}
+\input{book/chapters/ch02/09-numerics}
+\input{book/chapters/ch02/10-lab-exercises}

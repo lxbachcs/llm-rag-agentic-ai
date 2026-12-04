@@ -1,0 +1,54 @@
+\section{Exact vector search is the reference point}
+\index{exact vector search}\index{top-k retrieval}
+Before introducing approximation, compute the answer by exhaustive comparison. With $N$ passage vectors stored as rows of $P\in\R^{N\times d}$ and one query vector $q\in\R^d$, dot-product scores are
+\[
+s=Pq\in\R^N.
+\]
+For cosine search, normalize rows and the query first. Select the largest $k$ scores, resolving ties by a stated rule. Exact search supplies an oracle for evaluating the search approximation, though it is not an oracle for semantic relevance.
+
+\subsection{The authored vector collection}
+The lab contains six short records with the following vectors:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+ID & Topic & Authored vector\\
+\midrule
+V1 & renew a library loan & $(1,0.1,0)$\\
+V2 & extend a borrowing period & $(0.9,0.2,0)$\\
+V3 & reserve a study room & $(0.1,1,0)$\\
+V4 & ENG-101 safety & $(0.1,0.1,1)$\\
+V5 & replace an identity card & $(0.2,0.1,0.8)$\\
+V6 & classroom equipment loans & $(0.8,0.6,0)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The query ``renew loan'' is assigned $q=(1,0,0)$. These choices deliberately put V1 and V2 near the query and give V6 a moderately high score. They illustrate what a search algorithm does with vectors; they are not the output of a text encoder.
+
+Normalizing and scoring gives
+\[
+\begin{array}{c|rrrrrr}
+\text{ID}&\mathrm{V1}&\mathrm{V2}&\mathrm{V6}&\mathrm{V5}&\mathrm{V3}&\mathrm{V4}\\
+\hline
+\text{cosine}&0.99504&0.97619&0.80000&0.24077&0.09950&0.09901
+\end{array}
+\]
+up to rounding. The top three are V1, V2, and V6. A lexical query in the same lab returns V1 and V6 because V2 uses different words. The difference follows from the authored representations and text, not from demonstrated semantic learning.
+
+\subsection{Work and memory scale differently}
+One exhaustive dot-product query uses work proportional to $Nd$. Selecting top-$k$ need not fully sort all $N$ scores; a partial-selection algorithm or a bounded heap can reduce the ordering overhead. A simple full sort is acceptable for six documents but should not be mistaken for the only exact-search implementation.
+
+For a batch of $B$ queries, a matrix multiplication can compute many scores efficiently. It may also materialize a large $B\times N$ score matrix. Blocking over documents or queries can limit temporary memory while maintaining the best candidates seen so far. The final exact result should be the same up to numerical and tie conventions.
+
+\subsection{Keep an exact baseline when the corpus grows}
+Approximate methods are useful when exhaustive search is too costly for the workload. But exact search remains valuable on a sample of queries, a reduced corpus, or an offline evaluation pass. Without it, a missed relevant result could be blamed on the encoder when the index simply failed to return its own nearest neighbor.
+
+Measure the encoder and the index separately. First ask whether exact top-$k$ under the chosen representation retrieves relevant evidence. Then ask how closely the approximate index reproduces that exact top-$k$. A poor representation cannot be repaired by perfect nearest-neighbor search, and an excellent representation can be undermined by a low-recall index.
+
+\subsection{Filters define the eligible search space}
+If a user can access only some passages, exact top-$k$ should be defined over that eligible set. Searching globally and removing unauthorized items afterward can return fewer than $k$ results, even when valid candidates exist below the global cutoff. It can also expose content to downstream components before filtering if the pipeline is arranged incorrectly.
+
+A filtered exact baseline gives a fair reference for a filtered approximate search. Comparing approximate authorized results against an unfiltered exact list measures different problems. Preserve the date, audience, and permission conditions in both paths.
+
+\begin{checkpoint}
+For an exact-search result, inspect the query vector, normalization, score vector, eligibility mask, selected indices, and identifier mapping. This is the simplest place to establish a trustworthy reference before adding graph traversal or compression.
+\end{checkpoint}

@@ -1,0 +1,42 @@
+\section{Choosing the units of a sequence}
+\label{sec:ch03:segmentation}
+\index{tokenization}\index{vocabulary}\index{subword}
+A tokenizer maps text to a sequence of discrete units. A vocabulary assigns each unit an identifier. The model usually receives identifiers rather than the token strings themselves. A tokenizer can be deterministic even when the model later samples its output; these are separate stages.
+
+\begin{definition}[Tokenization and decoding]
+A tokenizer maps an input string to a finite token-ID sequence. A decoder maps a valid token-ID sequence back to text or bytes according to the tokenizer's rules. Whether decoding exactly reconstructs the original input depends on normalization, preprocessing, vocabulary coverage, and the encoding scheme.
+\end{definition}
+
+Do not assume reversibility merely because an interface has both encode and decode methods. A tokenizer that lowercases text cannot reconstruct the original capitalization without additional information. A tokenizer that maps every unknown word to one shared symbol cannot distinguish those words afterward. A byte-based tokenizer can preserve arbitrary input bytes if its implementation and allowed inputs provide the necessary coverage, but text decoding still needs a defined treatment of invalid byte sequences.
+
+\subsection{Word units}
+A simple tokenizer can split text on whitespace and punctuation. Word-level units are intuitive, and common words can be represented compactly. The difficulty is vocabulary coverage. New names, compounds, inflections, misspellings, and identifiers can produce a very large number of distinct strings. A fixed vocabulary must either grow or use an unknown-token mechanism.
+
+Whitespace is also not a universal definition of a word boundary. Languages and writing systems differ in their segmentation conventions. Even in English, contractions, hyphenated expressions, URLs, and programming tokens raise choices. A tokenizer that works adequately for a small exercise may need substantial revision for a multilingual application.
+
+\begin{example}[The unknown-token collision]
+A word vocabulary contains \code{room} and \code{available} but neither \code{E-02} nor \code{W-17}. If both identifiers map to \code{[UNK]}, then ``room E-02 available'' and ``room W-17 available'' become identical token sequences. The model cannot distinguish the rooms from those sequences alone. A downstream tool should receive the original validated identifier, not a guess reconstructed from the unknown token.
+\end{example}
+
+\subsection{Character and byte units}
+Character-level tokenization uses smaller units, often improving coverage with a smaller vocabulary. It makes sequences longer: a ten-letter word may occupy ten tokens instead of one. A model must learn how characters combine into words and larger patterns across more positions. What counts as a character still needs a precise definition, such as a Unicode code point.
+
+Byte-level tokenization starts with a finite alphabet of 256 byte values. It avoids a vocabulary gap at the byte level, but one visible character can occupy several tokens before any learned merges. A sequence model may then process different numbers of units for superficially similar strings. Byte coverage does not imply equal modeling quality across languages or domains.
+
+The tradeoff matters computationally. In standard full attention, processing a sequence of $T$ positions involves interactions between pairs of positions, and there are $T^2$ such pairs: doubling the length roughly quadruples that part of the work. Increasing $T$ can substantially increase work and memory even if the visible text length seems unchanged. Chapter 4 derives the relevant shapes and costs. Tokenization is therefore part of the resource design, not just a front-end convenience.
+
+\subsection{Subword units}
+Subword tokenizers learn or select units between characters and whole words. Frequent patterns can become single tokens, while less frequent strings are represented as sequences of smaller pieces. The pieces need not correspond to linguistic morphemes. A learned token may be a common word, suffix, punctuation pattern, or fragment that happened to be frequent in training data.
+
+Consider \code{book}, \code{booking}, and \code{booked}. A vocabulary containing \code{book}, \code{ing}, and \code{ed} can share structure among them. But a learned merge algorithm might instead produce \code{booki} during an intermediate stage. Such a unit can still be computationally useful even if it is not a meaningful word part. The objective that builds the vocabulary determines which fragments are preferred.
+
+Byte-pair encoding is one influential approach to constructing subword units. Other schemes use different scoring and segmentation rules. The important lesson is not to treat all subword tokenizers as the same algorithm. Their normalizers, boundary rules, training corpora, vocabulary sizes, and decoding behavior are part of the specification~\cite{slp}.
+
+\subsection{A count is tokenizer-specific}
+A word count, code-point count, byte count, and model-token count can all differ for the same text. This affects context limits, truncation, latency, and cost accounting. The only reliable way to know a model's token count is to use the tokenizer and serialization rules associated with that model and interface.
+
+\begin{example}[A hypothetical token-budget comparison]
+Suppose two tokenizers produce 180 and 300 tokens for the same policy passage. With a 3,600-token evidence budget and no additional overhead, they fit at most 20 and 12 copies of that passage, respectively. The ratio says something about these tokenizations on this passage. It does not show that the first tokenizer is universally better: a larger vocabulary can increase model parameters, and another domain may reverse the comparison.
+\end{example}
+
+Truncation should preserve task-relevant structure. Cutting a passage at a fixed token count can remove the exception after a general rule, separate a table header from its values, or break a quoted source identifier. A tokenizer tells us where token boundaries are; it does not decide which content is safe to discard. Later context assembly combines token counting with evidence selection.

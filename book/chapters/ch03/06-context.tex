@@ -1,0 +1,62 @@
+\section{Contextual and sentence representations}
+\label{sec:ch03:context}
+\index{contextual embedding}\index{pooling}\index{sentence embedding}\index{dual encoder}\index{cross encoder}
+An input embedding table returns the same vector whenever the same token ID is selected. The word \code{book} therefore begins with the same row in ``book a room'' and ``return a book,'' assuming the tokenizer assigns the same ID. Later model layers can transform that row using the surrounding sequence, producing different \emph{contextual representations} for the two occurrences.
+
+A contextual representation is a function of both a token position and its available context. We can write it abstractly as
+\[
+\vect{h}_i=f_\theta(x_1,\ldots,x_T,i).
+\]
+The exact permitted dependence is architecture-specific. A bidirectional encoder can use tokens on both sides. A causal decoder at position $i$ must not use future tokens when it is intended to predict them autoregressively. Chapter 4 explains how attention masks enforce these constraints within the computation.
+
+The distinction between input and contextual embeddings matters when inspecting models. Reading an embedding-table row tells us about a parameter associated with an ID. Reading a hidden state tells us about one occurrence after processing its context. Calling both simply ``the embedding of the word'' can conceal a substantial difference.
+
+\begin{figure}[htbp]
+\centering
+\input{book/figures/tikz/ch03-representations}
+\caption{A sequence of $T$ token IDs yields $T$ contextual states and, after pooling or selection, one fixed-size sequence vector. Cell shading is illustrative.}
+\label{fig:ch03:representations}
+\end{figure}
+
+Figure~\ref{fig:ch03:representations} separates three operations. Lookup converts IDs to initial vectors. Contextual layers exchange information subject to architectural constraints. Pooling or selection creates one vector for a larger unit. The final vector's usefulness depends on training and the pooling rule; it is not guaranteed by its fixed size.
+
+\subsection{Mean pooling and padding}
+A simple sentence representation is the mean of its token states:
+\[
+\vect{u}=\frac1T\sum_{i=1}^{T}\vect{h}_i.
+\]
+If a batch includes padding, use a binary mask $m_i$ with one for a real token and zero for padding:
+\begin{equation}
+\vect{u}=\frac{\sum_i m_i\vect{h}_i}{\sum_i m_i},
+\qquad \sum_i m_i>0.
+\label{eq:ch03:masked-mean}
+\end{equation}
+The denominator counts included positions. An all-padding input needs an explicit policy because the formula would divide by zero. Whether special tokens should be included is another model-specific choice.
+
+\begin{example}[A padded mean]
+Use the three vectors from Example~\ref{ex:ch03:lookup}: $(1,0)$, $(1,1)$, and $(0,1)$. Their mean is $(2/3,2/3)$. If two zero padding rows are appended and an unmasked mean is taken over five rows, the result becomes $(0.4,0.4)$. A mask restores the original mean.
+
+In this particular example, both means point in the same direction, so subsequent cosine normalization would hide the magnitude error. Dot products and downstream nonlinear layers can still change. A test that checks only cosine on this one case would miss the faulty pooling denominator.
+\end{example}
+
+Mean pooling over static token embeddings discards order because addition is commutative. The sequences ``students help tutors'' and ``tutors help students'' have the same multiset of tokens and therefore the same static mean. Contextual token states can already encode order before averaging, so the same conclusion does not automatically apply to mean pooling after a contextual model.
+
+\subsection{Other pooling choices}
+Max pooling takes the maximum value in each coordinate across selected positions. It can retain a strong feature that appears once, but it loses information about counts and locations. Selecting a designated classification token uses a state trained to aggregate sequence information under a particular objective. Selecting the final nonpadding token of a causal decoder uses a state that has access to the preceding sequence. None of these is universally best.
+
+The Sentence-BERT work is a primary example of training sentence representations with pooling and pair-based objectives so that they can be compared efficiently~\cite{sbert}. Its contribution is not merely that a mean can be computed. The training objective shapes the vector space so that the resulting comparisons are useful for the tasks studied. Taking an arbitrary pretrained model's hidden states and averaging them may produce a much weaker representation.
+
+The layer chosen for pooling can matter as well. Early layers and later layers perform different transformations, and the final hidden state may be optimized for a next-token objective rather than a sentence-similarity task. Treat layer selection, normalization, and pooling as part of the encoder configuration and evaluate them together.
+
+\subsection{Independent encoding and joint encoding}
+A \emph{dual encoder} processes a query and document separately, producing vectors $\vect{u}=f(q)$ and $\vect{v}=g(d)$. A similarity function then scores the pair. The encoders may share parameters or use different parameters, but their outputs must be trained or configured to be comparable. Document vectors can be precomputed, making retrieval over a large corpus practical.
+
+A \emph{cross encoder} processes the query and document together and produces a pair-specific score. Its computation can model detailed interactions between query and document tokens. Because the document representation now depends on the query, the full pair computation generally cannot be precomputed once for every future query.
+
+\begin{example}[Where the work occurs]
+Suppose a corpus has 1,000 documents. With a dual encoder, the documents can be encoded during indexing; each new query requires one query encoding and comparisons with stored vectors. With a cross encoder, scoring all 1,000 pairs requires joint processing for each pair, possibly batched. A common design retrieves a smaller candidate set first and cross-encodes only those candidates.
+
+This is a comparison of computation structure, not a universal latency ratio. Model sizes, document lengths, batching, hardware, and index search all affect actual cost.
+\end{example}
+
+The choice also changes what can be lost. A single fixed-size document vector must summarize information before seeing a particular query. A joint model can focus on the requested detail, but it still depends on its training and input limits. Later retrieval chapters compare these designs with explicit metrics and resource measurements.

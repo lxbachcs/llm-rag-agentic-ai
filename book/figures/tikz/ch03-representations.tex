@@ -1,0 +1,31 @@
+\begin{tikzpicture}[x=1cm,y=1cm,
+  cell/.style={draw=white,line width=0.6pt,minimum width=0.3cm,minimum height=0.3cm,inner sep=0pt},
+  capt/.style={font=\footnotesize,text=figInk,align=center},
+  dim/.style={font=\scriptsize,text=figMuted,align=center}]
+% token ids: a column of T=5 ids
+\foreach \i/\id in {0/17,1/402,2/9,3/251,4/88}{
+  \node[cell,draw=figBlue,fill=white,minimum width=0.75cm,font=\scriptsize\ttfamily,text=figBlue] at (0,-0.3*\i) {\id};}
+\node[capt,above] at (0,0.3) {Token IDs};
+\node[dim,below] at (0,-1.45) {length $T$};
+% embedding lookup T x d (d=6)
+\foreach \i in {0,...,4}{\foreach \j in {0,...,5}{
+  \pgfmathsetmacro{\s}{20+mod(7*\i+11*\j,45)}
+  \node[cell,fill=figBlue!\s!white] at (2.2+0.3*\j,-0.3*\i) {};}}
+\node[capt,above] at (2.95,0.3) {Embedding lookup};
+\node[dim,below] at (2.95,-1.45) {$T\times d$};
+% contextual states T x d
+\foreach \i in {0,...,4}{\foreach \j in {0,...,5}{
+  \pgfmathsetmacro{\s}{25+mod(13*\i+5*\j+3*\i*\j,55)}
+  \node[cell,fill=figPlum!\s!white] at (5.6+0.3*\j,-0.3*\i) {};}}
+\node[capt,above] at (6.35,0.3) {Contextual layers};
+\node[dim,below] at (6.35,-1.45) {$T\times d$\\[-1pt]one state per token};
+% pooled vector 1 x d
+\foreach \j in {0,...,5}{\pgfmathsetmacro{\s}{30+mod(17*\j,50)}
+  \node[cell,fill=figTeal!\s!white] at (9.3+0.3*\j,-0.6) {};}
+\node[capt,above] at (10.05,0.3) {Pooling or selection};
+\node[dim,below] at (10.05,-1.45) {$1\times d$\\[-1pt]one sequence vector};
+% arrows
+\draw[flow] (0.55,-0.6)--node[lbl,above=2pt]{lookup}(1.9,-0.6);
+\draw[flow] (4.05,-0.6)--node[lbl,above=2pt]{mix}(5.3,-0.6);
+\draw[flow] (7.45,-0.6)--node[lbl,above=2pt]{pool}(9.0,-0.6);
+\end{tikzpicture}

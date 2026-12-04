@@ -1,0 +1,52 @@
+\section{Measure the stages without confusing their denominators}
+\index{evaluation!component metrics}
+A single final pass rate is useful for a task contract, but it does not explain why a system succeeds or fails. Component metrics help locate problems when their units and limitations are explicit. The goal is a set of complementary measurements, not a long list of numbers without a decision they inform.
+
+\subsection{Retrieval and evidence availability}
+Chapter~\ref{chap:ch07} introduced precision, recall, reciprocal rank, average precision, and graded ranking metrics. These require relevance judgments and a cutoff convention. Chapter~\ref{chap:ch10} added required-section coverage and complete-evidence counts. Each describes a different property of the ranked or selected evidence.
+
+A retriever can have high precision at one while missing a second source required by a compound question. A context can contain all required sources yet include many distracting passages. A generator can fail despite complete evidence. Report retrieval metrics as evidence about retrieval, then measure downstream answering separately.
+
+Incomplete relevance judgments also matter. An unjudged passage is not necessarily irrelevant. If only one known answer source is labeled positive, a different equally valid source may be counted as a miss. Labeling guidelines should state whether alternatives are allowed and how new valid evidence is handled.
+
+\subsection{Task correctness depends on the reference relation}
+Exact string match is appropriate for some constrained outputs, such as a canonical course code or an integer under a fixed schema. It is brittle for paraphrases. ``Seven calendar days'' and ``up to one week, counted in calendar days'' may express the same applicable fact, while ``seven working days'' does not.
+
+Token overlap can help summarize similarity, but it is not a proof of semantic correctness. A response differing only by ``not'' can reverse a rule while sharing nearly every other word. A numerical answer can use the right number with the wrong unit or audience. Design normalization and matching rules around the task, and audit the cases they accept.
+
+For our main fixture, task correctness is a supplied rubric judgment about the requested outcome. The code aggregates that judgment; it does not infer it from lexical overlap. In a real evaluation, the judgment could come from a validated deterministic checker, human review, or an evaluated model judge, depending on the task.
+
+\subsection{Support and truth can diverge}
+An answer is supported by context when its claims follow from the supplied evidence under the relevant interpretation. A source can itself be wrong or outdated, so support is not identical to truth or applicability. A correct answer recalled from outside the context can conversely lack support under an evidence-only contract.
+
+For example, an ordinary-hours paragraph can support the claim that the library normally closes at 20:00 on weekdays. That does not answer the date-specific holiday question when an applicable notice closes it at 14:00. A support checker must assess the actual claim and its qualifiers, and the task evaluator must assess whether that claim answers the requested situation.
+
+The RAGAS paper separates evaluation aspects such as faithfulness, answer relevance, and context relevance, with model-assisted judgments~\cite{ragas}. Such proxies can help inspect a pipeline, but their outputs inherit evaluator errors. The paper's method should not be confused with a guarantee that any current library implementation or judge model returns correct labels.
+
+\subsection{Citation precision and completeness use different units}
+\index{citation!evaluation}
+Consider four factual claims. The first has one supporting citation. The second has two citations, one supporting and one unrelated. The third claims live room availability but cites only a static directory. The fourth is supported somewhere in the selected context but has no attached citation.
+
+There are four citation links in total, of which two support their attached claims. Under a link-level convention,
+\begin{equation}
+ \operatorname{citation\ precision}=\frac{\text{supporting links}}{\text{attached links}}=\frac24=0.5.
+\end{equation}
+Two of four claims have at least one supporting attached citation. Under a claim-level convention,
+\begin{equation}
+ \operatorname{citation\ completeness}=\frac{\text{claims with attached support}}{\text{claims requiring citation}}=\frac24=0.5.
+\end{equation}
+Three of the four claims are supported somewhere in the selected context, so their context-support fraction is $3/4$. The uncited fourth claim explains why context support can exceed citation completeness.
+
+These definitions are explicit teaching conventions. A task involving claims supported only jointly by several sources needs a set-level support judgment rather than requiring one individually sufficient link. A system should also distinguish a link that resolves from one that supports: a valid URL can point to an irrelevant passage.
+
+If there are no attached citations, link-level precision is undefined rather than automatically one. If there are no factual claims requiring citation, completeness may be reported as not applicable. Record counts with ratios so that readers can see these cases instead of silently treating empty denominators as success.
+
+\subsection{Macro and pooled averages answer different questions}
+Suppose one request needs one source and retrieves it, while another needs three and retrieves one. Their recalls are one and one-third. Averaging per request gives $2/3$; pooling hits and required units gives $2/4=1/2$. Neither arithmetic is wrong. The first weights requests equally, the second weights required evidence units equally.
+
+The same distinction applies to claim support. A long answer containing twenty claims can dominate a pooled claim metric, while a macro answer metric gives it the same weight as a short answer. Report the aggregation rule and consider whether answer verbosity changes what is being rewarded.
+
+\subsection{Execution checks are stronger for some tasks, but scoped}
+SWE-bench evaluates repository changes using task-related tests~\cite{swebench}. It illustrates an execution-based measurement: the proposed artifact is run against explicit checks rather than judged only by how convincing its explanation sounds. Our later reservation simulator will similarly check actual state changes and receipts.
+
+Passing tests proves the tested properties under the executed environment. It does not establish every possible behavior, security property, or unstated requirement. A benchmark's tests and task distribution define its scope. Use executable checks where possible, then inspect whether they cover the behavior the application actually needs.

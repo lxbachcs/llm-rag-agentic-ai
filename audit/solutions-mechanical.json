@@ -1,0 +1,7 @@
+{
+  "pdf": "output/pdf/companion-solutions.pdf",
+  "pages": 47,
+  "text_blocks_outside_physical_page": [],
+  "contact_sheets": 4,
+  "scope": "mechanical bounds check and rendered artifacts; human/model visual review is recorded separately"
+}

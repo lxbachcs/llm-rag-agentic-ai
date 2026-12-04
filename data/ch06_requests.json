@@ -1,0 +1,10 @@
+[
+  {"id":"valid_group","response":"{\"query\":\"group study room\",\"min_capacity\":6,\"accessible_only\":false,\"limit\":3}","required_capacity":6,"expected_valid":true},
+  {"id":"valid_accessible","response":"{\"query\":\"quiet room\",\"min_capacity\":2,\"accessible_only\":true,\"limit\":1}","required_capacity":2,"expected_valid":true},
+  {"id":"malformed","response":"{\"query\":\"room\",}","required_capacity":6,"expected_valid":false},
+  {"id":"extra_action","response":"{\"query\":\"room\",\"min_capacity\":6,\"accessible_only\":false,\"limit\":3,\"action\":\"reserve\"}","required_capacity":6,"expected_valid":false},
+  {"id":"boolean_capacity","response":"{\"query\":\"room\",\"min_capacity\":true,\"accessible_only\":false,\"limit\":3}","required_capacity":null,"expected_valid":false},
+  {"id":"limit_too_large","response":"{\"query\":\"room\",\"min_capacity\":6,\"accessible_only\":false,\"limit\":999}","required_capacity":6,"expected_valid":false},
+  {"id":"duplicate_capacity","response":"{\"query\":\"room\",\"min_capacity\":6,\"min_capacity\":2,\"accessible_only\":false,\"limit\":3}","required_capacity":6,"expected_valid":false},
+  {"id":"semantic_drift","response":"{\"query\":\"room\",\"min_capacity\":2,\"accessible_only\":false,\"limit\":3}","required_capacity":6,"expected_valid":false}
+]

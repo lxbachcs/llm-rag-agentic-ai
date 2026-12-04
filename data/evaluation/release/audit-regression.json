@@ -1,0 +1,41 @@
+{
+  "scope": "Post-audit regression on eight previously known authored cases. Not fresh held-out evaluation or representative sampling. Original freeze retained unchanged.",
+  "original_freeze_sha256": "179ad78825dd45db4fc33c20efd48b91b31557ec84e970872147d2d1a8de3720",
+  "case_sha256": "5f182b9adc8cc513c174a1cd74ac305e846d9b29127f23bfe632dbe446c1425f",
+  "files": {
+    "code/campus_rag.py": "1287c03e4df52de66cbcffab46d4cb9124495e4c05e28ba543897585e9dfdbd3",
+    "code/ch01_trace_audit.py": "fef420ebf87e763fd3e7850347dacb96812a1f72c39277ce8dec2ba73f49d252",
+    "code/ch02_softmax_learning.py": "b027e6545cb7c2e107c81a9e05b7e7e4a10f9db2918a5641789b368626c2b5d0",
+    "code/ch03_tokenization.py": "321fbcac6aa1084ccb26c3abf313d349b1c89c8e001118eeef8ec6258bda4206",
+    "code/ch04_transformer.py": "c5d39d511045ad4bf50863a1001bb60ca361b5514c2ee68a91250edb3e50c427",
+    "code/ch05_adaptation.py": "d4579290011defdefb23b54bf024e1e8e70cf72a631ff1065a0aa8fcdb6ccae9",
+    "code/ch06_decoding.py": "3537469a831161e166246acd458ff8b67ffc88c138f9f7cbc7604ac3fcfebd20",
+    "code/ch07_lexical.py": "560b4ec50df9ac6f8dc5465e3827e421bc1bdfaec86b837e333defbe88387bdc",
+    "code/ch08_dense.py": "2cb325fb131d092cd49439ff676a5464f4c8cd782874742df7cc9d6d9466e2c2",
+    "code/ch09_rag.py": "be61ea22f436051559cca8b230e1dbe451b15b9988edc4a8a6ad67a0fc851738",
+    "code/ch10_evidence.py": "a06ad02dc7df53b0da33c7dcf7a5be332c74ca9394885d87263f1b82ec6e67a0",
+    "code/ch11_evaluation.py": "df8ae56d7da4ce18a622161534bbbdc8dbcc1c223c06567cfc8bec57b2b2d89b",
+    "code/ch12_agent_control.py": "d3f7651302bc98e7e360cd9108f759427af7040322498bdaf957f49ea729228b",
+    "code/ch13_planning.py": "b2312c83825685abb62c87511b5429899085eec8ceb656d72ba404f2f56cd684",
+    "code/ch14_security.py": "b1d60a7afdd18bf9d78c5da715f922a93cc84dc6f070c2a0440dc4e806b94c8c",
+    "code/ch15_project.py": "a84230fa7b6aed0e97f3b27e30c0ce0181bc0c41e1eb8eef731f9199dd9f9a1c",
+    "code/model_interface.py": "a29469a425b5189c4ec64bb3b4a23f996eb1c433b1a50f6d9b559e1c4295ef89",
+    "code/northbridge_app.py": "cf1474d8eea1b6a244f0a69fbd342c4194cc8d29b6679c34012f777bf2f69a53",
+    "code/reservation_service.py": "b33da108ba4dbc38f53cb4f701177fc219c47fb6df889e33fb348842a37a01b4",
+    "code/run_labs.py": "3bb155f7ef9ac37479e28c67e033cc60eeb7c56208948243aee5984c8e49d8bd",
+    "data/campus/documents.json": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+    "scripts/evaluate_release.py": "627e68b4190116c0270fb2625bbff00c96c01a22fb7b991585b4613183a4b5b3",
+    "requirements-lock.txt": "03283a965ee85e91dcd937f8ac7aa4d756a089926585f1d37ad14d3029d6b28e"
+  },
+  "changed_from_original": [
+    "code/ch02_softmax_learning.py",
+    "code/ch03_tokenization.py",
+    "code/ch04_transformer.py",
+    "code/ch05_adaptation.py",
+    "code/ch06_decoding.py",
+    "code/ch08_dense.py",
+    "code/ch12_agent_control.py",
+    "code/ch13_planning.py",
+    "code/reservation_service.py"
+  ]
+}

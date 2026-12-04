@@ -1,0 +1,24 @@
+\begin{tikzpicture}[scale=1.45,>={Stealth[length=2.3mm,width=1.7mm]}]
+\draw[figGray!50,line width=0.3pt] (0,0) grid (2.6,2.6);
+\draw[->,figMuted,line width=0.6pt] (-0.15,0)--(2.85,0) node[right,font=\small,text=figInk] {coordinate 1};
+\draw[->,figMuted,line width=0.6pt] (0,-0.15)--(0,2.85) node[above,font=\small,text=figInk] {coordinate 2};
+\foreach \t in {1,2}{\node[below,font=\scriptsize,text=figMuted] at (\t,0) {\t};\node[left,font=\scriptsize,text=figMuted] at (0,\t) {\t};}
+% angle
+\fill[figTealL] (0,0) -- (26.565:0.72) arc[start angle=26.565,end angle=63.435,radius=0.72] -- cycle;
+\draw[figTeal,line width=0.8pt] (26.565:0.72) arc[start angle=26.565,end angle=63.435,radius=0.72];
+\node[text=figTeal,font=\small] at (45:0.95) {$\phi$};
+% vectors
+\draw[->,figBlue,line width=1.3pt] (0,0)--(1,2);
+\draw[->,figOchre,line width=1.3pt] (0,0)--(2,1);
+\fill[figBlue] (1,2) circle (1.3pt);\fill[figOchre] (2,1) circle (1.3pt);
+\node[above=2pt,text=figBlue,fill=white,inner sep=1pt] at (1,2) {$\vect{x}=(1,2)^{\mathsf T}$};
+\node[anchor=north west,text=figOchre,fill=white,inner sep=1pt] at (2.02,0.93) {$\vect{y}=(2,1)^{\mathsf T}$};
+% Euclidean distance
+\draw[figBrick,line width=1pt,dash pattern=on 3pt off 2pt] (1,2)--(2,1);
+\node[text=figBrick,font=\small,above right=1pt,fill=white,inner sep=1pt] at (1.5,1.5) {$\|\vect{x}-\vect{y}\|_2=\sqrt2$};
+% summary card
+\node[box,align=left,anchor=north west,font=\footnotesize,text width=3.5cm] at (3.45,2.75) {%
+\textcolor{figTeal}{\textbf{Direction}}\\ $\cos\phi=\dfrac{\vect{x}^{\mathsf T}\vect{y}}{\|\vect{x}\|\,\|\vect{y}\|}=\dfrac45$\\[5pt]
+\textcolor{figBrick}{\textbf{Endpoints}}\\ $\|\vect{x}-\vect{y}\|_2=\sqrt2\approx1.41$\\[5pt]
+\textcolor{figMuted}{Scaling $\vect{y}$ to $3\vect{y}$ keeps $\phi$ but moves the endpoint.}};
+\end{tikzpicture}

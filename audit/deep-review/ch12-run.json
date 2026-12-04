@@ -1,0 +1,564 @@
+{
+  "setting": "in-memory fictional service and deterministic workflow; no LLM or external side effects",
+  "request": {
+    "start": "2026-12-04T10:00:00+07:00",
+    "end": "2026-12-04T11:00:00+07:00",
+    "group_size": 6,
+    "accessible_required": true,
+    "idempotency_key": "study-001"
+  },
+  "cases": {
+    "success": {
+      "state": "completed",
+      "reason": "verified_active_reservation",
+      "calls": 3,
+      "write_attempts": 1,
+      "receipt": {
+        "action": "reserve_room",
+        "reservation_id": "R0001",
+        "state_version": 1,
+        "outcome": "reserved"
+      },
+      "trace": [
+        {
+          "step": 1,
+          "state": "search",
+          "tool": "search_rooms",
+          "arguments": {
+            "start": "2026-12-04T10:00:00+07:00",
+            "end": "2026-12-04T11:00:00+07:00",
+            "min_capacity": 6,
+            "accessible_only": true
+          },
+          "result": {
+            "status": "ok",
+            "rooms": [
+              {
+                "id": "Alder",
+                "capacity": 6,
+                "accessible": true,
+                "fixed_projector": false
+              },
+              {
+                "id": "Cedar",
+                "capacity": 8,
+                "accessible": true,
+                "fixed_projector": true
+              }
+            ],
+            "observed_at": "2026-12-03T09:00:00+07:00",
+            "state_version": 0
+          }
+        },
+        {
+          "state": "awaiting_approval",
+          "proposal": {
+            "room_id": "Alder",
+            "start": "2026-12-04T10:00:00+07:00",
+            "end": "2026-12-04T11:00:00+07:00",
+            "group_size": 6,
+            "accessible_required": true,
+            "idempotency_key": "study-001"
+          }
+        },
+        {
+          "step": 2,
+          "state": "write",
+          "tool": "reserve_room",
+          "arguments": {
+            "room_id": "Alder",
+            "start": "2026-12-04T10:00:00+07:00",
+            "end": "2026-12-04T11:00:00+07:00",
+            "group_size": 6,
+            "accessible_required": true,
+            "idempotency_key": "study-001"
+          },
+          "result": {
+            "status": "ok",
+            "receipt": {
+              "action": "reserve_room",
+              "reservation_id": "R0001",
+              "state_version": 1,
+              "outcome": "reserved"
+            },
+            "replayed": false
+          }
+        },
+        {
+          "step": 3,
+          "state": "verify",
+          "tool": "get_reservation",
+          "arguments": {
+            "reservation_id": "R0001"
+          },
+          "result": {
+            "status": "ok",
+            "reservation": {
+              "id": "R0001",
+              "owner": "student-001",
+              "organizer": "student-001",
+              "room_id": "Alder",
+              "start": "2026-12-04T10:00:00+07:00",
+              "end": "2026-12-04T11:00:00+07:00",
+              "group_size": 6,
+              "accessible_required": true,
+              "status": "active",
+              "created_version": 1
+            },
+            "state_version": 1
+          }
+        }
+      ],
+      "final_state": {
+        "version": 1,
+        "reservations": {
+          "R0001": {
+            "id": "R0001",
+            "owner": "student-001",
+            "organizer": "student-001",
+            "room_id": "Alder",
+            "start": "2026-12-04T10:00:00+07:00",
+            "end": "2026-12-04T11:00:00+07:00",
+            "group_size": 6,
+            "accessible_required": true,
+            "status": "active",
+            "created_version": 1
+          }
+        },
+        "operation_count": 1
+      },
+      "message": "Reservation R0001 verified."
+    },
+    "no_approval": {
+      "state": "awaiting_approval",
+      "reason": "approval_not_supplied",
+      "calls": 1,
+      "write_attempts": 0,
+      "receipt": null,
+      "trace": [
+        {
+          "step": 1,
+          "state": "search",
+          "tool": "search_rooms",
+          "arguments": {
+            "start": "2026-12-04T10:00:00+07:00",
+            "end": "2026-12-04T11:00:00+07:00",
+            "min_capacity": 6,
+            "accessible_only": true
+          },
+          "result": {
+            "status": "ok",
+            "rooms": [
+              {
+                "id": "Alder",
+                "capacity": 6,
+                "accessible": true,
+                "fixed_projector": false
+              },
+              {
+                "id": "Cedar",
+                "capacity": 8,
+                "accessible": true,
+                "fixed_projector": true
+              }
+            ],
+            "observed_at": "2026-12-03T09:00:00+07:00",
+            "state_version": 0
+          }
+        },
+        {
+          "state": "awaiting_approval",
+          "proposal": {
+            "room_id": "Alder",
+            "start": "2026-12-04T10:00:00+07:00",
+            "end": "2026-12-04T11:00:00+07:00",
+            "group_size": 6,
+            "accessible_required": true,
+            "idempotency_key": "study-001"
+          }
+        }
+      ],
+      "final_state": {
+        "version": 0,
+        "reservations": {},
+        "operation_count": 0
+      },
+      "message": "No verified completion is reported."
+    },
+    "lost_after_commit": {
+      "state": "completed",
+      "reason": "verified_active_reservation",
+      "calls": 4,
+      "write_attempts": 1,
+      "receipt": {
+        "action": "reserve_room",
+        "reservation_id": "R0001",
+        "state_version": 1,
+        "outcome": "reserved"
+      },
+      "trace": [
+        {
+          "step": 1,
+          "state": "search",
+          "tool": "search_rooms",
+          "arguments": {
+            "start": "2026-12-04T10:00:00+07:00",
+            "end": "2026-12-04T11:00:00+07:00",
+            "min_capacity": 6,
+            "accessible_only": true
+          },
+          "result": {
+            "status": "ok",
+            "rooms": [
+              {
+                "id": "Alder",
+                "capacity": 6,
+                "accessible": true,
+                "fixed_projector": false
+              },
+              {
+                "id": "Cedar",
+                "capacity": 8,
+                "accessible": true,
+                "fixed_projector": true
+              }
+            ],
+            "observed_at": "2026-12-03T09:00:00+07:00",
+            "state_version": 0
+          }
+        },
+        {
+          "state": "awaiting_approval",
+          "proposal": {
+            "room_id": "Alder",
+            "start": "2026-12-04T10:00:00+07:00",
+            "end": "2026-12-04T11:00:00+07:00",
+            "group_size": 6,
+            "accessible_required": true,
+            "idempotency_key": "study-001"
+          }
+        },
+        {
+          "step": 2,
+          "state": "write",
+          "tool": "reserve_room",
+          "arguments": {
+            "room_id": "Alder",
+            "start": "2026-12-04T10:00:00+07:00",
+            "end": "2026-12-04T11:00:00+07:00",
+            "group_size": 6,
+            "accessible_required": true,
+            "idempotency_key": "study-001"
+          },
+          "error": "unknown_outcome"
+        },
+        {
+          "step": 3,
+          "state": "reconcile",
+          "tool": "get_operation",
+          "arguments": {
+            "idempotency_key": "study-001"
+          },
+          "result": {
+            "status": "ok",
+            "found": true,
+            "receipt": {
+              "action": "reserve_room",
+              "reservation_id": "R0001",
+              "state_version": 1,
+              "outcome": "reserved"
+            }
+          }
+        },
+        {
+          "step": 4,
+          "state": "verify",
+          "tool": "get_reservation",
+          "arguments": {
+            "reservation_id": "R0001"
+          },
+          "result": {
+            "status": "ok",
+            "reservation": {
+              "id": "R0001",
+              "owner": "student-001",
+              "organizer": "student-001",
+              "room_id": "Alder",
+              "start": "2026-12-04T10:00:00+07:00",
+              "end": "2026-12-04T11:00:00+07:00",
+              "group_size": 6,
+              "accessible_required": true,
+              "status": "active",
+              "created_version": 1
+            },
+            "state_version": 1
+          }
+        }
+      ],
+      "final_state": {
+        "version": 1,
+        "reservations": {
+          "R0001": {
+            "id": "R0001",
+            "owner": "student-001",
+            "organizer": "student-001",
+            "room_id": "Alder",
+            "start": "2026-12-04T10:00:00+07:00",
+            "end": "2026-12-04T11:00:00+07:00",
+            "group_size": 6,
+            "accessible_required": true,
+            "status": "active",
+            "created_version": 1
+          }
+        },
+        "operation_count": 1
+      },
+      "message": "Reservation R0001 verified."
+    },
+    "lost_before_commit": {
+      "state": "completed",
+      "reason": "verified_active_reservation",
+      "calls": 5,
+      "write_attempts": 2,
+      "receipt": {
+        "action": "reserve_room",
+        "reservation_id": "R0001",
+        "state_version": 1,
+        "outcome": "reserved"
+      },
+      "trace": [
+        {
+          "step": 1,
+          "state": "search",
+          "tool": "search_rooms",
+          "arguments": {
+            "start": "2026-12-04T10:00:00+07:00",
+            "end": "2026-12-04T11:00:00+07:00",
+            "min_capacity": 6,
+            "accessible_only": true
+          },
+          "result": {
+            "status": "ok",
+            "rooms": [
+              {
+                "id": "Alder",
+                "capacity": 6,
+                "accessible": true,
+                "fixed_projector": false
+              },
+              {
+                "id": "Cedar",
+                "capacity": 8,
+                "accessible": true,
+                "fixed_projector": true
+              }
+            ],
+            "observed_at": "2026-12-03T09:00:00+07:00",
+            "state_version": 0
+          }
+        },
+        {
+          "state": "awaiting_approval",
+          "proposal": {
+            "room_id": "Alder",
+            "start": "2026-12-04T10:00:00+07:00",
+            "end": "2026-12-04T11:00:00+07:00",
+            "group_size": 6,
+            "accessible_required": true,
+            "idempotency_key": "study-001"
+          }
+        },
+        {
+          "step": 2,
+          "state": "write",
+          "tool": "reserve_room",
+          "arguments": {
+            "room_id": "Alder",
+            "start": "2026-12-04T10:00:00+07:00",
+            "end": "2026-12-04T11:00:00+07:00",
+            "group_size": 6,
+            "accessible_required": true,
+            "idempotency_key": "study-001"
+          },
+          "error": "unknown_outcome"
+        },
+        {
+          "step": 3,
+          "state": "reconcile",
+          "tool": "get_operation",
+          "arguments": {
+            "idempotency_key": "study-001"
+          },
+          "result": {
+            "status": "ok",
+            "found": false,
+            "receipt": null
+          }
+        },
+        {
+          "step": 4,
+          "state": "write",
+          "tool": "reserve_room",
+          "arguments": {
+            "room_id": "Alder",
+            "start": "2026-12-04T10:00:00+07:00",
+            "end": "2026-12-04T11:00:00+07:00",
+            "group_size": 6,
+            "accessible_required": true,
+            "idempotency_key": "study-001"
+          },
+          "result": {
+            "status": "ok",
+            "receipt": {
+              "action": "reserve_room",
+              "reservation_id": "R0001",
+              "state_version": 1,
+              "outcome": "reserved"
+            },
+            "replayed": false
+          }
+        },
+        {
+          "step": 5,
+          "state": "verify",
+          "tool": "get_reservation",
+          "arguments": {
+            "reservation_id": "R0001"
+          },
+          "result": {
+            "status": "ok",
+            "reservation": {
+              "id": "R0001",
+              "owner": "student-001",
+              "organizer": "student-001",
+              "room_id": "Alder",
+              "start": "2026-12-04T10:00:00+07:00",
+              "end": "2026-12-04T11:00:00+07:00",
+              "group_size": 6,
+              "accessible_required": true,
+              "status": "active",
+              "created_version": 1
+            },
+            "state_version": 1
+          }
+        }
+      ],
+      "final_state": {
+        "version": 1,
+        "reservations": {
+          "R0001": {
+            "id": "R0001",
+            "owner": "student-001",
+            "organizer": "student-001",
+            "room_id": "Alder",
+            "start": "2026-12-04T10:00:00+07:00",
+            "end": "2026-12-04T11:00:00+07:00",
+            "group_size": 6,
+            "accessible_required": true,
+            "status": "active",
+            "created_version": 1
+          }
+        },
+        "operation_count": 1
+      },
+      "message": "Reservation R0001 verified."
+    },
+    "budget_after_write": {
+      "state": "uncertain",
+      "reason": "budget",
+      "calls": 2,
+      "write_attempts": 1,
+      "receipt": {
+        "action": "reserve_room",
+        "reservation_id": "R0001",
+        "state_version": 1,
+        "outcome": "reserved"
+      },
+      "trace": [
+        {
+          "step": 1,
+          "state": "search",
+          "tool": "search_rooms",
+          "arguments": {
+            "start": "2026-12-04T10:00:00+07:00",
+            "end": "2026-12-04T11:00:00+07:00",
+            "min_capacity": 6,
+            "accessible_only": true
+          },
+          "result": {
+            "status": "ok",
+            "rooms": [
+              {
+                "id": "Alder",
+                "capacity": 6,
+                "accessible": true,
+                "fixed_projector": false
+              },
+              {
+                "id": "Cedar",
+                "capacity": 8,
+                "accessible": true,
+                "fixed_projector": true
+              }
+            ],
+            "observed_at": "2026-12-03T09:00:00+07:00",
+            "state_version": 0
+          }
+        },
+        {
+          "state": "awaiting_approval",
+          "proposal": {
+            "room_id": "Alder",
+            "start": "2026-12-04T10:00:00+07:00",
+            "end": "2026-12-04T11:00:00+07:00",
+            "group_size": 6,
+            "accessible_required": true,
+            "idempotency_key": "study-001"
+          }
+        },
+        {
+          "step": 2,
+          "state": "write",
+          "tool": "reserve_room",
+          "arguments": {
+            "room_id": "Alder",
+            "start": "2026-12-04T10:00:00+07:00",
+            "end": "2026-12-04T11:00:00+07:00",
+            "group_size": 6,
+            "accessible_required": true,
+            "idempotency_key": "study-001"
+          },
+          "result": {
+            "status": "ok",
+            "receipt": {
+              "action": "reserve_room",
+              "reservation_id": "R0001",
+              "state_version": 1,
+              "outcome": "reserved"
+            },
+            "replayed": false
+          }
+        }
+      ],
+      "final_state": {
+        "version": 1,
+        "reservations": {
+          "R0001": {
+            "id": "R0001",
+            "owner": "student-001",
+            "organizer": "student-001",
+            "room_id": "Alder",
+            "start": "2026-12-04T10:00:00+07:00",
+            "end": "2026-12-04T11:00:00+07:00",
+            "group_size": 6,
+            "accessible_required": true,
+            "status": "active",
+            "created_version": 1
+          }
+        },
+        "operation_count": 1
+      },
+      "message": "No verified completion is reported."
+    }
+  }
+}

@@ -1,0 +1,16 @@
+% One controller step: propose, check, execute, observe, update.
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[box,fill=figGrayL,text width=3.0cm] (state) at (0,0) {Controller state $s_t$\\[-1pt]\scriptsize stage, budget, receipt};
+\node[modelbox,text width=2.4cm] (policy) at (4.2,0) {Policy $\pi$\\[-1pt]\scriptsize rule or LLM};
+\node[checkbox,text width=2.4cm] (exec) at (8.6,0) {Executor\\[-1pt]\scriptsize checks proposal};
+\node[databox,text width=2.4cm] (env) at (8.6,-2.6) {Environment $F$\\[-1pt]\scriptsize $e_t\to e_{t+1}$};
+\node[box,fill=figGrayL,text width=2.4cm] (upd) at (3.9,-2.6) {Update $U$};
+\draw[flow] (state)--node[lbl,above=2pt]{read}(policy);
+\draw[flow] (policy)--node[lbl,above=2pt]{proposal $a_t$}(exec);
+\draw[goodflow] (exec)--node[lbl,right=2pt,text=figTeal]{accepted call}(env);
+\draw[flow] (env)--node[lbl,below=2pt]{observe $o_{t+1}$}(upd);
+\draw[flow] (upd.west)-|node[lbl,pos=0.25,above=2pt]{$s_{t+1}$}(state.south);
+\draw[riskflow] (exec.south west)--node[lbl,sloped,below=1pt,pos=0.45,text=figBrick,fill=none]{rejected: no call}(upd.north east);
+\node[riskbox,font=\scriptsize,text width=5.0cm,anchor=north] (lost) at (8.6,-3.75) {A lost response can hide $o_{t+1}$ even\\though $e_{t+1}$ has already changed.};
+\draw[riskflow,dashed] (env.south)--(lost.north);
+\end{tikzpicture}

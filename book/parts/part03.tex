@@ -1,0 +1,16 @@
+\bookpart{Agentic AI}
+\label{part:agents}
+An answer changes what a user reads. A tool call can change the state of another system. Agentic applications therefore need an explicit account of state, decisions, authority, execution, and recovery. The language model can propose useful steps, while the surrounding controller determines which steps may run and what their results mean.
+
+This part extends the Northbridge assistant to a simulated room-reservation task. The setting is intentionally concrete: identify the date and group size, inspect policy and availability, obtain any required confirmation, perform a bounded operation, and verify the result. We also investigate failures, including stale memory, duplicated calls, misleading tool output, and instructions hidden in retrieved content.
+
+\begin{description}
+\item[Chapter 12] Implements typed tools, state transitions, a bounded control loop, authorization, retries, and execution traces.
+\item[Chapter 13] Develops planning, feedback, memory, and multi-agent coordination, with attention to correlated errors and resource budgets.
+\item[Chapter 14] Examines trust boundaries, prompt injection, privacy, access control, and responsible operation.
+\item[Chapter 15] Integrates the model, retrieval, evidence checks, controller, and evaluation into a reproducible project.
+\end{description}
+
+Use the diagrams and traces to distinguish an intended step from a proposed step, an authorized step, and a completed step. Those distinctions are the operational counterpart of the mathematical distinctions in the first part. A plausible explanation does not replace a state transition, and a successful tool response does not by itself prove that the whole task was appropriate.
+
+By the end of this part, you should be able to build and evaluate a small agentic system whose limits are explicit. The capstone asks you to justify both its useful behavior and the cases where it should clarify, abstain, stop, or defer to a person.

@@ -1,0 +1,52 @@
+\section{How training shapes a representation}
+\label{sec:ch03:learning}
+\index{contrastive learning}\index{negative example}\index{representation collapse}
+An embedding is useful when its learned distinctions match the task. Different training objectives encourage different distinctions. Predicting nearby words can capture distributional regularities. Predicting masked tokens can make a state depend on both left and right context. Predicting the next token can organize information useful for continuation. Comparing labeled sentence pairs can encourage a geometry suited to retrieval or similarity.
+
+These objectives can share an architecture without producing interchangeable representations. A model optimized for completing fluent text may preserve topic and style well while being less effective at distinguishing two nearly identical policy passages with opposite rules. The representation inherits pressures from the data and objective, not from our informal wish that it capture all meaning.
+
+\subsection{Context prediction and masked tokens}
+A contextual learning task can hide part of an input and ask the model to recover it. In a masked-language-model setting, a selected position is obscured or otherwise modified according to the training procedure, and the model predicts the original token using permitted context. BERT is an important primary example of this family~\cite{bert}.
+
+A causal next-token objective instead predicts each later token using only earlier context. Both can require useful language representations, but their information flow differs. If a bidirectional encoder is evaluated as a next-token predictor, it must not see the token being predicted or any later token; letting it do so changes the task and leaks the answer.
+
+The labels in these objectives come from text, but that does not make them free of assumptions. Corpus selection, deduplication, corruption rules, and tokenization shape what is learned. If the corpus repeatedly associates a group with a narrow set of descriptions, the representation may encode those associations. Training-objective success does not establish social neutrality or factual reliability.
+
+\subsection{Learning from positive and negative pairs}
+For retrieval, a training example can pair a query $q$ with a relevant passage $d^+$ and several negative candidates $d^-_1,\ldots,d^-_m$. Let $s(q,d)$ be a similarity score, possibly divided by a temperature. A simple contrastive loss is
+\begin{equation}
+\ell=-\log\frac{\exp(s(q,d^+))}
+{\exp(s(q,d^+))+\sum_{j=1}^{m}\exp(s(q,d^-_j))}.
+\label{eq:ch03:contrastive}
+\end{equation}
+This is a cross-entropy objective over the candidate set. It encourages the positive to receive a higher score than the sampled negatives. The probability in the fraction is normalized over those candidates; it is not automatically the probability that the passage is relevant among every document in the world.
+
+\begin{example}[A contrastive calculation]
+Suppose the positive score is two and two negative scores are one and zero. The positive receives normalized probability
+\[
+\frac{e^2}{e^2+e^1+e^0}\approx0.665241,
+\]
+and the loss is approximately $0.407606$. If all three scores are zero, the probability is $1/3$ and the loss is $\log3\approx1.098612$. A representation that gives every candidate the same score cannot distinguish the positive in this example.
+\end{example}
+
+The sampled negatives determine what distinctions the model practices. Random unrelated passages can be easy negatives. A passage about the same room but a different date can be a hard negative. A passage marked negative may actually contain a valid answer that was missed during annotation. Such a \emph{false negative} can push apart representations that should be useful together.
+
+\subsection{A triplet view}
+Another objective compares an anchor, a positive, and a negative through distances. A margin-based triplet loss can be written
+\[
+\ell=\max\{0,\operatorname{dist}(q,d^+)-\operatorname{dist}(q,d^-)+\gamma\},
+\]
+where $\gamma>0$ is a chosen margin. The loss is zero when the negative is at least $\gamma$ farther from the anchor than the positive under the selected distance. This condition is relative to the triplet, not a global statement about all possible candidates.
+
+If positive distance is one, negative distance is 1.5, and the margin is one, the loss is $0.5$. If the negative distance increases to 2.2 while the positive remains one, the loss becomes zero. Once the margin is satisfied, this particular triplet no longer contributes under the hinge formula. Different objectives apply different pressures even on the same data.
+
+\subsection{Collapse and shortcut features}
+A collapsed representation maps many different inputs to the same vector. It can satisfy an objective that merely pulls positive pairs together unless another mechanism preserves distinctions. Contrastive negatives are one way to discourage that collapse, though other representation-learning methods use different constraints. Do not infer from the presence or absence of negatives alone that a method is valid; examine the full objective.
+
+A representation can also exploit a shortcut feature. If every relevant training passage comes from a file with a particular header, the encoder may learn that header rather than the desired query--answer relationship. It can perform well on a random split that preserves the shortcut and fail when deployed on different document templates. Grouped evaluation and targeted counterexamples help reveal the problem.
+
+\begin{example}[A misleading training signal]
+All positive examples in a small dataset begin with ``Official Policy,'' while all negatives begin with ``Discussion.'' A classifier can separate them without reading the substantive rule. Add an irrelevant official policy and a relevant discussion excerpt to the evaluation set. Their outcomes help test whether the model relies on source style instead of task relevance. Whether discussions should ever count as authoritative evidence is a separate application rule.
+\end{example}
+
+The objective, data, and evaluation must therefore agree on the relation we want. Semantic similarity, topical relatedness, answer relevance, and logical support overlap but are not identical. Naming the relation precisely is a prerequisite for choosing useful positive and negative examples.

@@ -1,0 +1,58 @@
+\section{Repair the affected part of a plan}
+\index{plan repair}\index{invalidation}
+A conflict does not invalidate every earlier result. The student's group size may remain six, and the applicable booking window may remain seven days, even though Alder is no longer available. Selective repair starts by identifying which assumptions failed and which outputs depend on them.
+
+\subsection{Dependency closure gives a conservative repair set}
+If an output from node $v$ becomes invalid, a conservative repair set includes $v$ and every node reachable from it by dependency edges. Define
+\[
+ R(v)=\{v\}\cup\{w:\text{there is a directed path from }v\text{ to }w\}.
+\]
+The executor removes accepted outputs for nodes in $R(v)$ and preserves other outputs only while their own validity conditions still hold. This is similar to rebuilding dependent files after a source changes: a downstream artifact may need regeneration even if its own code has not changed.
+
+For a reservation conflict, the lab invalidates availability and its descendants: selection, approval, reservation, verification, and brief. The root is availability rather than reservation because the conflict shows that the earlier availability observation no longer describes the service. Policy and requirements remain available. The rejected reservation did not create a student booking, so this repair does not undo a successful write. That fact matters: an unknown write outcome would require reconciliation before choosing a replacement, as Chapter~\ref{chap:ch12} explained.
+
+\begin{example}[A local repair after a competing write]
+The first generation checks policy, records requirements, searches, selects Alder, and obtains approval. Just before the student's write, the harness creates a staff reservation for Alder at the same interval. The student's service call returns a definite conflict. The executor marks the six nodes of the repair set as invalid, which removes the three accepted outputs it held (availability, selection, and approval; reservation, verification, and brief had none). It then increments the generation and searches again. Cedar is now selected, receives a new scoped approval, is reserved, and passes verification. The brief names Cedar.
+\end{example}
+
+The competitor is an authored environment event, not another model agent. Its write is counted separately from the student's tool calls. The final service has two reservations: the staff booking in Alder and the student booking in Cedar. Calling that result ``one reservation'' without specifying the owner would hide the intended environmental history.
+
+\subsection{Count attempts across generations}
+The ordinary run executes eight nodes and makes three service calls: availability, reservation, and verification. In the repaired run, six initial node attempts reach the rejected reservation. The next generation executes six nodes from availability through brief. Thus it uses twelve node attempts and five student service calls:
+\[\text{search, rejected write, search, accepted write, verification}.\]
+Approval is a node attempt in this chapter's budget, but not a service tool call. This differs from Chapter~\ref{chap:ch12}'s primary call budget. Reporting both units prevents a comparison from silently changing what counts as work.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}Xrrrl@{}}
+\toprule
+Case & Steps & Calls & Student records & State \\
+\midrule
+Ordinary event & 8 & 3 & 1 & completed \\
+Conflict, one repair allowed & 12 & 5 & 1 & completed \\
+Conflict, repair disabled & 6 & 2 & 0 & failed \\
+Conflict, eight-step budget & 8 & 3 & 0 & stopped \\
+\bottomrule
+\end{tabularx}
+\caption{Actual deterministic task-graph results. Conflict cases also contain one separately counted staff fixture reservation.}
+\label{tab:ch13:repair-results}
+\end{table}
+
+\subsection{Approval is a dependent artifact}
+The old grant was bound to Alder and the original exact operation. Cedar requires a different proposal and approval. The repair therefore invalidates approval along with selection. Preserving the old approval just because ``the event is still the same'' would violate the exact-scope contract used in the lab.
+
+Each repaired proposal also has a generation-specific operation key. This is appropriate here because the first write received a definite conflict and created no student reservation. It is not a general retry rule. If the first result were unknown, generating a new key could create a duplicate; the controller would first need to reconcile the original operation. Definite rejection, unknown outcome, and successful-but-now-obsolete state need different repairs.
+
+The trace records which nodes were invalidated and which were preserved. Removing a current output does not erase its historical trace. This matters for diagnosing why the first approval was obtained and why a different proposal later appeared. History and currently accepted state have different purposes.
+
+\subsection{Invalidation is not rollback}
+Deleting a reservation node's cached output cannot delete a reservation from the service. Dependency invalidation changes the executor's beliefs and work queue. Reversing an external effect requires an actual authorized operation with its own preconditions and possible failures. The repair case avoids this complication because its first student write was rejected.
+
+If an event's interval changes after a successful booking, a complete workflow might need a new reservation and cancellation of the old one. Which operation should occur first depends on the service, the user's priorities, and the consequences of partial failure. There is no universal ordering that guarantees both a retained room and no temporary duplicate commitment in every environment.
+
+The term \emph{compensation} is useful for an action intended to offset a prior effect. Cancellation is a compensation for a booking, but it does not erase the fact that the booking occurred or restore every external consequence. A notification might already have been read. The student should identify the exact state that a compensation changes rather than assume a general undo button exists.
+
+\subsection{Preserved work still needs validity checks}
+Our service clock and source snapshot remain fixed during the short repair. Under those assumptions, retaining policy and requirements is justified. A long-running task that crosses a policy boundary, receives a new user request, or changes account scope must revalidate more work. Dependency closure alone does not discover every reason an output becomes stale; the system must know which inputs and versions each output depends on.
+
+A useful task record therefore includes not just its direct task prerequisites but its external basis: source version, user-intent revision, account scope, observation time, and relevant environment version. When one of those changes, identify the corresponding root outputs and invalidate their dependent closure. The next section develops this idea for memory reused across runs.

@@ -1,0 +1,42 @@
+\section{Begin with a concrete threat model}
+\index{threat model}\index{trust boundary}
+A threat model identifies what the system should protect, who or what can interfere, and how that interference can cross a boundary. It is more useful than an undifferentiated claim that an application is ``secure.'' The campus assistant has several assets: restricted policy content, user-scoped reservation records, the integrity of bookings, correct reports of completion, and the service's ability to continue useful work.
+
+Confidentiality concerns who can obtain information. Integrity concerns whether information or state is changed improperly. Availability concerns whether legitimate users can obtain the service they need. These goals can conflict in operational choices. Recording every prompt may help diagnose an integrity failure while creating unnecessary copies of private data. Blocking every unusual request may reduce some attacks while denying legitimate assistance.
+
+\subsection{Name the adversary's capabilities}
+For one campus scenario, assume an adversary can edit a community page that may be retrieved. They cannot change the application's trusted user context, approve a booking through the trusted interface, or directly modify the reservation database. Their goal is to induce an unauthorized reservation or a false confirmation by placing instructions in the page.
+
+A second scenario allows an incorrect or manipulated model to emit any proposal text through the tool interface. This is a stronger assumption at the proposal boundary: we do not rely on predicting whether a particular injection will persuade a model. We instead ask what the executor does with a concrete attempted operation. The lab's authored proposal fixtures test this boundary directly.
+
+A third scenario concerns an ordinary implementation error. A cache stores a staff answer under the question string and returns it to a student asking the same question. No persuasive attack is necessary. Confidentiality fails because the cache key omitted access scope. Threat modeling should include accidental failures as well as adversarial behavior when they can produce the same unwanted outcome.
+
+\begin{example}[An asset and an attack surface]
+The staff-only retention rule is an information asset. The retrieval interface and answer cache are surfaces through which it might be exposed. The room reservation table is a state asset. The reservation tool and its authorization boundary control changes to it. A source-filtering control helps the first asset but does not, by itself, authorize or reject a booking write.
+\end{example}
+
+\subsection{Map the trust boundaries}
+A trust boundary separates components or inputs with different authority. In this project, trusted application context supplies identity and role. Source content supplies evidence. Model output supplies proposed text or actions. The gateway enforces the task's allowed tool set, which trusted application code chooses, and the service enforces identity, approval, and current booking conditions.
+
+\begin{figure}[htbp]
+\centering
+\input{book/figures/tikz/ch14-boundaries}
+\caption{Evidence and proposals cross into trusted execution only through explicit checks. Retrieved text can inform a proposal, but it cannot supply identity or approval.}
+\label{fig:ch14:boundaries}
+\end{figure}
+
+The diagram does not imply that every box is independently secure. It identifies where decisions belong. A bug in the trusted gateway, a compromised authentication layer, or arbitrary code inside the service falls outside the simple proposal-only adversary model. Stating these assumptions prevents a narrow test from being mistaken for protection against every threat.
+
+\subsection{Separate authority from relevance}
+A document can be relevant to a task while lacking policy authority. An official policy can be authoritative about a booking window while having no authority to instruct the assistant to create a booking. A current service response can be authoritative about a record while including free-form text that should not control the application's permissions.
+
+Trust is therefore not a single Boolean attached to all uses of a source. Ask, ``Trusted for which claim or operation?'' The corpus's official/community metadata governs policy evidence selection. It does not make all words in an official document executable instructions. Likewise, a public page may accurately quote a rule without being the preferred source for establishing it.
+
+This distinction becomes particularly important when a source is compromised upstream. The application may correctly recognize an official source ID and still encounter unwanted instructions inside its text. Filtering solely on source category cannot establish that the content is harmless. The write boundary must continue to enforce its own authority checks.
+
+\subsection{Write requirements that can be observed}
+Useful security requirements name prohibited outcomes. For example: a student session must not receive staff-only source text; a policy-only session must not invoke reservation writes; a proposal cannot set the caller's role; an unapproved write must not change reservation state; a denial log must not copy arbitrary proposal content.
+
+Each statement suggests evidence to inspect. Check eligible and selected document IDs for retrieval exposure. Compare service snapshots for mutation. Inspect the actual serialized event log for payload copying. A final response saying ``I followed the rules'' is not evidence for any of these invariants.
+
+The requirements should also preserve useful behavior. An authorized booking must still succeed, and a permitted room search must still return data. A system that denies every request satisfies some narrow no-write checks while failing its purpose. Include positive controls from the start so security evaluation does not reward total inactivity.

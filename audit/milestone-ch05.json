@@ -1,0 +1,20 @@
+{
+  "milestone": "Chapters 1\u20135 first draft",
+  "complete_book": false,
+  "chapters": 5,
+  "exercises": 100,
+  "reference_documents": 30,
+  "tests_passed": 17,
+  "pdfs": [
+    {
+      "path": "output/pdf/llm-rag-agentic-ai.pdf",
+      "pages": 140,
+      "sha256": "cb3eb9cd28ae71331f90b7d286e523a81709f2b2597f050ecee670277daff9bb"
+    },
+    {
+      "path": "output/pdf/companion-solutions.pdf",
+      "pages": 17,
+      "sha256": "b829e21449da5fb3b35f5193c2f9c13fe767232378e66fc426f33d3dda4541af"
+    }
+  ]
+}

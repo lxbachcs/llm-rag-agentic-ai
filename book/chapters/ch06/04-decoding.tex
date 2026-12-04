@@ -1,0 +1,88 @@
+\section{From logits to the next token}
+\index{decoding}\index{temperature}\index{top-k sampling}\index{nucleus sampling}
+At one generation step, a language model produces a vector of logits $z\in\R^N$. A decoding rule converts those scores into a token choice. The rule can select a maximum, transform the probability distribution, restrict the candidate set, or sample. It is part of the system's behavior and should be recorded with an experiment.
+
+\subsection{Greedy selection}
+Greedy decoding chooses
+\[
+y_t=\argmax_j z_j.
+\]
+If several logits tie, a specified tie-breaking rule is needed. Our examples break ties by the smaller token identifier. Greedy selection is locally deterministic for fixed logits, but an entire deployed service may still vary because of model changes, numerical execution, or changing inputs. A nominally deterministic setting does not replace version control.
+
+Greedy decoding also does not mean ``choose the correct answer.'' The selected token is the highest-scored token under the model's conditional distribution. The distribution may encode a common misconception, an obsolete policy, or a pattern from the wrong context. Determinism can make a mistake repeatable without making it less mistaken.
+
+\subsection{Temperature changes relative probabilities}
+For temperature $\tau>0$, define
+\begin{equation}
+p_\tau(j)=\frac{\exp(z_j/\tau)}{\sum_k\exp(z_k/\tau)}.
+\label{eq:ch06:temperature}
+\end{equation}
+Lower temperature sharpens differences; higher temperature flattens them. Dividing by $\tau<1$ stretches the gaps between logits, and dividing by $\tau>1$ shrinks them, while the order of the logits stays the same. If $p(j)$ is the original softmax probability, then
+\[
+p_\tau(j)=\frac{p(j)^{1/\tau}}{\sum_kp(k)^{1/\tau}}.
+\]
+The common normalization factor from the original softmax cancels. This identity is useful for hand calculations when probabilities are easier to read than logits.
+
+\begin{example}[Sharpen and flatten four candidates]
+Let the next-token probabilities for A, B, C, and D be $(0.50,0.25,0.15,0.10)$. At $\tau=0.5$, square them and renormalize:
+\[
+p_{0.5}=\frac{(0.25,0.0625,0.0225,0.01)}{0.345}
+\approx(0.72464,0.18116,0.06522,0.02899).
+\]
+At $\tau=2$, take square roots and renormalize:
+\[
+p_2\approx(0.37009,0.26169,0.20271,0.16551).
+\] The rank order is unchanged, while the probability mass becomes less concentrated.
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.86\linewidth]{book/figures/ch06-temperature.pdf}
+\caption{Temperature changes concentration while preserving the order of the four candidates in the example.}
+\label{fig:ch06:temperature}
+\end{figure}
+
+For finite logits with a unique maximum, the distribution approaches a point mass on that maximum as $\tau$ approaches zero from above. If several logits share the maximum, the limiting softmax distributes mass among those tied maxima; a greedy tie-breaking rule can choose one instead. Temperature zero should therefore be treated as a separately defined decoding option, not evaluated by division by zero.
+
+As $\tau$ grows without bound, the distribution over finite logits approaches uniform. This does not apply to candidates explicitly excluded by a mask: an excluded token should remain unavailable. More probability on lower-ranked tokens can increase variation, but temperature is not a direct dial for truthfulness, reasoning quality, or originality.
+
+\subsection{\texorpdfstring{Top-$k$}{Top-k} sampling keeps a fixed number}
+Top-$k$ sampling keeps the $k$ highest-probability candidates, sets the rest to zero, and renormalizes. For the four-candidate example and $k=2$, A and B remain. Their probabilities become
+\[
+(0.50/0.75,\;0.25/0.75,\;0,\;0)=(2/3,1/3,0,0).
+\]
+Sampling can then select either A or B according to that restricted distribution. With $k=1$ and a specified tie rule, the procedure reduces to greedy selection.
+
+The fixed count is easy to understand but ignores distribution shape. In a sharply peaked context, ten candidates may include many very unlikely tokens. In a flat context, ten may cover only a small fraction of the model's mass. Top-$k$ is a candidate-count rule, not a fixed confidence threshold.
+
+\subsection{\texorpdfstring{Top-$p$}{Top-p} sampling keeps enough probability mass}
+Nucleus, or top-$p$, sampling sorts candidates by decreasing probability and takes the smallest prefix whose cumulative mass is at least a threshold $p\in(0,1]$. It then renormalizes within that set~\cite{slp}. The retained count changes with the shape of the distribution.
+
+\begin{example}[The threshold-crossing token stays]
+For $(0.50,0.25,0.15,0.10)$ and threshold 0.8, the cumulative masses are $0.50,0.75,0.90,1.00$. The first two candidates are insufficient, so retain A, B, and C. Renormalization by 0.90 gives $(5/9,5/18,1/6,0)$. Removing the candidate that crosses the threshold would retain only 0.75 of the original mass and implement a different rule.
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{book/figures/ch06-truncation.pdf}
+\caption{Top-$k$ and top-$p$ filtering of the same four-candidate distribution. Removed candidates get probability zero, and the retained candidates are renormalized.}
+\label{fig:ch06:truncation}
+\end{figure}
+
+Figure~\ref{fig:ch06:truncation} compares the two rules on this distribution. Top-$k$ keeps a fixed count; top-$p$ keeps candidates until the cumulative mass reaches the threshold, so C stays because it is the candidate that crosses 0.8.
+
+At threshold 0.75, the first two candidates suffice under the ``at least'' convention. Ties and floating-point boundaries need a defined implementation. A stable ordering by token identifier makes the teaching algorithm reproducible, but another valid system may use a different tie rule. Record it when exact comparisons matter.
+
+\subsection{The order of transformations matters}
+Temperature can change the cumulative mass and therefore the nucleus set. For the example at $\tau=0.5$, A and B together carry about 0.9058, so threshold 0.8 retains two candidates. At temperature one, it retains three. Thus ``top-$p$ 0.8'' does not fully specify a distribution without the temperature and ordering convention.
+
+Combining top-$k$ and top-$p$ adds another choice. Our lab applies temperature, then top-$k$ and renormalization if requested, then top-$p$ on the resulting distribution. With $k=2$ and threshold 0.6, top-$k$ produces $(2/3,1/3)$; nucleus filtering then retains A alone. Applying threshold 0.6 to the original distribution first would retain A and B. The two pipelines need not agree.
+
+\begin{pitfall}
+A configuration name is insufficient if two implementations apply filters in different orders or use different conventions for ties, thresholds, penalties, and stopping. Compare the actual next-token distributions on a small fixed example before treating two settings as equivalent.
+\end{pitfall}
+
+\subsection{Sampling produces frequencies, not exact proportions}
+A random draw chooses one token from the final distribution. Across many independent draws from the same fixed distribution, observed frequencies fluctuate around its probabilities. Generation is different: after each sampled token, the context changes and the next distribution is recomputed. Repeatedly sampling one fixed vector is a useful sampler test, not a complete text-generation experiment.
+
+The lab draws 10,000 samples from the threshold-0.8 distribution with seed 42. The counts are 5,595 for A, 2,767 for B, 1,638 for C, and zero for D. The counts need not equal their expectations exactly. D's zero count is required because filtering assigned it zero probability, whereas a low-probability retained token could simply be absent from a small random sample.

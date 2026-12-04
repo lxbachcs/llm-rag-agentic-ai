@@ -1,0 +1,25 @@
+{
+  "setting": "synthetic matrix fitting, not a language-model adaptation benchmark",
+  "target_seed": 5,
+  "initialization_seed": 17,
+  "target_shape": [
+    8,
+    6
+  ],
+  "iterations": 3000,
+  "learning_rate": 0.8,
+  "initial_loss": 0.6350286274687199,
+  "rank1_final_loss": 0.09650257807564272,
+  "rank2_final_loss": 6.097146962898756e-31,
+  "rank1_best_possible_loss_svd": 0.09650257807564272,
+  "rank1_parameters": 14,
+  "rank2_parameters": 28,
+  "full_update_parameters": 48,
+  "first_gradient_A_norm": 0.0,
+  "first_gradient_B_norm": 0.035811994220904884,
+  "gradient_max_error": 3.1196159544499835e-10,
+  "preference_margin": 1.0986122886681096,
+  "preference_loss": 0.28768207245178096,
+  "hypothetical_training_flops": 120000000000000000000,
+  "hypothetical_ideal_days": 13.88888888888889
+}

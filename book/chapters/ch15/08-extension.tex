@@ -1,0 +1,42 @@
+\section{Extend the system without losing its contracts}
+\index{project design}\index{deployment readiness}
+The capstone is a starting point for further work, but extensions should preserve the distinction between a proposed improvement and demonstrated behavior. Choose a concrete user need, identify the component that must change, and state how the existing contracts will remain valid or be deliberately revised. A large collection of new features is less informative than one well-evaluated extension.
+
+\subsection{Add a real model behind the answer boundary}
+A first extension could implement \code{TextModel} with a real local or hosted model. The adapter would still receive only selected evidence and return a proposed excerpt. Record the model identifier or revision, generation settings, prompt template, source snapshot, and collected outputs. The existing fixture tests remain useful regression checks, but they do not become model evaluation merely because a new implementation exists.
+
+Develop additional questions that test relevance, qualification, ambiguity, and abstention. Separate examples used to tune prompts from examples reserved for evaluation. Judge whether a validated excerpt actually answers the question, not only whether it appears in a source. If the task requires synthesis across passages, define a new output contract and a suitable support evaluation rather than assume exact extraction covers the expanded behavior.
+
+Measure resource use under the actual implementation. A provider's reported token counts, wall-clock observations, and retry costs are different quantities. A local model's memory and speed depend on hardware, precision, batch size, and context length. The capstone's deterministic fixture runtime is not a substitute for those measurements. Report the environment and sample procedure alongside results.
+
+A model may also fail to return normally. A provider adapter should translate transport errors, truncation, and service failures into explicit outcomes without exposing secrets or raw exception text. The teaching protocol represents completion status, but it does not implement every provider's failure handling. An integration should test those paths before letting the display layer treat every returned string as an answer.
+
+\subsection{Add natural-language request preparation}
+A second extension could translate ``Book an accessible room for six tomorrow at ten for an hour'' into a typed request. This introduces ambiguities that the current fixtures avoid: the caller's time zone, the date implied by tomorrow, whether ten means morning or evening, whether the request expresses intent to act, and whether an accessibility requirement has been preserved.
+
+Treat the parsed request as a proposal. Show the normalized interval and constraints for review when needed, and keep trusted identity and approval outside generated fields. Test cases should include missing end times, ambiguous dates, changes of mind, and statements that describe an example rather than request an action. A correct JSON object can still express the wrong intent.
+
+This extension should not let generated text choose its own account role or widen task permissions. The existing typed boundary remains useful after adding language understanding: the parser supplies candidate task data, while the application supplies authority. A model's interpretation can improve convenience without becoming the source of every execution decision.
+
+\subsection{Make operation state durable}
+A third extension could replace in-memory storage with persistent state. The key requirement is not simply that reservations survive a restart. Operation identity, payload matching, receipts, ownership, and atomic effects must remain consistent. A crash after the reservation is written but before the operation receipt is durable can reintroduce duplicate risk even if both tables eventually exist.
+
+Define the transaction boundary and test crashes at relevant points. Restart the service, look up the original operation, retry with the same key, and verify that no duplicate effect appears. Also test a changed payload under an existing key. The implementation technique depends on the storage system, but the behavioral contract remains understandable without committing to one database product.
+
+Persistent state changes privacy and operational responsibilities as well. Receipts and reservations need access control, retention rules, and recovery procedures. Backups and logs may retain information beyond the live database. Chapter~\ref{chap:ch14}'s lifecycle questions become concrete design work once state outlives a classroom run.
+
+\subsection{Add planning only where dependencies require it}
+A fourth extension could combine room booking with a sourced event brief or other dependent tasks. Use the task-graph ideas from Chapter~\ref{chap:ch13} to identify what can be reused after a change and what must be recomputed. A changed room may invalidate directions and approval while leaving a current policy excerpt usable. A changed date may invalidate both policy applicability and availability.
+
+Do not introduce several model agents merely to imitate a fashionable architecture. Separate roles are useful when they provide different information, capabilities, or review obligations. Repeated agents sharing the same evidence and prompt can reproduce the same mistake. If a reviewer role is added, specify what it independently checks and how disagreement affects execution.
+
+Compare the expanded design with a simpler workflow on the same tasks. Count actual attempts, observed effects, and verification outcomes. A longer trace or more elaborate conversation is not evidence of better planning. The evaluation should show that the added mechanism resolves a dependency or failure that the baseline handles poorly.
+
+\subsection{Prepare an honest project report}
+A strong report begins with the user task and the implemented scope. It describes the data and trust assumptions, explains the architecture, gives reproducible commands, and presents results with their denominators. It then analyzes failures, compares alternatives, and states what remains untested. Append the important traces or link to artifacts so a reader can verify the claims.
+
+For this project, a justified conclusion is that the integrated local application satisfies all eighteen declared fixtures, preserves the tested authority boundaries, and recovers the two injected unknown-outcome cases under its budget. An unjustified conclusion is that the application is ready to serve a real university, understands arbitrary student language, or achieves perfect model accuracy. Those claims require evidence outside the experiment.
+
+Educational acceptance and production deployment are different decisions. A classroom artifact can be valuable because it is small, transparent, and reproducible. A real service also needs appropriate authentication, infrastructure, persistent recovery, user-interface evaluation, monitoring, maintenance ownership, and evidence under representative use. These are not reasons to dismiss the capstone. They identify the next engineering questions once its local contracts are understood.
+
+The book's three parts meet at this boundary. Language models offer flexible prediction and generation. Retrieval supplies selected external evidence. Agentic control connects proposals to stateful actions. A useful system combines them while keeping prediction, evidence, authority, and observed effects distinct. The final project makes those distinctions executable, so future improvements can be evaluated against something more concrete than the fluency of a demonstration.

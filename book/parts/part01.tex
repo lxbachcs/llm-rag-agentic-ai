@@ -1,0 +1,16 @@
+\bookpart{Large Language Models}
+\label{part:llm}
+A language model begins with a deceptively small question: which token is likely to come next? Answering that question across many contexts leads us through text representations, probability, neural computation, and training. This part develops those mechanisms from small examples and then connects them to the behavior of an application.
+
+The running question is how Northbridge's assistant can turn a student's request into a useful response. We first separate the model's prediction from the application's responsibility. Then we build the mathematical tools needed to inspect the prediction, convert text into vectors, and trace a Transformer forward pass. The later chapters in this part explain how training shapes behavior and how prompting and decoding turn model distributions into responses.
+
+\begin{description}
+\item[Chapter 1] Establishes the difference between generating text, supporting a claim, and completing an action.
+\item[Chapter 2] Supplies the vectors, probabilities, losses, and gradients used in the model calculations.
+\item[Chapter 3] Explains how bytes and text become tokens and representations, including what preprocessing can lose.
+\item[Chapter 4] Builds attention and Transformer blocks with explicit shapes, numerical examples, and causal checks.
+\item[Chapter 5] Connects pretraining, adaptation, and preference learning to their data and objectives.
+\item[Chapter 6] Develops prompting, decoding, structured outputs, and reliable model interfaces.
+\end{description}
+
+Work each numerical example before running its companion code. Ask what problem the mechanism solves, how a small instance works, and where its promise ends. By the end of this part, you should be able to trace the path from a string to next-token probabilities and choose a model interface. Part II adds a searchable evidence collection.

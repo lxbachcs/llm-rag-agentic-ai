@@ -1,0 +1,198 @@
+{
+  "scope": "Local mechanical release gate; interpret with FINAL_REVIEW.md and clean archive verification. Not independent review.",
+  "student_pages": 416,
+  "solution_pages": 47,
+  "reference_documents": 30,
+  "chapters": [
+    {
+      "chapter": 1,
+      "exercises": 20,
+      "solutions": 20,
+      "learning_goals": true,
+      "examples": true,
+      "lab": true,
+      "summary": true,
+      "reading_notes": true
+    },
+    {
+      "chapter": 2,
+      "exercises": 20,
+      "solutions": 20,
+      "learning_goals": true,
+      "examples": true,
+      "lab": true,
+      "summary": true,
+      "reading_notes": true
+    },
+    {
+      "chapter": 3,
+      "exercises": 20,
+      "solutions": 20,
+      "learning_goals": true,
+      "examples": true,
+      "lab": true,
+      "summary": true,
+      "reading_notes": true
+    },
+    {
+      "chapter": 4,
+      "exercises": 20,
+      "solutions": 20,
+      "learning_goals": true,
+      "examples": true,
+      "lab": true,
+      "summary": true,
+      "reading_notes": true
+    },
+    {
+      "chapter": 5,
+      "exercises": 20,
+      "solutions": 20,
+      "learning_goals": true,
+      "examples": true,
+      "lab": true,
+      "summary": true,
+      "reading_notes": true
+    },
+    {
+      "chapter": 6,
+      "exercises": 20,
+      "solutions": 20,
+      "learning_goals": true,
+      "examples": true,
+      "lab": true,
+      "summary": true,
+      "reading_notes": true
+    },
+    {
+      "chapter": 7,
+      "exercises": 20,
+      "solutions": 20,
+      "learning_goals": true,
+      "examples": true,
+      "lab": true,
+      "summary": true,
+      "reading_notes": true
+    },
+    {
+      "chapter": 8,
+      "exercises": 20,
+      "solutions": 20,
+      "learning_goals": true,
+      "examples": true,
+      "lab": true,
+      "summary": true,
+      "reading_notes": true
+    },
+    {
+      "chapter": 9,
+      "exercises": 20,
+      "solutions": 20,
+      "learning_goals": true,
+      "examples": true,
+      "lab": true,
+      "summary": true,
+      "reading_notes": true
+    },
+    {
+      "chapter": 10,
+      "exercises": 20,
+      "solutions": 20,
+      "learning_goals": true,
+      "examples": true,
+      "lab": true,
+      "summary": true,
+      "reading_notes": true
+    },
+    {
+      "chapter": 11,
+      "exercises": 20,
+      "solutions": 20,
+      "learning_goals": true,
+      "examples": true,
+      "lab": true,
+      "summary": true,
+      "reading_notes": true
+    },
+    {
+      "chapter": 12,
+      "exercises": 20,
+      "solutions": 20,
+      "learning_goals": true,
+      "examples": true,
+      "lab": true,
+      "summary": true,
+      "reading_notes": true
+    },
+    {
+      "chapter": 13,
+      "exercises": 20,
+      "solutions": 20,
+      "learning_goals": true,
+      "examples": true,
+      "lab": true,
+      "summary": true,
+      "reading_notes": true
+    },
+    {
+      "chapter": 14,
+      "exercises": 20,
+      "solutions": 20,
+      "learning_goals": true,
+      "examples": true,
+      "lab": true,
+      "summary": true,
+      "reading_notes": true
+    },
+    {
+      "chapter": 15,
+      "exercises": 20,
+      "solutions": 20,
+      "learning_goals": true,
+      "examples": true,
+      "lab": true,
+      "summary": true,
+      "reading_notes": true
+    }
+  ],
+  "checks": {
+    "student_pages_400_to_600": true,
+    "solution_supplement_present": true,
+    "three_parts_in_required_order": true,
+    "chapter_1_complete": true,
+    "chapter_2_complete": true,
+    "chapter_3_complete": true,
+    "chapter_4_complete": true,
+    "chapter_5_complete": true,
+    "chapter_6_complete": true,
+    "chapter_7_complete": true,
+    "chapter_8_complete": true,
+    "chapter_9_complete": true,
+    "chapter_10_complete": true,
+    "chapter_11_complete": true,
+    "chapter_12_complete": true,
+    "chapter_13_complete": true,
+    "chapter_14_complete": true,
+    "chapter_15_complete": true,
+    "45_selected_answers": true,
+    "20_to_30_actual_verified_downloads": true,
+    "structural_and_citation_check": true,
+    "student_physical_bounds": true,
+    "solutions_physical_bounds": true,
+    "llm-rag-agentic-ai_clean_latex_log": true,
+    "solutions_clean_latex_log": true,
+    "bibliography_log": true,
+    "15_labs_pass": true,
+    "18_development_contracts": true,
+    "4_authored_model_replays": true,
+    "8_reused_regression_contracts": true,
+    "regression_inputs_match": true,
+    "original_freeze_preserved": true,
+    "72_regression_tests": true
+  },
+  "all_passed": true,
+  "pdf_sha256": {
+    "llm-rag-agentic-ai.pdf": "97d2076bd0ac5b5dd8117fc5d7ede3c12761f8de3d9381c9f8bc3931f1877970",
+    "companion-solutions.pdf": "6f381d57fd13fb5f5b5168bcdec6880098ef98aae61263441f79b15d3d04ca64"
+  }
+}

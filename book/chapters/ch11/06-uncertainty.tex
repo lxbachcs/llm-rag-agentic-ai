@@ -1,0 +1,77 @@
+\section{Quantify uncertainty without inventing certainty}
+\index{confidence interval}
+A measured fraction summarizes recorded outcomes. An uncertainty interval addresses a different question: how much might the estimate vary under a specified sampling process? The sampling process matters. Repeating arithmetic on a deliberately chosen fixture set cannot turn it into a random sample of real requests.
+
+For this section, imagine requests sampled independently from a stable target distribution, with fixed system configuration and correct outcome labels. Those assumptions support elementary sampling calculations. We then explain which parts fail for clustered conversations, changing workloads, or authored examples.
+
+\subsection{A proportion estimates a population quantity}
+Let $Y_i$ be one for a task pass and zero otherwise, with common success probability $p$. The sample fraction is $\hat p=\frac1n\sum_iY_i$. Under independent identical Bernoulli sampling,
+\begin{equation}
+ \E[\hat p]=p,\qquad
+ \operatorname{Var}(\hat p)=\frac{p(1-p)}n.
+\end{equation}
+The variance shrinks with sample size, but not because additional decimal places were printed. Four times as many independent observations approximately halves the standard error, all else equal.
+
+A common normal approximation substitutes $\hat p$ into the standard error and forms $\hat p\pm1.96\sqrt{\hat p(1-\hat p)/n}$. It can behave poorly for small samples or fractions near zero or one. In particular, a sample with no observed failures gives a zero estimated standard error under that substitution, although unseen failures remain possible.
+
+\subsection{A Wilson interval avoids that zero-width boundary}
+For a binary proportion, the Wilson construction uses the following center and half-width, with $z=1.96$ for a nominal two-sided 95\% interval~\cite{nistwilson}:
+\begin{align}
+ c&=\frac{\hat p+z^2/(2n)}{1+z^2/n},\\
+ h&=\frac{z}{1+z^2/n}
+ \sqrt{\frac{\hat p(1-\hat p)}n+\frac{z^2}{4n^2}}.
+\end{align}
+The interval is $[c-h,c+h]$. The center equals $(n\hat p+z^2/2)/(n+z^2)$, a weighted average of $\hat p$ and $1/2$ with weights $n$ and $z^2$, so small samples are pulled toward the middle; the $z^2/(4n^2)$ term keeps the width positive even when $\hat p$ is zero or one. It is an approximate frequentist procedure, not an exact coverage promise for every finite sample.
+
+For the fixture's A count, $15/24$, the calculation gives approximately $[0.4271,0.7884]$; for B's $18/24$, it gives $[0.5510,0.8800]$. These values illustrate the formula. Because the cases were authored rather than independently sampled from a real workload, the intervals do not establish real-system population performance.
+
+A frequentist 95\% confidence procedure is designed to cover the fixed population parameter in about 95\% of repeated samples under its assumptions. It does not mean that a fixed realized parameter has a 95\% probability of lying in this particular computed interval. Nor does it mean that 95\% of future answers will be correct.
+
+With zero successes in $n$ trials, the Wilson upper endpoint is $z^2/(n+z^2)$, which is positive. Applying this to observed errors explains why ``zero errors seen'' does not prove an error probability of zero. Rare failures need an adequate sampling or targeted-testing design, not just a reassuring point estimate.
+
+\subsection{Compare systems on the same requests}
+\index{paired evaluation}
+The A/B fixture has thirteen cases where both pass, two where only A passes, five where only B passes, and four where neither passes. The difference in mean task success is
+\begin{equation}
+ \hat\Delta=\frac{5-2}{24}=0.125.
+\end{equation}
+This is a difference of 12.5 percentage points. It is not a 12.5\% relative improvement; relative to A's 0.625 fraction, the relative increase is $0.125/0.625=0.20$, or 20\%.
+
+Paired evaluation retains which outcomes belong to the same request. Easy and difficult requests affect both systems, so treating their two score lists as unrelated samples discards useful dependence. A comparison should also use the same source access, date scope, and task criteria unless the experiment explicitly studies those differences.
+
+Inspect wins and losses, not just the net difference. B fixes five cases while losing two that A passed. If those two involve more consequential failures, a positive average may not justify choosing B. The decision needs the task's priorities as well as the statistical comparison.
+
+\subsection{Bootstrap whole request pairs}
+\index{bootstrap}
+A paired bootstrap approximates sampling variability by resampling the observed request pairs with replacement. Each replicate draws $n$ row indices, keeps A and B together at each drawn index, and calculates a new mean difference. A percentile interval takes selected quantiles of those replicate differences.
+
+For the lab, the procedure is:
+\begin{enumerate}
+\item Form $d_i=Y_i^{(B)}-Y_i^{(A)}$ for each of the twenty-four pairs.
+\item Draw twenty-four indices uniformly with replacement from the observed rows.
+\item Average the corresponding differences to obtain one replicate.
+\item Repeat 20,000 times with seed 2026, then take the 2.5th and 97.5th percentiles using the declared linear interpolation rule.
+\end{enumerate}
+The actual interval is approximately $[-0.0833,0.3333]$. It spans zero despite a positive observed mean. Under the hypothetical independent-row model, the small set does not yield a narrowly resolved difference. This does not prove the systems are equivalent, and the authored dataset still prevents a real-world superiority claim.
+
+More bootstrap replicates reduce Monte Carlo variation in the estimated interval; they do not create more independent requests. Twenty thousand resamples of twenty-four cases remain based on twenty-four observed pairs. Changing a random seed can slightly change endpoints without adding information about users.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{book/figures/ch11-evaluation.pdf}
+\caption{Calculations on authored fixtures. Left: 20,000 paired bootstrap replicates of the B-minus-A task-success difference; the shaded band is the 95\% percentile interval. Right: reliability diagram for the ten-proposal confidence fixture; vertical segments show each bin's gap from the diagonal, and marker size grows with bin count.}
+\label{fig:ch11:evaluation}
+\end{figure}
+The left panel in Figure~\ref{fig:ch11:evaluation} shows replicate differences, with the observed difference marked by a dashed line. The right panel shows the calibration bins of the ten-proposal fixture used for selective risk and calibration earlier in this chapter. They come from different fixtures and measure different questions; the two panels are not an experiment on a real model.
+
+\subsection{Resample the independent unit}
+Requests from one conversation, paraphrases of one question, or questions about one policy may share errors. Resampling them as independent rows can understate uncertainty. A cluster bootstrap resamples groups, retaining all observations within a sampled group. The grouping should follow the dependency structure and the claim being made.
+
+Repeated model generations introduce another layer. A row-level bootstrap of one output per request conditions on those particular generations. It does not estimate how stochastic output variation would change outcomes. Multiple runs per request can support a design that separates request variation from generation variation, but require correspondingly careful aggregation.
+
+Labels can also be uncertain. Resampling fixed labels ignores judge errors. A larger sample with systematically wrong labels can produce a narrow interval around the wrong quantity. Address sampling, generation, labeling, and distribution shift as distinct sources of uncertainty rather than expecting one interval to cover them all.
+
+\subsection{Avoid selecting a winner on noise}
+Trying many prompts and reporting the best score on the same test set favors configurations that benefited from chance. Repeatedly inspecting results and stopping when an interval looks favorable has a similar problem. Use a development process, freeze the final comparison, and report the scope of the search.
+
+A statistically detectable difference can be too small to matter operationally, while a practically important difference can remain uncertain with limited data. State the effect size, interval, sample design, failure categories, and decision costs. The evaluation should support a decision without pretending that a single threshold or significance label makes the decision automatic.

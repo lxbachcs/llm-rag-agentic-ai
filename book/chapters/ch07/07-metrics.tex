@@ -1,0 +1,85 @@
+\section{Measure an ordered list}
+\index{precision}\index{recall}\index{reciprocal rank}\index{average precision}\index{nDCG}
+A ranking is useful when relevant items appear where a user or downstream system will inspect them. Evaluation therefore needs both relevance labels and a depth cutoff. No single metric answers every question: finding one answer, gathering all supporting documents, and ordering graded evidence are different objectives.
+
+Let the ranked list contain unique document IDs $d_1,d_2,\ldots$, and let $R$ be the set of relevant documents for the query. We first treat relevance as binary, with $\operatorname{rel}_i=1$ when $d_i\in R$. State how duplicate results and unjudged items are handled. Our lab rejects duplicate IDs and uses a complete toy judgment convention in which unlisted documents are nonrelevant.
+
+\subsection{Precision and recall at a cutoff}
+Precision at $k$ is the fraction of the first $k$ result slots that contain relevant items:
+\[
+P@k=\frac{\sum_{i=1}^{k}\operatorname{rel}_i}{k}.
+\]
+If fewer than $k$ items are returned, our convention treats unfilled slots as nonrelevant and still divides by $k$. Another convention can be chosen, but changing the denominator changes the interpretation.
+
+Recall at $k$ is the fraction of all known relevant items retrieved in those slots:
+\[
+R@k=\frac{\sum_{i=1}^{k}\operatorname{rel}_i}{|R|},\qquad |R|>0.
+\]
+Precision emphasizes the inspected results; recall emphasizes coverage of the relevant set. A retrieval stage for multi-source answering may need high recall so that every necessary piece reaches a later selector, while a user-facing top-three display may place more emphasis on precision.
+
+\begin{example}[The main BM25 ranking]
+The first three results are D1, D5, and D2. With relevant set $\{\mathrm{D1},\mathrm{D5}\}$, precision at three is $2/3$, while recall at three is one. The third result is nonrelevant, so perfect recall does not imply a perfect displayed list. At cutoff one, precision is one but recall is only one half.
+\end{example}
+
+Recall requires knowledge of the relevant set. In large collections, judgments may cover only a pool of candidate documents, so measured recall can be incomplete. Do not treat unjudged items as proven nonrelevant without describing the evaluation protocol. Our tiny exercise has complete declared labels, which avoids that complication only for the teaching calculation.
+
+\subsection{Reciprocal rank rewards the first relevant hit}
+The reciprocal rank is $1/r$, where $r$ is the rank of the first relevant item. If none occurs within a cutoff, truncated reciprocal rank is zero. Averaging over queries gives mean reciprocal rank, or MRR, under the stated handling of queries with no relevant items.
+
+For a ranking with the first relevant document at position two, reciprocal rank is $1/2$. Moving the first hit to position one doubles this metric. Additional relevant documents after that first hit do not change it. This is appropriate when one early useful item is the focus, but insufficient when a question needs several distinct sources.
+
+\subsection{Average precision rewards relevant items throughout}
+For a full ranking, average precision can be written
+\[
+\operatorname{AP}=\frac{1}{|R|}\sum_i P@i\;\operatorname{rel}_i.
+\]
+Only ranks containing a relevant item contribute. Each contribution is the precision achieved by the time that item is reached. A truncated version in this chapter sums only through $k$ while retaining the denominator $|R|$:
+\[
+\operatorname{AP}@k=\frac{1}{|R|}\sum_{i=1}^{k}P@i\;\operatorname{rel}_i.
+\]
+Other libraries may use a different truncation normalization, so compare formulas rather than names alone. Mean average precision averages per-query AP values; it is not generally equal to pooling every result from every query into one list.
+
+\begin{example}[Two relevant documents at ranks two and four]
+Consider D2, D1, D4, D5, with D1 and D5 relevant. The precisions at the relevant ranks are $1/2$ and $2/4$. Thus AP at four is $(1/2+2/4)/2=0.5$. Recall at four is one and reciprocal rank is 0.5. The documents were all found, but their late positions reduce AP.
+\end{example}
+
+At cutoff two, the same ranking has AP at two equal to $(1/2)/2=0.25$ under our convention. This makes missing relevant items count against the truncated measure. State the cutoff whenever reporting a number.
+
+\subsection{Graded relevance and discounted gain}
+When relevance has grades $g_i\ge0$, discounted cumulative gain can reward highly useful items more strongly and discount later ranks. We choose gain $2^{g_i}-1$ and logarithmic discount:
+\begin{equation}
+\operatorname{DCG}@k=\sum_{i=1}^{k}\frac{2^{g_i}-1}{\log_2(i+1)}.
+\label{eq:ch07:dcg}
+\end{equation}
+The first rank has discount denominator one. A grade-three item has gain seven, while grade one has gain one. This gain function encodes a strong difference between those grades; a linear-gain version would express a different preference.
+
+Compute ideal DCG, or IDCG, by sorting the available judgment grades in descending order and taking the same cutoff. Then
+\[
+\operatorname{nDCG}@k=\frac{\operatorname{DCG}@k}{\operatorname{IDCG}@k}
+\]
+when IDCG is positive. The normalization compares the achieved ordering with the ideal ordering for that query and judgment set.
+
+\begin{example}[A graded calculation]
+For D2, D1, D4, D5, the grades are $(0,3,0,1)$. Hence
+\[
+\operatorname{DCG}@4=\frac{7}{\log_2 3}+\frac{1}{\log_2 5}
+\approx4.84718.
+\]
+The ideal order puts grade three first and grade one second, giving
+\[
+\operatorname{IDCG}@4=7+\frac{1}{\log_2 3}\approx7.63093.
+\]
+Thus nDCG at four is approximately 0.63520. The main BM25 ranking places D1 and D5 first and second, so its nDCG at three is one under these supplied grades.
+\end{example}
+
+A metric value of one means ideal performance under the labels, cutoff, and formula. It does not mean that a generated answer is correct or that the labels cover every user need. In our toy ranking, nDCG at three is one even though the third result is nonrelevant: once all positive gain has appeared in the ideal positions, a zero-gain item adds nothing to either numerator or denominator.
+
+\subsection{No relevant items and short lists}
+If $|R|=0$, recall and AP have zero denominators. If every grade is zero, IDCG is zero. Our lab returns an explicit missing value for recall, RR, AP, and nDCG in this no-positive case, while precision remains defined by the returned slots. The RR convention is a reporting choice: some evaluations use zero instead. Define how such queries enter aggregate metrics.
+
+Queries with no answer can be essential in a RAG evaluation, but ranking metrics alone are not enough to score abstention. A separate task outcome should assess whether the system correctly recognized that the collection could not answer. Chapter~\ref{chap:ch11} combines these system-level outcomes with retrieval measurements.
+
+\subsection{Aggregate without hiding the distribution}
+Macro-averaging gives each query equal weight. Pooling counts can give more weight to queries with many relevant items or many results. Both can be meaningful, but they answer different questions. Report per-query or per-category results when they expose important weaknesses, such as exact identifiers, policy versions, or multi-document questions.
+
+For a comparison, evaluate the same queries on the same corpus snapshot with the same labels and depth. Inspect disagreements, not only the mean. A small average gain may conceal a loss on the requests that matter most to the application. The broader evaluation chapter will add uncertainty estimates and paired statistical comparisons.

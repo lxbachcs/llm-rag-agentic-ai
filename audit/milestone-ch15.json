@@ -1,0 +1,51 @@
+{
+  "milestone": "Chapters 1\u201315 first draft, before supporting matter",
+  "complete_book": false,
+  "chapters": 15,
+  "exercises": 300,
+  "reference_documents": 30,
+  "tests_passed": 62,
+  "chapter_labs": 15,
+  "chapter15_lab": {
+    "scope": "authored development/acceptance cases; not held-out model performance",
+    "results": {
+      "retrieval_only": {
+        "passed": 10,
+        "total": 18,
+        "bookings_verified": 0,
+        "reservation_records": 0
+      },
+      "integrated": {
+        "passed": 18,
+        "total": 18,
+        "bookings_verified": 3,
+        "reservation_records": 4
+      },
+      "without_reconciliation": {
+        "passed": 16,
+        "total": 18,
+        "bookings_verified": 1,
+        "reservation_records": 3
+      },
+      "zero_evidence_budget": {
+        "passed": 3,
+        "total": 18,
+        "bookings_verified": 0,
+        "reservation_records": 0
+      }
+    },
+    "authored_model_replays_passed": 4
+  },
+  "pdfs": [
+    {
+      "path": "output/pdf/llm-rag-agentic-ai.pdf",
+      "pages": 392,
+      "sha256": "c836443133ed0db743c8e881d56554bca8db660889f6841c84162e85ccb7b3e4"
+    },
+    {
+      "path": "output/pdf/companion-solutions.pdf",
+      "pages": 47,
+      "sha256": "3383e54653cd0d0bb9efa2e9288fd83be4922c1f76893980f570c0ab3ed85bde"
+    }
+  ]
+}

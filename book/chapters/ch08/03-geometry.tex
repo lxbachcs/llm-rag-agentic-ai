@@ -1,0 +1,50 @@
+\section{Choose the vector metric deliberately}
+\index{cosine similarity!dense retrieval}\index{maximum inner product search}\index{Euclidean distance}
+A vector index needs a comparison rule. Dot product, cosine similarity, and Euclidean distance can induce different rankings when vector norms vary. Using a metric different from the one intended by the encoder changes the retrieval system even if the stored numbers are unchanged.
+
+For vectors $q,p\in\R^d$, the dot product is $q^\mathsf Tp$. Cosine similarity is
+\[
+\cos(q,p)=\frac{q^\mathsf Tp}{\|q\|_2\|p\|_2},
+\]
+when both norms are nonzero. Squared Euclidean distance is
+\[
+\|q-p\|_2^2=\|q\|_2^2+\|p\|_2^2-2q^\mathsf Tp.
+\]
+Similarity is usually maximized, while distance is minimized. An index API that returns a distance must not be sorted as if a larger value were better.
+
+\subsection{Norms can change a ranking}
+Take $q=(1,0)$, $a=(1,1)$, and $b=(3,0)$. Dot products are one and three, favoring $b$. Cosine similarities are $1/\sqrt2$ and one, also favoring $b$. Squared distances are one and four, favoring $a$. The distance penalizes how far the candidate's magnitude lies from the query as well as its direction.
+
+Another pair separates dot product from cosine. With the same query, let $u=(1,0)$ and $v=(10,1)$. Dot product favors $v$, while cosine favors the exactly aligned $u$. The larger norm of $v$ changes the dot-product score. Whether that norm contains useful learned information depends on the encoder and objective.
+
+\subsection{Normalization creates an important equivalence}
+Define unit vectors $\hat q=q/\|q\|_2$ and $\hat p=p/\|p\|_2$. Then
+\begin{equation}
+\|\hat q-\hat p\|_2^2=2-2\hat q^\mathsf T\hat p
+=2-2\cos(q,p).
+\label{eq:ch08:unit-distance}
+\end{equation}
+Therefore maximizing dot product on unit vectors, maximizing cosine similarity, and minimizing Euclidean distance on those unit vectors produce the same ordering in exact arithmetic. Ties and finite precision still require a convention.
+
+\begin{example}[A three-four-five vector]
+For $q=(3,4)$ and $p=(4,3)$, both norms are five. Their cosine is $24/25=0.96$. The normalized squared distance is $2-2(0.96)=0.08$. Calculating the difference directly gives $(-1/5,1/5)$ and squared norm $2/25=0.08$, confirming the identity.
+\end{example}
+
+This equivalence does not justify normalizing every model's vectors automatically. Normalization changes an unnormalized dot-product retriever by discarding norm information. Preserve the intended metric and test any proposed conversion as a system change.
+
+\subsection{Handle zero and invalid vectors}
+A zero vector cannot be normalized. It may arise from an empty input, a failed embedding call, or an implementation error. Returning an arbitrary cosine for it can hide the failure. Our lab rejects zero or nonfinite vectors rather than inserting them silently into the index.
+
+Finite coordinates can still overflow when squared to calculate a norm, or underflow when extremely small. The lab first divides each nonzero row by its largest absolute coordinate, then normalizes the scaled row. This preserves direction while keeping the norm calculation in a usable numerical range.
+
+Also check width, numeric type, and row-to-document alignment. A matrix of valid vectors paired with the wrong identifiers can return convincing scores for the wrong sources. A dimension mismatch often produces an obvious error; an identifier permutation can be much harder to detect because every multiplication still works.
+
+\subsection{A threshold is not a universal relevance boundary}
+A cosine of 0.8 may be high for one encoder and ordinary for another. The distribution can also vary by query type, language, and passage length. A threshold selected on one corpus may fail after an encoder or corpus change.
+
+If a system uses a score threshold to decide whether to answer, validate it against the intended event, such as availability of supporting evidence. Do not treat geometric proximity as a calibrated probability that a passage answers the question. Later answerability checks can combine retrieval evidence, source conditions, and the task contract.
+
+\subsection{Geometric invariants are useful tests}
+Multiplying a nonzero vector by a positive scalar leaves its cosine direction unchanged. A common orthogonal transformation applied to both query and document vectors preserves dot products and Euclidean distances. Applying a transformation to only one side generally does not. These facts can help distinguish a numerical bug from a deliberate representation change.
+
+The lab checks Equation~\ref{eq:ch08:unit-distance} for every authored vector. Its maximum numerical disagreement is below $10^{-12}$. This verifies a geometric identity in the implementation; it says nothing about whether the vector assignments represent language well.

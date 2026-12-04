@@ -1,0 +1,21 @@
+\chapter{Training, Adaptation, and Alignment}
+\label{chap:ch05}
+\chapterquote{We had better be quite sure that the purpose put into the machine is the purpose which we really desire and not merely a colorful imitation of it.}{Norbert Wiener, ``Some Moral and Technical Consequences of Automation,'' \emph{Science} (1960)}
+\begin{learning}
+You will distinguish pretraining, supervised adaptation, and preference learning; construct a response-only training loss; estimate training work under explicit assumptions; and derive the shapes, parameter count, and gradients of a low-rank update. You will also calculate a preference loss and design checks for forgetting, data leakage, and mismatches between a training objective and a product requirement.
+\end{learning}
+An untrained Transformer already has attention heads, residual paths, and a vocabulary projection. Our Chapter~\ref{chap:ch04} implementation contains all of those pieces, yet its next-token choice is not a useful answer to a student. Architecture defines the computations a model can express. Training selects parameter values using examples and an objective.
+
+Imagine three complaints about Northbridge's assistant. It writes awkward prose, it ignores the requested response format, and it states an outdated room-booking rule. The complaints look similar in a chat window, but they suggest different interventions. Broad language modeling can support fluent continuation. Instruction examples can teach a response convention. A current policy source may be needed to answer the third complaint. Updating weights is only one way to change a system, and success depends on matching the intervention to the failure.
+
+This chapter follows the path from text collections to adapted behavior. The numerical lab fits a small matrix update so that we can inspect every gradient. It illustrates a mechanism used in parameter-efficient adaptation without pretending to train a large language model on a laptop. Throughout, separate what a loss measures from what an application promises.
+\input{book/chapters/ch05/01-stages}
+\input{book/chapters/ch05/02-data}
+\input{book/chapters/ch05/03-pretraining}
+\input{book/chapters/ch05/04-compute}
+\input{book/chapters/ch05/05-supervision}
+\input{book/chapters/ch05/06-lowrank}
+\input{book/chapters/ch05/07-preferences}
+\input{book/chapters/ch05/08-dpo}
+\input{book/chapters/ch05/09-decisions}
+\input{book/chapters/ch05/10-lab-exercises}

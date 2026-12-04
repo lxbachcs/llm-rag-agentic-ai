@@ -1,0 +1,42 @@
+\section{Diagnose retrieval failures before adding complexity}
+\index{retrieval!failure analysis}\index{query expansion}\index{lexical baseline}
+A retrieval failure is more useful when it is localized. ``Search was bad'' does not identify an intervention. Trace whether the needed source was in the collection, eligible under filters, represented by suitable tokens, included among candidates, scored appropriately, and retained at the final cutoff.
+
+\subsection{An ordered diagnostic procedure}
+Start with source availability. If the current student policy was never ingested, no ranking parameter can retrieve it. Next inspect eligibility: an incorrect date or permission filter can remove a valid source. Then compare query and document terms. If the source uses renewal while the query uses extend, exact matching may never create a candidate. If the candidate exists but ranks low, inspect score contributions and length effects.
+
+\begin{example}[Three superficially identical empty results]
+A query for ENG-101 returns nothing because the document is missing. Another returns nothing because indexing split the code while querying did not. A third returns nothing because an audience filter excludes the course record. All show an empty result list, but the repairs are ingestion, analyzer consistency, and filter correction respectively. Increasing retrieval depth does not fix any of them.
+\end{example}
+
+Keep a small error log with the query, expected source, observed candidates, relevant metadata, and diagnosed stage. Use categories specific enough to guide action. A broad label such as ``semantic error'' can hide several distinct causes.
+
+\subsection{Query expansion can help and drift}
+Query expansion adds terms intended to cover alternative expressions. A controlled dictionary might map renew to renewal and extend for library queries. A model can propose related terms, but those proposals can change the information need. Adding reserve to a query about loan renewal may retrieve room-booking policies that are linguistically related but irrelevant.
+
+Preserve exact identifiers and important constraints during expansion. Separate the original query from added terms in a trace, and evaluate the expanded version against the same relevance rubric. If an expansion improves recall while overwhelming early ranks with irrelevant items, a later weighting or reranking stage may be needed.
+
+\begin{example}[An expansion that reverses a constraint]
+The query asks for rooms that do not require a reservation. A rewrite to ``room reservation policy'' can be a useful broad search, but it no longer explicitly carries the negation. Retrieved documents must still be checked for whether they permit walk-in use. Query rewriting is a retrieval aid, not permission to change the final question.
+\end{example}
+
+Pseudo-relevance feedback uses initially retrieved documents as a source of expansion terms, assuming that some top results are useful. If the initial ranking is dominated by the wrong sense of a word, feedback can reinforce that error. This is another reason to retain a baseline and inspect failure cases rather than assuming every additional stage improves retrieval.
+
+\subsection{Exact match remains valuable}
+Names, course codes, error messages, dates, and distinctive phrases can provide strong lexical signals. A dense semantic representation may be useful for paraphrases but blur some exact distinctions. The next chapter develops dense and hybrid retrieval; it should be compared against the lexical baseline under the same corpus, filters, and evaluation.
+
+The BEIR study emphasizes the value of testing retrieval methods across varied tasks and collections rather than assuming an in-domain success transfers everywhere~\cite{beir}. In our project, a method that helps natural-language paraphrases should also be checked on policy identifiers and version-sensitive questions. An average score alone may hide this tradeoff.
+
+\subsection{Document relevance is not claim support}
+A document can be broadly relevant to room booking while failing to support the specific claim that reservations open fourteen days ahead. A retrieved source can also contain both a general rule and an exception. A generation stage must use the relevant passage in context and preserve its conditions.
+
+Retrieval evaluation tells us whether useful evidence was made available according to the labels. Answer evaluation asks whether the final response is correct, complete, and supported. A system can retrieve D1 perfectly and still produce an unsupported answer. Conversely, a model may guess a correct answer despite retrieval failure; that does not establish a reliable evidence pipeline.
+
+\subsection{Avoid tuning to the demonstration}
+Our six-document corpus makes the arithmetic transparent, but it is too small and artificial to establish a broadly useful retrieval configuration. Its labels were designed for teaching. A change that raises a metric from 0.6 to 1.0 on one authored ranking is a demonstration of that change's effect on the fixture, not a benchmark result.
+
+For a substantive experiment, build a representative collection and held-out query set, define judgments, check leakage, and compare baselines. Include cases where the corpus lacks an answer. Report preprocessing, corpus version, filtering, parameters, tie rules, and metric conventions. These details are part of the result, not optional implementation trivia.
+
+\begin{checkpoint}
+Before adding a neural retriever, identify one failure that lexical matching cannot reasonably solve with the current representation and one strength it should preserve. The next method should be evaluated against both, not only against the example chosen to motivate it.
+\end{checkpoint}

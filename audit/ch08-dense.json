@@ -1,0 +1,118 @@
+{
+  "setting": "Hand-authored three-dimensional vectors for mechanics only; no trained encoder.",
+  "exact_cosine_ranking": [
+    [
+      "V1",
+      0.9950371902099893
+    ],
+    [
+      "V2",
+      0.9761870601839526
+    ],
+    [
+      "V6",
+      0.8
+    ],
+    [
+      "V5",
+      0.2407717061715384
+    ],
+    [
+      "V3",
+      0.09950371902099893
+    ],
+    [
+      "V4",
+      0.09901475429766743
+    ]
+  ],
+  "lexical_top3": [
+    "V1",
+    "V6"
+  ],
+  "dense_top3": [
+    "V1",
+    "V2",
+    "V6"
+  ],
+  "hybrid_order_c10": [
+    "V1",
+    "V6",
+    "V2"
+  ],
+  "hybrid_scores": {
+    "V1": 0.18181818181818182,
+    "V6": 0.16025641025641024,
+    "V2": 0.08333333333333333
+  },
+  "rank_fusion_example": {
+    "order": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "scores": {
+      "A": 0.17424242424242425,
+      "C": 0.08333333333333333,
+      "B": 0.16783216783216784,
+      "D": 0.07692307692307693
+    }
+  },
+  "normalized_distance_identity_max_error": 2.914335439641036e-16,
+  "contrastive_loss": 0.4076059644443804,
+  "contrastive_probabilities": [
+    0.6652409557748218,
+    0.24472847105479764,
+    0.09003057317038046
+  ],
+  "score_gradients": [
+    -0.3347590442251782,
+    0.24472847105479764,
+    0.09003057317038046
+  ],
+  "graph_note": "A hand-authored connected graph; bounded traversal, not HNSW",
+  "graph_exact_order": [
+    "D",
+    "C",
+    "A",
+    "B"
+  ],
+  "graph_budget1": {
+    "ranked": [
+      "A",
+      "B"
+    ],
+    "distances": {
+      "A": 5.0,
+      "B": 6.0
+    },
+    "expanded": [
+      "A"
+    ],
+    "distance_evaluations": 2
+  },
+  "graph_budget3": {
+    "ranked": [
+      "D",
+      "C",
+      "A",
+      "B"
+    ],
+    "distances": {
+      "A": 5.0,
+      "B": 6.0,
+      "C": 1.0,
+      "D": 0.2
+    },
+    "expanded": [
+      "A",
+      "B",
+      "C"
+    ],
+    "distance_evaluations": 4
+  },
+  "graph_ann_recall_at_1_budget1": 0,
+  "graph_ann_recall_at_1_budget3": 1,
+  "raw_vector_bytes_one_million_768_float32": 3072000000
+}

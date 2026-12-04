@@ -1,0 +1,51 @@
+\section{From answers to actions}
+\index{agent}\index{tool use}
+A tool is a program exposed through a defined interface. Some tools return information: a search result, a calculation, a record. Others change an environment: creating a reservation, editing a file, or submitting a request. The distinction concerns the operation's effect, not the wording of its name. A function called \code{check\_and\_book} is a write even if its description begins with ``check.''
+
+For the room task, the user's goal includes a world condition: an eligible reservation exists for the intended person, room, and interval. A text response is a report about that condition. It cannot substitute for the condition itself. This observation gives us two separate questions: did the environment reach the requested state, and did the assistant accurately communicate what it knows about that state?
+
+\begin{example}[A fluent answer with no completed action]
+An assistant retrieves a policy allowing students to book seven days ahead. It replies, ``Alder is suitable for your group; your booking is confirmed.'' Its trace contains only a document search. The policy statement may be supported, but the confirmation is not. A policy describes what is permitted. A room directory describes a room. Neither establishes availability or a completed reservation.
+\end{example}
+
+The RAG pipeline from Chapter~\ref{chap:ch09} remains useful. It can explain conditions and identify missing information before a proposal is made. Live service observations play a different role. A current availability query reports something about the service at one moment; a receipt records an accepted operation; a later status query reports a reservation's current state. Mixing these forms of evidence produces common action errors.
+
+\subsection{Workflow and agent are architectural choices}
+Terminology varies. In this book, a \emph{workflow} follows control paths largely specified by its developer, including explicit branches for expected outcomes. An \emph{agent} uses a policy, often an LLM, to choose actions in response to observations over multiple steps. A workflow can contain LLM calls, and an agent can be constrained by a fixed controller. The distinction is about where action selection occurs, not whether a system has a chat interface.
+
+Anthropic's engineering discussion distinguishes predefined orchestration from model-directed processes~\cite{effectiveagents}. We use that distinction as a design vocabulary, not as a universal classification or a claim about any current framework. A three-step booking workflow can be a better fit for a well-defined task than an open-ended loop. Adding a model is useful when interpretation or action selection requires flexibility; it does not remove the need for a service contract.
+
+ReAct interleaves model-generated reasoning and actions with observations from an environment~\cite{react}. Its central relevance here is feedback: an action supplies information that can alter the next decision. A plan produced before any observations cannot anticipate every conflict or missing result. Our external trace records proposed actions, observations, validation decisions, and stopping reasons. Such an audit record need not contain a model's private internal reasoning.
+
+Toolformer studies learning when and how to insert API calls into language-model computation~\cite{toolformer}. Its training procedure constructs and filters tool-augmented examples. This differs from merely listing functions in a prompt. Both learned and prompted tool use still require the surrounding application to decide which proposals may execute. A model's ability to produce a well-formed call does not give it authority over an account.
+
+\subsection{Two kinds of state}
+Let $e_t$ denote environment state, such as the service's reservation records. Let $s_t$ denote controller state, such as the current stage, remaining budget, remembered proposal, and received receipt. An action proposal $a_t$ is selected from the information available to the controller. If the executor accepts it, an operation can change the environment and return an observation:
+\begin{align}
+ a_t &\sim \pi(\,\cdot\mid s_t), \\
+ (e_{t+1},o_{t+1}) &= F(e_t,a_t), \\
+ s_{t+1} &= U(s_t,a_t,o_{t+1}).
+\end{align}
+Here $\pi$ may be a deterministic rule or a learned policy. $F$ describes the service and $U$ the controller update. These equations omit transport failures for the moment. A failed response can prevent the controller from observing $o_{t+1}$ even though $e_{t+1}$ already exists.
+
+\begin{figure}[htbp]
+\centering
+\input{book/figures/tikz/ch12-loop}
+\caption{One controller step. The policy proposes, the executor decides whether the proposal runs, and only an accepted call can change the environment. The update $U$ folds the observation into the next controller state.}
+\label{fig:ch12:loop}
+\end{figure}
+
+Figure~\ref{fig:ch12:loop} places these equations in one loop. The policy never touches the environment directly; every effect passes through the executor.
+
+The controller does not necessarily observe the entire environment. It might see only its own reservations and the rooms available for one interval. Other users may act between its calls. Its remembered observation is therefore evidence about a state, rather than a complete copy of current state. This is a practical form of partial observability; we do not need a full probabilistic model to recognize the resulting uncertainty.
+
+\begin{checkpoint}
+The controller has no receipt, but the service contains a reservation. Is this impossible? No: the response may have been lost after the write. Conversely, a remembered receipt can exist after the reservation has subsequently been cancelled. Controller memory and current environment state answer different questions.
+\end{checkpoint}
+
+\subsection{Choose an observable completion condition}
+For our example, completion requires a current record with the intended owner, room, start, end, group size, accessibility requirement, and active status. A verified receipt ID connects that record to an operation. The controller checks these fields before reporting verified completion. The check establishes the observed state at verification time; it cannot guarantee that nobody will later cancel the reservation.
+
+This contract is intentionally narrower than ``the meeting will succeed.'' The simulator does not check whether participants attend, whether a physical door opens, or whether the room equipment works. Useful completion conditions identify the part of the user's goal that the application can actually observe. They also preserve relevant uncertainty: a missing projector specification remains unknown, rather than becoming ``no projector'' or ``projector available.''
+
+In a model-backed extension, the model could interpret the request and propose a tool call. The same completion contract would apply. Replacing the proposal policy changes one component of the system. It should not silently replace the service's checks, the meaning of success, or the evidence required to report it.

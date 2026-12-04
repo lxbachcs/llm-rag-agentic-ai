@@ -1,0 +1,50 @@
+\section{Recovering from an unknown outcome}
+\index{idempotency}\index{retry}
+Suppose the write request reaches the service, the service commits the reservation, and the response is lost. From the caller's perspective, this can look the same as a request that never reached the service. ``No response'' therefore does not imply ``no effect.'' A useful recovery design acknowledges this uncertainty before deciding whether to retry.
+
+The fault transport in the lab creates both cases explicitly. A \code{before} fault raises an unknown-outcome exception without calling the service. An \code{after} fault calls the service and then discards its response. Both produce the same caller-visible error. The harness knows which fault it injected; the controller must recover using only its allowed observations.
+
+\subsection{Give the intended operation a stable identity}
+An \emph{idempotency key} names one intended operation across repeated submissions. In our service, the lookup key is the pair $(u,k)$, with trusted user $u$ and caller-supplied operation key $k$. The stored value contains a digest of the normalized tool and arguments, plus the original receipt.
+
+If a submission repeats $(u,k)$ with the same digest, the service returns the stored receipt and performs no new mutation. If the digest differs, it returns \code{idempotency\_conflict}. Reusing a key for a different room or interval is therefore an error, rather than an instruction to edit the old booking. A new intended operation needs its own key and authorization.
+
+\begin{definition}[Idempotent effect under a key]
+For a fixed caller, key, and normalized operation, repeated accepted submissions have the same reservation-state effect as the first accepted submission, while the service retains that operation record. The returned metadata may indicate a replay. This property concerns the service effect, not the number of transport attempts.
+\end{definition}
+
+The key should be created once for the intended operation and retained through recovery. Generating a new key after a timeout defeats duplicate detection. Deriving the key only from the room and interval can also be wrong if a later, separately authorized operation happens to use the same fields. Operation identity is a design decision; it is not simply a convenient string added after an error.
+
+\subsection{Why a replay does not consume another grant}
+The service checks for an existing matching operation before checking fresh-write approval. A replay returns a receipt already visible to that authenticated caller. It does not create another booking, so it need not consume a new grant. The caller must still be active and authenticated, and the proposed fields must validate. A changed payload under the same key is rejected.
+
+This ordering lets a client recover a successful operation even if its original approval has since expired or been consumed. It should not be generalized to bypass approval for new work. The existing operation record is the reason no fresh authorization is required for this return path. If that record were absent, the usual approval and precondition checks would run.
+
+\begin{example}[Lost response after the write]
+Call 1 searches and the trusted callback approves. Call 2 creates \code{R0001}, but the injected transport fault hides its receipt. Call 3 asks \code{get\_operation} for \code{study-001}. The record exists, so the controller recovers the original receipt. Call 4 verifies \code{R0001}. The final state has one reservation, not two, and the run reports completed after four calls.
+\end{example}
+
+\begin{example}[Lost request before the write]
+Call 1 searches and approval is supplied. Call 2 is interrupted before dispatch, leaving no reservation or operation record. Call 3 looks up the key and finds nothing. Call 4 retries the same approved operation and creates \code{R0001}. Call 5 verifies it. The final state again has one reservation, but the trace contains two write attempts and five calls.
+\end{example}
+
+\subsection{What does ``not found'' establish?}
+In this synchronous local service, operation lookup after a completed dispatch boundary is decisive about whether an operation record exists at that moment. In a distributed system, a timed-out request might still be in flight or a lookup might read a lagging replica. An immediate negative lookup may then be insufficient to establish that the operation will never commit.
+
+The stable idempotency key remains useful: a retry of the same operation can converge on one recorded result if the service implements the necessary atomic guarantee. But correctness now depends on the actual service's consistency, request-lifecycle, and retention contracts. A client-side dictionary cannot prevent duplicates at a remote service that ignores the key.
+
+Similarly, the phrase ``exactly once'' is easy to overstate. Our simulator offers one recorded effect for a repeated matching key within one living service instance. It has no durable storage. Restarting it loses reservations, grants, and operation records. The lab does not establish exactly-once effects across crashes, network partitions, or external systems. State the concrete guarantee instead of relying on a broad slogan.
+
+\subsection{An old receipt is not current status}
+After a successful booking, cancel it through another authorized operation. Then replay the original booking key. The service correctly returns the original \code{reserved} receipt, because that is what the original operation did. A current reservation lookup returns \code{cancelled}. These responses are consistent: one is historical and one is current.
+
+The controller verifies current status after recovering a receipt for this reason. Its completion contract requires an active matching reservation. If the recovered record is now cancelled, it fails verification rather than converting the old receipt into a current claim. A richer application might explain the event sequence and ask whether a new booking is desired. It should not silently reuse the old authorization to create a replacement.
+
+\begin{pitfall}
+Retrying with a new key, treating every missing response as a rejection, and treating every receipt as current status are three different errors. The first can duplicate effects; the second can misreport a completed write; the third can misreport a later change. A recovery trace should show which uncertainty each additional call resolves.
+\end{pitfall}
+
+\subsection{Recovery information has a lifecycle}
+A real service must decide how long to retain operation records and how callers learn that limit. If records expire while a client may still retry, the same key could be treated as new. A durable implementation also needs the operation record and reservation mutation to remain consistent through failures. These concerns are outside the in-memory lab, but its data model makes the dependency visible.
+
+The same pattern appears beyond booking. A file-write operation can identify the intended content revision; an order API can identify one submission; a job service can identify one task request. The specific effect and recovery query differ. Before using retries, inspect the actual tool contract and decide which failures are definite rejections, which are unknown outcomes, and which can be safely reconciled.

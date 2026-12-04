@@ -1,0 +1,85 @@
+\section{Feed-forward layers, residual paths, and normalization}
+\label{sec:ch04:blocks}
+\index{feed-forward network}\index{residual connection}\index{layer normalization}\index{pre-norm}
+Attention mixes information across positions. A Transformer also applies nonlinear transformations within each position. A basic feed-forward network takes a row vector $\vect{h}^\mathsf T$ of width $d$, expands it to width $d_{\mathrm{ff}}$, applies a nonlinearity, and projects it back:
+\begin{equation}
+\operatorname{FFN}(\vect{h}^\mathsf T)
+=\phi(\vect{h}^\mathsf T W_1+\vect{b}_1^\mathsf T)W_2+\vect{b}_2^\mathsf T.
+\label{eq:ch04:ffn}
+\end{equation}
+The shapes are $W_1\in\R^{d\times d_{\mathrm{ff}}}$ and $W_2\in\R^{d_{\mathrm{ff}}\times d}$. The same weights are applied to every token position. This is why it is called position-wise: it transforms each row separately rather than mixing rows.
+
+A simple nonlinearity is ReLU, $\phi(x)=\max(0,x)$ applied coordinate by coordinate. Other architectures use smoother or gated functions. The nonlinearity matters because two consecutive linear maps without it could be collapsed into one affine map (a single linear map when the biases are zero). Expanding and contracting alone would not create the same class of nonlinear functions.
+
+\begin{example}[A small feed-forward computation]
+Let $\vect{h}^\mathsf T=(1,-2)$, use zero biases, and set
+\[
+W_1=\begin{bmatrix}1&-1&0\\0&1&1\end{bmatrix},\qquad
+W_2=\begin{bmatrix}1&0\\0&1\\1&1\end{bmatrix}.
+\]
+The expanded vector is $(1,-3,-2)$. ReLU gives $(1,0,0)$, and the output is $(1,0)$. The layer has changed features at this position without reading a different position directly. Earlier attention can already have placed contextual information into its input.
+\end{example}
+
+\subsection{Residual connections preserve a direct path}
+A residual connection adds a sublayer's output to its input:
+\[
+H_{\mathrm{new}}=H+F(H).
+\]
+Both terms must have the same shape. The sublayer can learn a modification to the existing representation rather than rebuilding it from scratch. The derivative contains an identity contribution alongside the derivative of $F$, providing a direct gradient path through the addition.
+
+This does not guarantee successful optimization for arbitrarily deep networks. Parameter scales, normalization, initialization, data, and optimizer choices still matter. The residual form is an architectural aid, not a proof that gradients can never vanish or explode. It also means that an attention output is only one contribution to the new state; the original state remains present through the residual path.
+
+If $F(H)=0$, the residual output is exactly $H$. This identity case is a useful implementation check. If a code path unexpectedly changes a representation when all sublayer outputs are zero, examine the ordering of normalization and other operations before blaming attention.
+
+\subsection{Layer normalization is local to a position}
+For a vector $\vect{h}\in\R^d$, define
+\[
+\mu=\frac1d\sum_{j=1}^{d}h_j,\qquad
+v=\frac1d\sum_{j=1}^{d}(h_j-\mu)^2.
+\]
+Layer normalization transforms each coordinate as
+\begin{equation}
+\operatorname{LN}(\vect{h})_j
+=\gamma_j\frac{h_j-\mu}{\sqrt{v+\epsilon}}+\beta_j,
+\label{eq:ch04:ln}
+\end{equation}
+where $\epsilon>0$ stabilizes the denominator and $\gamma,\beta$ are commonly learned scale and offset vectors. The variance uses divisor $d$, because this is normalization of the current feature vector, not an unbiased population-variance estimate.
+
+\begin{example}[Normalization with and without variation]
+For $(1,3)$, the mean is two and the variance is one. With $\gamma=(1,1)$, $\beta=(0,0)$, and small $\epsilon$, the output is close to $(-1,1)$. For $(2,2)$, the variance is zero; the centered vector is zero and the output equals $\beta$. The stabilizer prevents division by zero, but it cannot create variation that was absent.
+\end{example}
+
+In a standard position-wise implementation, statistics are computed over the feature axis of each token separately. They do not average across future token positions or across unrelated examples. Normalizing along the wrong axis can alter the model's information dependencies. The lab's causality test helps expose that mistake.
+
+Other normalization schemes change the formula. For example, a root-mean-square normalization uses a second-moment scale without subtracting the feature mean. The existence of several variants is a reason to record the exact architecture, not to treat every normalization name as interchangeable. Our lab uses the stated layer-normalization formula with fixed identity scale and zero offset.
+
+\subsection{Ordering the sublayers}
+Two common arrangements differ in where normalization occurs. A post-normalization attention sublayer has the form
+\[
+H'=\operatorname{LN}(H+\operatorname{MHA}(H)).
+\]
+A pre-normalization version has the form
+\[
+H'=H+\operatorname{MHA}(\operatorname{LN}(H)).
+\]
+The original Transformer used post-normalization in its stated architecture~\cite{attention}. Our teaching decoder uses a pre-normalization block:
+\begin{align}
+U&=H+\operatorname{MHA}(\operatorname{LN}(H)),\\
+H'&=U+\operatorname{FFN}(\operatorname{LN}(U)).
+\label{eq:ch04:prenorm}
+\end{align}
+A final normalization follows the stack before the vocabulary projection. These formulas are different computations; changing their order while keeping weights fixed does not generally preserve outputs.
+
+\begin{figure}[htbp]
+\centering
+\input{book/figures/tikz/ch04-residual}
+\caption{A pre-normalization attention sublayer. The residual path carries $H$ around the normalized attention computation unchanged.}
+\label{fig:ch04:residual}
+\end{figure}
+
+Figure~\ref{fig:ch04:residual} shows one sublayer; the feed-forward sublayer repeats the normalize, transform, and add pattern. Stacking blocks repeatedly alternates cross-position mixing with local nonlinear processing. The resulting hidden state can combine information through many paths, which is another reason a single attention map cannot explain the complete computation.
+
+\subsection{Training-only operations and deterministic checks}
+Dropout randomly suppresses selected activations during training under a specified scaling rule. It is disabled in ordinary deterministic evaluation. An implementation that leaves dropout active can produce different outputs on repeated runs and complicate cache comparisons. Our lab omits dropout entirely so that algebraic and causal checks are reproducible.
+
+The simplified lab also omits learned normalization scales, offsets, and linear biases. Those omissions make parameter counts and code easier to inspect; they are not claims that such parameters are unnecessary in a trained model. Keep the teaching architecture separate from any specific pretrained model's implementation.

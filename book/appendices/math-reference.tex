@@ -1,0 +1,151 @@
+\chapter{Mathematical Reference}
+\label{app:math}
+This appendix is a compact reference for the calculations used throughout the book. It is meant to be consulted beside a worked example, not memorized before reading Chapter~\ref{chap:ch01}. Each formula comes with the conditions that make it meaningful and a small check that can catch a common implementation error.
+
+\section{Read shapes before multiplying}
+\index{matrix!shape checking}
+A vector $x\in\R^d$ has $d$ entries. A matrix $A\in\R^{m\times d}$ has $m$ rows and $d$ columns. Treating $x$ as a column vector, the product $Ax$ has $m$ entries, with
+\[
+ (Ax)_i=\sum_{j=1}^{d}A_{ij}x_j.
+\]
+The summation index disappears because it is combined; the row index remains because there is one output for each row. If a program returns a vector of length $d$ instead of $m$, first check the orientation and axis choices.
+
+For example,
+\[
+ A=\begin{bmatrix}1&2\\-1&3\\0&4\end{bmatrix},\qquad
+ x=\begin{bmatrix}2\\1\end{bmatrix}
+ \quad\Longrightarrow\quad
+ Ax=\begin{bmatrix}4\\1\\4\end{bmatrix}.
+\]
+The product has shape $3\times1$. The reverse product $xA$ is not defined under these column-vector dimensions. A programming library may use a one-dimensional array with different broadcasting rules; the mathematical operation should be decided before relying on those rules.
+
+In the book's transformer convention, token representations are rows of $H\in\R^{T\times d}$. A projection $W\in\R^{d\times r}$ acts on the right, giving $HW\in\R^{T\times r}$. There are still $T$ token rows, but each row now has $r$ features. This convention is compatible with the column-vector formula after transposing the relevant expressions; mixing the conventions halfway through a derivation is the problem.
+
+A useful shape ledger for one attention head is
+\[
+\begin{array}{c|c}
+\text{Quantity}&\text{Shape}\\\hline
+Q,K&T\times d_k\\
+V&T\times d_v\\
+QK^{\mathsf T}&T\times T\\
+\operatorname{softmax}(QK^{\mathsf T}/\sqrt{d_k})V&T\times d_v
+\end{array}
+\]
+The softmax is row-wise. A row describes how one query position weights key positions. Causal masking changes which entries may receive weight; it does not change the matrix dimensions.
+
+\section{Dot products, norms, and distance}
+For equal-length vectors,
+\[
+ x^{\mathsf T}y=\sum_jx_jy_j,\qquad
+ \|x\|_2=\sqrt{\sum_jx_j^2},\qquad
+ \|x-y\|_2^2=\|x\|_2^2+\|y\|_2^2-2x^{\mathsf T}y.
+\]
+A dot product combines direction and magnitude. Cosine similarity removes magnitude by dividing by $\|x\|_2\|y\|_2$, provided neither norm is zero. A zero vector therefore needs an explicit application convention; dividing by zero is not a meaningful similarity score.
+
+Take $x=(3,4)$ and $y=(4,3)$. Both norms are five, their dot product is 24, and cosine similarity is $24/25=0.96$. After normalization, squared Euclidean distance is $2-2(0.96)=0.08$. Their original squared distance is two. The two distance values refer to different representations, so they should not be compared without stating whether normalization occurred.
+
+For unit vectors, maximizing dot product is equivalent to minimizing squared Euclidean distance because $2-2x^{\mathsf T}y$ decreases as the dot product increases. This equivalence does not justify normalizing an arbitrary learned dot-product model: its vector norms may carry information the original scoring function uses. A mathematical identity within a representation is different from permission to change that representation.
+
+\section{Probabilities and conditioning}
+\index{probability!conditioning}
+For events $A$ and $B$ with $P(B)>0$,
+\[
+ P(A\mid B)=\frac{P(A\cap B)}{P(B)},\qquad
+ P(A\cap B)=P(B)P(A\mid B).
+\]
+Conditioning changes the reference population. ``Among retrieved passages, how many are relevant?'' and ``Among relevant passages, how many were retrieved?'' use different denominators, which is why precision and recall need not agree.
+
+The chain rule for a token sequence is
+\[
+ p(x_1,\ldots,x_T)=\prod_{t=1}^{T}p(x_t\mid x_{<t}).
+\]
+It requires no independence assumption. In fact, the conditioning explicitly allows each token distribution to depend on the prefix. If the probability of a complete terminated sequence is required, include the end-of-sequence event under the stated model. A prefix probability and a terminated-sequence probability answer different questions.
+
+The law of total probability combines mutually exclusive, exhaustive cases. If $D$ is a discrete choice of evidence passage,
+\[
+ p(y\mid x)=\sum_d p(d\mid x)p(y\mid x,d).
+\]
+A mixture over one passage for a whole sequence is not generally the same as independently mixing passage-conditioned probabilities at every token. Chapter~\ref{chap:ch09} develops that distinction. Moving a summation through a product changes the model unless additional structure makes the expressions equal.
+
+For $P(A)>0$ and $P(B)>0$, Bayes' rule reverses a conditional using the prior and evidence probability:
+\[
+ P(A\mid B)=\frac{P(B\mid A)P(A)}{P(B)}.
+\]
+A high probability of an alert given a failure does not by itself imply a high probability of failure given an alert. The base rate and false-alert behavior also matter. This is one reason a detector's recall cannot replace its precision.
+
+\section{Logs and stable normalization}
+\index{log-sum-exp}
+The natural logarithm converts multiplication of positive numbers into addition:
+\[
+ \log\prod_t p_t=\sum_t\log p_t.
+\]
+For a target sequence, negative log-likelihood is the negative of that sum. An average per-token loss divides by the number of counted targets. Padding or masked positions should not silently enter that denominator. Exponentiating an average natural-log loss gives perplexity under the same tokenization and target convention.
+
+For logits $z_1,\ldots,z_K$, softmax is
+\[
+ p_i=\frac{e^{z_i}}{\sum_je^{z_j}}
+     =\frac{e^{z_i-m}}{\sum_je^{z_j-m}},\qquad m=\max_jz_j.
+\]
+Subtracting the same finite constant preserves every probability while avoiding very large positive exponents. With logits $(1000,1001)$, direct exponentiation may overflow, but shifted logits $(-1,0)$ give probabilities approximately $(0.2689,0.7311)$.
+
+The related log-sum-exp identity is
+\[
+ \log\sum_je^{z_j}=m+\log\sum_je^{z_j-m}.
+\]
+For a log probability, evaluate the equivalent centered expression
+\[
+ \log p_i=(z_i-m)-\log\sum_j e^{z_j-m}.
+\]
+This avoids both rounding a tiny probability to zero before taking its logarithm and subtracting two large, nearly equal uncentered quantities. For example, equal logits of magnitude $10^{16}$ must still give log probability $-\log K$, rather than zero. Numerical stability preserves the intended formula; it is not a different training objective.
+
+Temperature $\tau>0$ replaces $z_i$ with $z_i/\tau$. Lower temperatures sharpen the distribution and higher temperatures flatten it, while preserving logit order. The greedy limit needs a rule for tied maxima. Temperature changes sampling probabilities, not the factual validity of the candidates.
+
+\section{Derivatives and a gradient check}
+\index{gradient!finite-difference check}
+A derivative measures local sensitivity. For a scalar function, $f'(w)$ describes the first-order change in $f$ per unit change in $w$. A gradient collects partial derivatives for a vector of parameters. Gradient descent uses
+\[
+ w_{\mathrm{new}}=w-\eta\nabla L(w),\qquad \eta>0.
+\]
+The minus sign moves against the local direction of increasing loss. A large step can still increase the loss because a local approximation need not remain accurate far from the current point.
+
+For a single softmax example with target class $y$,
+\[
+ L=-\log p_y,\qquad
+ \frac{\partial L}{\partial z_i}=p_i-\mathbf1[i=y].
+\]
+If $p=(0.2,0.7,0.1)$ and $y=2$ under one-based indexing, the logit gradient is $(0.2,-0.3,0.1)$. Its entries sum to zero. That is a useful check because adding a constant to every logit cannot change the loss.
+
+A central finite difference estimates one partial derivative:
+\[
+ \frac{\partial L}{\partial w_j}\approx
+ \frac{L(w+\epsilon e_j)-L(w-\epsilon e_j)}{2\epsilon}.
+\]
+Compare this numerical value with the analytic gradient on a tiny deterministic example. An excessively large $\epsilon$ gives approximation error; an excessively small one amplifies floating-point cancellation. Check several reasonable scales and avoid nondifferentiable points when testing a formula that assumes differentiability.
+
+For a penalty $\lambda\|w\|_2^2/2$, the gradient contribution is $\lambda w$. At a negative weight, that contribution is negative, so subtracting it in a descent step moves the weight toward zero. This sign reasoning is often more useful than memorizing the update. Distinguish this objective gradient from optimizer implementations whose weight-decay behavior can differ.
+
+\section{Averages, expectations, and weighting}
+For a discrete random variable $X$,
+\[
+ \E[X]=\sum_x xP(X=x),\qquad
+ \operatorname{Var}(X)=\E[(X-\E[X])^2].
+\]
+Linearity gives $\E[X+Y]=\E[X]+\E[Y]$ without independence. Variances require the covariance term:
+\[
+ \operatorname{Var}(X+Y)=\operatorname{Var}(X)+\operatorname{Var}(Y)
+ +2\operatorname{Cov}(X,Y).
+\]
+Shared failures can therefore make repeated outputs much less informative than independent repetitions.
+
+A sample average is an arithmetic summary of observed values. Whether it estimates a population expectation depends on how observations were collected. Authored challenge cases can be excellent tests of mechanisms without being a representative sample. Do not infer a deployment rate merely because a fraction has been computed.
+
+Macro and pooled metrics assign different weights. Suppose one request needs one evidence unit and receives it, while another needs three units and receives one. Macro evidence coverage is $(1+1/3)/2=2/3$. Pooled coverage is $2/4=1/2$. Neither arithmetic is wrong; the first gives requests equal weight, while the second gives evidence units equal weight. State which question the metric answers.
+
+For paired system comparisons, preserve the pairing. If both systems answer the same requests, resampling the two systems independently destroys information about shared easy and difficult cases. If multiple turns belong to one conversation, the conversation may be the independent sampling unit. The unit of analysis should follow the data-generating design rather than whichever row format is convenient.
+
+\section{Units, limits, and useful sanity checks}
+A number without its unit is easy to misuse. A context budget in model tokens is not a budget in words or bytes. A memory estimate in decimal megabytes differs from one in binary mebibytes. A count of pair evaluations is not a wall-clock speedup. A calendar-day booking horizon differs from a fixed number of elapsed hours around date boundaries.
+
+Before trusting a result, ask whether it has the expected range, shape, and limiting behavior. Probabilities should lie between zero and one and sum to one over their declared outcomes. A weighted average with nonnegative weights summing to one lies within the convex hull of its values. Recall cannot increase when the relevance set is fixed and retrieved relevant items are removed. A controller cannot honestly claim verified state that it never inspected under its contract.
+
+These checks do not replace a proof or a test suite, but they often localize an error quickly. If a loss is negative when it is supposed to be negative log-likelihood, inspect probability normalization and signs. If cosine similarity exceeds one substantially, inspect norms and axes. If a reported completion count exceeds actual valid effects, inspect the definition of completion before changing the model.

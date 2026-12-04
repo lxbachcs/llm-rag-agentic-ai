@@ -1,0 +1,61 @@
+\section{Validate syntax, structure, meaning, and permission}
+\index{structured output}\index{schema validation}\index{semantic validation}
+A model response crosses an application boundary. Treat it as data to parse and check before other components rely on it. The useful question is not simply whether the response ``looks like JSON,'' but which properties have actually been established.
+
+\subsection{Four different kinds of checks}
+A syntax check asks whether a string can be parsed under the chosen grammar. A schema check asks whether the parsed value has the expected fields, types, and local bounds. A semantic check asks whether the values preserve the intended meaning and satisfy relationships among fields. An authorization check asks whether the current user and context permit a proposed operation.
+
+\begin{example}[A valid object with the wrong group size]
+The user requests a room for six. The model returns a well-formed object with \texttt{min\_capacity} equal to two. JSON parsing succeeds. The value is an integer within the allowed range, so a local schema check also succeeds. A semantic comparison with the trusted group-size constraint rejects it. If that comparison is unavailable, passing the schema does not establish fidelity to the user's request.
+\end{example}
+
+In our lab, the trusted required capacity is supplied separately by the test case, representing a value already established by a user interface or application state. The validator does not magically recover the meaning of arbitrary natural language. If a deployment extracts every constraint using the same model, it needs an appropriate confirmation, independent check, or evaluation of that extraction step.
+
+\subsection{A narrow search-proposal schema}
+The teaching schema has exactly four fields:
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Field & Meaning and local constraint\\
+\midrule
+\texttt{query} & Nonempty text, at most 300 characters after trimming for this check\\
+\texttt{min\_capacity} & Integer from 1 to 100\\
+\texttt{accessible\_only} & Boolean; true requires accessible rooms, false applies no such restriction\\
+\texttt{limit} & Integer from 1 to 10\\
+\bottomrule
+\end{tabularx}
+\end{center}
+The capacity upper bound and query length are teaching interface choices, not universal room-search rules. The schema cannot express every possible request, such as exactly six seats, a date interval, or a required projector. A production design should extend or route such requests explicitly rather than silently dropping constraints.
+
+Unknown fields are rejected in this interface. An extra field named \texttt{action} with value \texttt{reserve} does not expand the application's capabilities. Different systems may permit extension fields, but their handling must be intentional. Silently forwarding arbitrary fields to another service can create a mismatch between what was reviewed and what is executed.
+
+\subsection{Parsing choices can hide ambiguity}
+Duplicate JSON keys are a useful example. A string might contain \texttt{min\_capacity} twice with different values. Some parsers keep the last value; another component may retain the first or reject the object. If validation and execution interpret the same string differently, the checked value may not be the used value. Our parser rejects duplicates before schema validation.
+
+Nonstandard numeric constants such as NaN and Infinity are also rejected. The interface expects ordinary JSON values, and a parser's optional acceptance of extensions should not silently broaden the contract. Keep parse and validation behavior consistent across languages and services.
+
+\begin{example}[A type-system surprise]
+In Python, the Boolean type \texttt{bool} is a subclass of \texttt{int}. A broad \texttt{isinstance(value, int)} check therefore accepts \texttt{True}. For capacity, our validator requires \texttt{type(value) is int}, so true is not treated as one seat. The accessibility field separately requires a Boolean. This is an implementation detail with a direct semantic consequence.
+\end{example}
+
+Do not repair an invalid string by deleting arbitrary punctuation until it parses. Such a transformation can alter the meaning while hiding the original failure. If a repair mechanism is used, define the allowed transformations, preserve the original response for appropriate debugging, and revalidate the repaired result. A new model-generated repair is another untrusted proposal.
+
+\subsection{Constrained decoding changes the candidate set}
+A grammar-aware decoder can restrict next tokens to those that preserve a valid output grammar. In an ideal implementation, disallowed tokens receive zero probability before sampling, and the remaining probabilities are renormalized. This can greatly change the kinds of syntax errors the generator can produce.
+
+The mechanism is stronger than merely asking for a format in prose because it changes the available token choices. Its guarantee depends on the grammar, tokenizer interaction, termination handling, and implementation. It still does not establish that a capacity value matches the user or that a cited policy supports a claim. A perfectly grammatical wrong answer remains wrong.
+
+\begin{example}[Syntax-constrained but semantically wrong]
+A grammar permits an integer between one and one hundred in a capacity field. Both two and six are legal continuations. If the user requested six, syntax constraints alone cannot choose the intended value. Add an explicit semantic binding where available, or represent uncertainty and ask for clarification.
+\end{example}
+
+Our lab validates completed fixtures and does not implement a grammar-constrained language-model decoder. The distinction matters when interpreting results: rejecting an invalid fixture demonstrates a boundary check, not that a generator would have avoided producing it.
+
+\subsection{A validated proposal remains a proposal}
+After validation, the room-search object can be passed to a read-only search function with bounded parameters. It should not be treated as a booking instruction. If later stages support reservations, they need a separate operation, user context, authorization checks, and success evidence.
+
+A useful design is to make invalid states difficult to represent between components. Convert a validated dictionary into a typed request object whose constructor enforces the contract. Keep raw model text outside that trusted representation. This reduces the chance that a downstream component accidentally bypasses checks by reading an unchecked field.
+
+\begin{pitfall}
+``The JSON validator passed'' is a narrow statement. It can establish parseability, field types, and selected constraints. It cannot establish arbitrary factual truth, complete user-intent preservation, or permission to act unless those properties were explicitly checked with suitable evidence.
+\end{pitfall}

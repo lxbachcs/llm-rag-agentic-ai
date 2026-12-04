@@ -1,0 +1,63 @@
+\section{Agreement is weaker when errors are shared}
+\index{correlated errors}\index{majority vote}
+Suppose three agents independently answer the same binary question, and each is correct with probability $p$. If the majority answer is chosen, it is correct when exactly two or all three agents are correct. Under these assumptions,
+\begin{equation}
+ P(\text{correct majority})
+ =3p^2(1-p)+p^3=3p^2-2p^3.
+ \label{eq:ch13:majority}
+\end{equation}
+For $p=0.7$, the probability is $0.784$. This is a mathematical model, not an empirical accuracy result for three LLMs. Its independence and equal-quality assumptions require justification before application.
+
+\subsection{Work through the majority calculation}
+Exactly two correct answers can occur in three positions: the first, second, or third agent is the sole incorrect one. Each arrangement has probability $p^2(1-p)$ under independence. All three correct has probability $p^3$. These events are disjoint, so their probabilities add.
+
+\begin{example}[When majority helps and hurts]
+At $p=0.7$, Equation~\ref{eq:ch13:majority} gives $3(0.49)(0.3)+0.343=0.784$. At $p=0.4$, it gives $3(0.16)(0.6)+0.064=0.352$. Under this model, majority amplifies a tendency to be correct when $p>0.5$ and a tendency to be wrong when $p<0.5$. More votes do not automatically improve the answer.
+\end{example}
+
+For an odd number $n$ of independent equal-quality agents, the analogous expression is
+\[
+ P(\text{correct majority})
+ =\sum_{k=(n+1)/2}^{n}\binom{n}{k}p^k(1-p)^{n-k}.
+\]
+This treats correctness as a binary event and assumes a meaningful majority decision. In open-ended text generation, wrong answers may differ from one another, and semantic clustering of answers introduces another judgment. A vote over answer strings is not automatically equivalent to a vote over correct/incorrect indicators.
+
+\subsection{A common-error model}
+Now construct a different model with the same individual correctness probability $p$. With probability $\rho$, all agents share one Bernoulli correctness draw: they are all correct or all wrong together. With probability $1-\rho$, each draws independently with probability $p$. We call this the common-coin mixture.
+
+For any two distinct correctness indicators $X_i,X_j$, their expectations are both $p$, and
+\[
+ \E[X_iX_j]=\rho p+(1-\rho)p^2.
+\]
+Therefore $\operatorname{Cov}(X_i,X_j)=\rho p(1-p)$. For $0<p<1$, dividing by the common variance $p(1-p)$ gives pairwise correlation $\rho$. At $p=0$ or $p=1$ the indicators are constant and the statistical correlation is undefined, although the mixture construction still specifies outcomes.
+
+Under this particular model,
+\begin{equation}
+ P(\text{correct majority})
+ =\rho p+(1-\rho)P_{\mathrm{ind}}(\text{correct majority}).
+ \label{eq:ch13:mixture}
+\end{equation}
+At $p=0.7$, $n=3$, and $\rho=0.5$, this becomes $0.5(0.7)+0.5(0.784)=0.742$. With perfectly shared outcomes, it is just $0.7$: three agreeing agents provide no majority improvement over one.
+
+The mixture is a declared joint distribution. Pairwise correlation alone does not generally determine majority accuracy. Two systems with the same marginal correctness and pairwise correlations can differ in higher-order dependence. Equation~\ref{eq:ch13:mixture} is valid because we specified how the shared and independent cases are generated, not because every correlated agent ensemble follows it.
+
+\subsection{Effective sample size for an average}
+For $n$ equal-variance indicators with common pairwise correlation $\rho$, the variance of their mean is
+\[
+ \operatorname{Var}(\bar X)
+ =\frac{p(1-p)}{n}\bigl[1+(n-1)\rho\bigr].
+\]
+There are $n$ variance terms and $n(n-1)$ covariance terms in the variance of the sum; dividing by $n^2$ gives the expression. Comparing it with the variance of an independent average suggests the variance-equivalent sample size
+\[
+ n_{\mathrm{eff}}=\frac{n}{1+(n-1)\rho}.
+\]
+For three indicators with $\rho=0.5$, $n_{\mathrm{eff}}=1.5$. This is a statement about the variance of an average under the assumptions. It is not a formula for majority-vote accuracy, and it does not literally convert three agents into one and a half independent people.
+
+\subsection{Where shared errors come from}
+Agents can share a base model, source corpus, prompt template, retrieval result, or mistaken interpretation. Even different models may rely on the same obsolete policy passage. Diverse role names do not remove those shared causes. If every worker receives the same unsupported fourteen-day claim as context, their agreement may measure repetition rather than independent confirmation.
+
+Useful diversity can come from different evidence sources, complementary checks, or independently constructed solutions. Yet diversity itself is not sufficient: a low-quality or irrelevant source can make results worse. Evaluate whether the added component detects errors that the original system misses, and whether its interventions introduce new errors.
+
+For the booking case, a current service query and a dated policy source contribute different evidence. Three paraphrases of the same policy do not establish availability. A reviewer comparing the final record with the original request may catch an error that another room-selection prompt would repeat. Complementary responsibilities can therefore be more valuable than repeated voting on the same text.
+
+The lab computes these probabilities exactly from the formulas. It does not sample agents or estimate their correlation from benchmark runs. A real study would need independently defined tasks, recorded individual outputs, a justified correctness rubric, and enough paired observations to investigate shared errors and aggregation behavior.

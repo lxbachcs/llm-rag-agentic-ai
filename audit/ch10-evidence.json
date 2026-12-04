@@ -1,0 +1,2993 @@
+{
+  "setting": "eight authored development fixtures; evidence selection only, no model answering",
+  "summary": {
+    "baseline": {
+      "complete_evidence_cases": 5,
+      "scored_cases": 7,
+      "macro_required_section_recall": 0.7857142857142857,
+      "mean_evidence_words": 92.125
+    },
+    "expansion": {
+      "complete_evidence_cases": 6,
+      "scored_cases": 7,
+      "macro_required_section_recall": 0.9285714285714286,
+      "mean_evidence_words": 95.75
+    },
+    "expansion_mmr": {
+      "complete_evidence_cases": 7,
+      "scored_cases": 7,
+      "macro_required_section_recall": 1.0,
+      "mean_evidence_words": 96.625
+    },
+    "expansion_parent_cap": {
+      "complete_evidence_cases": 5,
+      "scored_cases": 7,
+      "macro_required_section_recall": 0.8571428571428571,
+      "mean_evidence_words": 94.875
+    }
+  },
+  "results": [
+    {
+      "request_id": "I01-paraphrase",
+      "variant": "baseline",
+      "query": "May I postpone returning my borrowed book?",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [
+        "equipment-loan-v1:s0:w0-35:38c9fc96",
+        "eng101-v1:s1:w0-32:2f9b21c2",
+        "equipment-loan-v1:s1:w0-40:38c9fc96",
+        "room-checkin-v1:s0:w0-44:84560ba4",
+        "room-student-v2:s0:w0-50:d5ce46ba",
+        "room-student-v2:s1:w0-49:d5ce46ba"
+      ],
+      "candidate_scores": {
+        "equipment-loan-v1:s0:w0-35:38c9fc96": 3.152031348695939,
+        "eng101-v1:s1:w0-32:2f9b21c2": 1.834526074869964,
+        "equipment-loan-v1:s1:w0-40:38c9fc96": 1.7380012677857872,
+        "room-checkin-v1:s0:w0-44:84560ba4": 1.6511261685054863,
+        "room-student-v2:s0:w0-50:d5ce46ba": 1.5725226245054986,
+        "room-student-v2:s1:w0-49:d5ce46ba": 1.5725226245054986
+      },
+      "selected": [
+        {
+          "id": "equipment-loan-v1:s0:w0-35:38c9fc96",
+          "document_id": "equipment-loan-v1",
+          "source_uri": "synthetic:northbridge/equipment-loan-v1",
+          "source_hash": "38c9fc960ec077a87b1c367cce77e6038965c50d92cf4a6a3a0fcd66788044d0",
+          "title": "Classroom projector equipment loans",
+          "heading": "Short equipment loans",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 35,
+          "char_start": 0,
+          "char_end": 223,
+          "text": "Classroom projector loans last at most 4 hours. Borrowers collect and return equipment at the teaching support desk. These are equipment loans, not standard library book loans, and the library renewal period does not apply.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        },
+        {
+          "id": "eng101-v1:s1:w0-32:2f9b21c2",
+          "document_id": "eng101-v1",
+          "source_uri": "synthetic:northbridge/eng101-v1",
+          "source_hash": "2f9b21c291f0b7b9819a781a9d60656649008cfc0dbfd00a8b4f717ec8134c29",
+          "title": "ENG-101 laboratory entry requirements",
+          "heading": "Evidence of completion",
+          "section_index": 1,
+          "word_start": 0,
+          "word_end": 32,
+          "char_start": 0,
+          "char_end": 242,
+          "text": "A supervisor checks orientation completion through the teaching administration process. The offline assistant cannot certify that a named student has completed orientation. It may quote the requirement and identify the course-specific source.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        }
+      ],
+      "evidence_words": 93,
+      "selection_trace": [
+        {
+          "selected_id": "equipment-loan-v1:s0:w0-35:38c9fc96",
+          "selection_score": 1.0,
+          "feasible_scores": {
+            "equipment-loan-v1:s0:w0-35:38c9fc96": 1.0,
+            "eng101-v1:s1:w0-32:2f9b21c2": 0.5820139052960073,
+            "equipment-loan-v1:s1:w0-40:38c9fc96": 0.5513908573608681,
+            "room-checkin-v1:s0:w0-44:84560ba4": 0.5238292344993941,
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.49889180992951865,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.49889180992951865
+          }
+        },
+        {
+          "selected_id": "eng101-v1:s1:w0-32:2f9b21c2",
+          "selection_score": 0.5820139052960073,
+          "feasible_scores": {
+            "eng101-v1:s1:w0-32:2f9b21c2": 0.5820139052960073,
+            "equipment-loan-v1:s1:w0-40:38c9fc96": 0.5513908573608681,
+            "room-checkin-v1:s0:w0-44:84560ba4": 0.5238292344993941,
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.49889180992951865,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.49889180992951865
+          }
+        }
+      ],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 0,
+        "required": 1,
+        "recall": 0.0,
+        "complete": false
+      }
+    },
+    {
+      "request_id": "I01-paraphrase",
+      "variant": "expansion",
+      "query": "May I postpone returning my borrowed book? renewal renewals extends",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [
+        "library-student-v1:s1:w0-50:c4e11e0e",
+        "equipment-loan-v1:s0:w0-35:38c9fc96",
+        "library-student-v1:s0:w0-47:c4e11e0e",
+        "eng101-v1:s1:w0-32:2f9b21c2",
+        "equipment-loan-v1:s1:w0-40:38c9fc96",
+        "room-checkin-v1:s0:w0-44:84560ba4",
+        "room-student-v2:s0:w0-50:d5ce46ba",
+        "room-student-v2:s1:w0-49:d5ce46ba"
+      ],
+      "candidate_scores": {
+        "library-student-v1:s1:w0-50:c4e11e0e": 10.202818397691829,
+        "equipment-loan-v1:s0:w0-35:38c9fc96": 5.412557992114907,
+        "library-student-v1:s0:w0-47:c4e11e0e": 2.0074174825728286,
+        "eng101-v1:s1:w0-32:2f9b21c2": 1.834526074869964,
+        "equipment-loan-v1:s1:w0-40:38c9fc96": 1.7380012677857872,
+        "room-checkin-v1:s0:w0-44:84560ba4": 1.6511261685054863,
+        "room-student-v2:s0:w0-50:d5ce46ba": 1.5725226245054986,
+        "room-student-v2:s1:w0-49:d5ce46ba": 1.5725226245054986
+      },
+      "selected": [
+        {
+          "id": "library-student-v1:s1:w0-50:c4e11e0e",
+          "document_id": "library-student-v1",
+          "source_uri": "synthetic:northbridge/library-student-v1",
+          "source_hash": "c4e11e0ef0eb478b41ad874c6821c09a1a69d40af3ed8c9bc71692095141dd6a",
+          "title": "Student library loan and renewal rules",
+          "heading": "Renewals",
+          "section_index": 1,
+          "word_start": 0,
+          "word_end": 50,
+          "char_start": 0,
+          "char_end": 312,
+          "text": "Each approved renewal extends a standard student loan by 14 calendar days. A standard student loan permits at most 2 renewals. A renewal can be refused when another borrower has placed a hold or when the account is restricted. The portal response, not an assistant promise, establishes whether renewal succeeded.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        },
+        {
+          "id": "equipment-loan-v1:s0:w0-35:38c9fc96",
+          "document_id": "equipment-loan-v1",
+          "source_uri": "synthetic:northbridge/equipment-loan-v1",
+          "source_hash": "38c9fc960ec077a87b1c367cce77e6038965c50d92cf4a6a3a0fcd66788044d0",
+          "title": "Classroom projector equipment loans",
+          "heading": "Short equipment loans",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 35,
+          "char_start": 0,
+          "char_end": 223,
+          "text": "Classroom projector loans last at most 4 hours. Borrowers collect and return equipment at the teaching support desk. These are equipment loans, not standard library book loans, and the library renewal period does not apply.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        }
+      ],
+      "evidence_words": 111,
+      "selection_trace": [
+        {
+          "selected_id": "library-student-v1:s1:w0-50:c4e11e0e",
+          "selection_score": 1.0,
+          "feasible_scores": {
+            "library-student-v1:s1:w0-50:c4e11e0e": 1.0,
+            "equipment-loan-v1:s0:w0-35:38c9fc96": 0.53049635709868,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.1967512705143281,
+            "eng101-v1:s1:w0-32:2f9b21c2": 0.1798058147624177,
+            "equipment-loan-v1:s1:w0-40:38c9fc96": 0.17034521247373893,
+            "room-checkin-v1:s0:w0-44:84560ba4": 0.16183039863563764,
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.15412629757883847,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.15412629757883847
+          }
+        },
+        {
+          "selected_id": "equipment-loan-v1:s0:w0-35:38c9fc96",
+          "selection_score": 0.53049635709868,
+          "feasible_scores": {
+            "equipment-loan-v1:s0:w0-35:38c9fc96": 0.53049635709868,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.1967512705143281,
+            "eng101-v1:s1:w0-32:2f9b21c2": 0.1798058147624177,
+            "equipment-loan-v1:s1:w0-40:38c9fc96": 0.17034521247373893,
+            "room-checkin-v1:s0:w0-44:84560ba4": 0.16183039863563764,
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.15412629757883847,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.15412629757883847
+          }
+        }
+      ],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 1,
+        "required": 1,
+        "recall": 1.0,
+        "complete": true
+      }
+    },
+    {
+      "request_id": "I01-paraphrase",
+      "variant": "expansion_mmr",
+      "query": "May I postpone returning my borrowed book? renewal renewals extends",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [
+        "library-student-v1:s1:w0-50:c4e11e0e",
+        "equipment-loan-v1:s0:w0-35:38c9fc96",
+        "library-student-v1:s0:w0-47:c4e11e0e",
+        "eng101-v1:s1:w0-32:2f9b21c2",
+        "equipment-loan-v1:s1:w0-40:38c9fc96",
+        "room-checkin-v1:s0:w0-44:84560ba4",
+        "room-student-v2:s0:w0-50:d5ce46ba",
+        "room-student-v2:s1:w0-49:d5ce46ba"
+      ],
+      "candidate_scores": {
+        "library-student-v1:s1:w0-50:c4e11e0e": 10.202818397691829,
+        "equipment-loan-v1:s0:w0-35:38c9fc96": 5.412557992114907,
+        "library-student-v1:s0:w0-47:c4e11e0e": 2.0074174825728286,
+        "eng101-v1:s1:w0-32:2f9b21c2": 1.834526074869964,
+        "equipment-loan-v1:s1:w0-40:38c9fc96": 1.7380012677857872,
+        "room-checkin-v1:s0:w0-44:84560ba4": 1.6511261685054863,
+        "room-student-v2:s0:w0-50:d5ce46ba": 1.5725226245054986,
+        "room-student-v2:s1:w0-49:d5ce46ba": 1.5725226245054986
+      },
+      "selected": [
+        {
+          "id": "library-student-v1:s1:w0-50:c4e11e0e",
+          "document_id": "library-student-v1",
+          "source_uri": "synthetic:northbridge/library-student-v1",
+          "source_hash": "c4e11e0ef0eb478b41ad874c6821c09a1a69d40af3ed8c9bc71692095141dd6a",
+          "title": "Student library loan and renewal rules",
+          "heading": "Renewals",
+          "section_index": 1,
+          "word_start": 0,
+          "word_end": 50,
+          "char_start": 0,
+          "char_end": 312,
+          "text": "Each approved renewal extends a standard student loan by 14 calendar days. A standard student loan permits at most 2 renewals. A renewal can be refused when another borrower has placed a hold or when the account is restricted. The portal response, not an assistant promise, establishes whether renewal succeeded.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        },
+        {
+          "id": "equipment-loan-v1:s0:w0-35:38c9fc96",
+          "document_id": "equipment-loan-v1",
+          "source_uri": "synthetic:northbridge/equipment-loan-v1",
+          "source_hash": "38c9fc960ec077a87b1c367cce77e6038965c50d92cf4a6a3a0fcd66788044d0",
+          "title": "Classroom projector equipment loans",
+          "heading": "Short equipment loans",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 35,
+          "char_start": 0,
+          "char_end": 223,
+          "text": "Classroom projector loans last at most 4 hours. Borrowers collect and return equipment at the teaching support desk. These are equipment loans, not standard library book loans, and the library renewal period does not apply.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        }
+      ],
+      "evidence_words": 111,
+      "selection_trace": [
+        {
+          "selected_id": "library-student-v1:s1:w0-50:c4e11e0e",
+          "selection_score": 0.5,
+          "feasible_scores": {
+            "library-student-v1:s1:w0-50:c4e11e0e": 0.5,
+            "equipment-loan-v1:s0:w0-35:38c9fc96": 0.26524817854934,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.09837563525716406,
+            "eng101-v1:s1:w0-32:2f9b21c2": 0.08990290738120885,
+            "equipment-loan-v1:s1:w0-40:38c9fc96": 0.08517260623686947,
+            "room-checkin-v1:s0:w0-44:84560ba4": 0.08091519931781882,
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.07706314878941924,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.07706314878941924
+          }
+        },
+        {
+          "selected_id": "equipment-loan-v1:s0:w0-35:38c9fc96",
+          "selection_score": 0.21606785068048756,
+          "feasible_scores": {
+            "equipment-loan-v1:s0:w0-35:38c9fc96": 0.21606785068048756,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.012661349542878342,
+            "eng101-v1:s1:w0-32:2f9b21c2": 0.04958032673604756,
+            "equipment-loan-v1:s1:w0-40:38c9fc96": 0.02456654563080886,
+            "room-checkin-v1:s0:w0-44:84560ba4": 0.060915199317818816,
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.024431569842050818,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.005634577360847812
+          }
+        }
+      ],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 1,
+        "required": 1,
+        "recall": 1.0,
+        "complete": true
+      }
+    },
+    {
+      "request_id": "I01-paraphrase",
+      "variant": "expansion_parent_cap",
+      "query": "May I postpone returning my borrowed book? renewal renewals extends",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [
+        "library-student-v1:s1:w0-50:c4e11e0e",
+        "equipment-loan-v1:s0:w0-35:38c9fc96",
+        "library-student-v1:s0:w0-47:c4e11e0e",
+        "eng101-v1:s1:w0-32:2f9b21c2",
+        "equipment-loan-v1:s1:w0-40:38c9fc96",
+        "room-checkin-v1:s0:w0-44:84560ba4",
+        "room-student-v2:s0:w0-50:d5ce46ba",
+        "room-student-v2:s1:w0-49:d5ce46ba"
+      ],
+      "candidate_scores": {
+        "library-student-v1:s1:w0-50:c4e11e0e": 10.202818397691829,
+        "equipment-loan-v1:s0:w0-35:38c9fc96": 5.412557992114907,
+        "library-student-v1:s0:w0-47:c4e11e0e": 2.0074174825728286,
+        "eng101-v1:s1:w0-32:2f9b21c2": 1.834526074869964,
+        "equipment-loan-v1:s1:w0-40:38c9fc96": 1.7380012677857872,
+        "room-checkin-v1:s0:w0-44:84560ba4": 1.6511261685054863,
+        "room-student-v2:s0:w0-50:d5ce46ba": 1.5725226245054986,
+        "room-student-v2:s1:w0-49:d5ce46ba": 1.5725226245054986
+      },
+      "selected": [
+        {
+          "id": "library-student-v1:s1:w0-50:c4e11e0e",
+          "document_id": "library-student-v1",
+          "source_uri": "synthetic:northbridge/library-student-v1",
+          "source_hash": "c4e11e0ef0eb478b41ad874c6821c09a1a69d40af3ed8c9bc71692095141dd6a",
+          "title": "Student library loan and renewal rules",
+          "heading": "Renewals",
+          "section_index": 1,
+          "word_start": 0,
+          "word_end": 50,
+          "char_start": 0,
+          "char_end": 312,
+          "text": "Each approved renewal extends a standard student loan by 14 calendar days. A standard student loan permits at most 2 renewals. A renewal can be refused when another borrower has placed a hold or when the account is restricted. The portal response, not an assistant promise, establishes whether renewal succeeded.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        },
+        {
+          "id": "equipment-loan-v1:s0:w0-35:38c9fc96",
+          "document_id": "equipment-loan-v1",
+          "source_uri": "synthetic:northbridge/equipment-loan-v1",
+          "source_hash": "38c9fc960ec077a87b1c367cce77e6038965c50d92cf4a6a3a0fcd66788044d0",
+          "title": "Classroom projector equipment loans",
+          "heading": "Short equipment loans",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 35,
+          "char_start": 0,
+          "char_end": 223,
+          "text": "Classroom projector loans last at most 4 hours. Borrowers collect and return equipment at the teaching support desk. These are equipment loans, not standard library book loans, and the library renewal period does not apply.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        }
+      ],
+      "evidence_words": 111,
+      "selection_trace": [
+        {
+          "selected_id": "library-student-v1:s1:w0-50:c4e11e0e",
+          "selection_score": 1.0,
+          "feasible_scores": {
+            "library-student-v1:s1:w0-50:c4e11e0e": 1.0,
+            "equipment-loan-v1:s0:w0-35:38c9fc96": 0.53049635709868,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.1967512705143281,
+            "eng101-v1:s1:w0-32:2f9b21c2": 0.1798058147624177,
+            "equipment-loan-v1:s1:w0-40:38c9fc96": 0.17034521247373893,
+            "room-checkin-v1:s0:w0-44:84560ba4": 0.16183039863563764,
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.15412629757883847,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.15412629757883847
+          }
+        },
+        {
+          "selected_id": "equipment-loan-v1:s0:w0-35:38c9fc96",
+          "selection_score": 0.53049635709868,
+          "feasible_scores": {
+            "equipment-loan-v1:s0:w0-35:38c9fc96": 0.53049635709868,
+            "eng101-v1:s1:w0-32:2f9b21c2": 0.1798058147624177,
+            "equipment-loan-v1:s1:w0-40:38c9fc96": 0.17034521247373893,
+            "room-checkin-v1:s0:w0-44:84560ba4": 0.16183039863563764,
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.15412629757883847,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.15412629757883847
+          }
+        }
+      ],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 1,
+        "required": 1,
+        "recall": 1.0,
+        "complete": true
+      }
+    },
+    {
+      "request_id": "I02-room-and-rule",
+      "variant": "baseline",
+      "query": "Alder accessible room capacity and student advance booking rules",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [
+        "room-directory-v1:s0:w0-43:30dc49ec",
+        "accessibility-v1:s0:w0-46:5afe3979",
+        "room-student-v2:s0:w0-50:d5ce46ba",
+        "room-student-v2:s1:w0-49:d5ce46ba",
+        "room-directory-v1:s2:w0-38:30dc49ec",
+        "library-student-v1:s1:w0-50:c4e11e0e",
+        "library-student-v1:s0:w0-47:c4e11e0e",
+        "room-directory-v1:s1:w0-42:30dc49ec"
+      ],
+      "candidate_scores": {
+        "room-directory-v1:s0:w0-43:30dc49ec": 9.715493302561073,
+        "accessibility-v1:s0:w0-46:5afe3979": 8.506499837414925,
+        "room-student-v2:s0:w0-50:d5ce46ba": 7.370816596192122,
+        "room-student-v2:s1:w0-49:d5ce46ba": 7.051398172626908,
+        "room-directory-v1:s2:w0-38:30dc49ec": 5.416055239477398,
+        "library-student-v1:s1:w0-50:c4e11e0e": 4.149727816690049,
+        "library-student-v1:s0:w0-47:c4e11e0e": 3.981991303469589,
+        "room-directory-v1:s1:w0-42:30dc49ec": 3.9785067358265698
+      },
+      "selected": [
+        {
+          "id": "room-directory-v1:s0:w0-43:30dc49ec",
+          "document_id": "room-directory-v1",
+          "source_uri": "synthetic:northbridge/room-directory-v1",
+          "source_hash": "30dc49ecbbe9dc7424ce5cd39a89d941a1d4ec025f6efbf5d6982fe9f88ede2e",
+          "title": "Study-room capacity and accessibility directory",
+          "heading": "Alder",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 43,
+          "char_start": 0,
+          "char_end": 253,
+          "text": "Alder seats 6 people. Alder has a step-free entrance and is marked accessible in the teaching directory. It has a whiteboard but no fixed projector. Capacity is a hard upper limit for the reservation simulator; a group of seven must choose another room.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        },
+        {
+          "id": "accessibility-v1:s0:w0-46:5afe3979",
+          "document_id": "accessibility-v1",
+          "source_uri": "synthetic:northbridge/accessibility-v1",
+          "source_hash": "5afe39798ea81590e1684a5b3074a4c7ae40bd5555747140aa7e4da00af3fdb6",
+          "title": "Accessible study-space guidance",
+          "heading": "Room selection",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 46,
+          "char_start": 0,
+          "char_end": 330,
+          "text": "For an accessibility-required study-room request, use the directory accessibility flag together with capacity and time-slot availability. In the teaching directory, Alder and Cedar are accessible while Birch is not. A false accessibility-only filter means no restriction; it does not mean that accessible rooms should be excluded.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        }
+      ],
+      "evidence_words": 112,
+      "selection_trace": [
+        {
+          "selected_id": "room-directory-v1:s0:w0-43:30dc49ec",
+          "selection_score": 1.0,
+          "feasible_scores": {
+            "room-directory-v1:s0:w0-43:30dc49ec": 1.0,
+            "accessibility-v1:s0:w0-46:5afe3979": 0.8755602595261478,
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.7586662217397774,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.7257890004173138,
+            "room-directory-v1:s2:w0-38:30dc49ec": 0.5574657992970554,
+            "library-student-v1:s1:w0-50:c4e11e0e": 0.42712476736473604,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.4098599195596077,
+            "room-directory-v1:s1:w0-42:30dc49ec": 0.4095012586522814
+          }
+        },
+        {
+          "selected_id": "accessibility-v1:s0:w0-46:5afe3979",
+          "selection_score": 0.8755602595261478,
+          "feasible_scores": {
+            "accessibility-v1:s0:w0-46:5afe3979": 0.8755602595261478,
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.7586662217397774,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.7257890004173138,
+            "room-directory-v1:s2:w0-38:30dc49ec": 0.5574657992970554,
+            "library-student-v1:s1:w0-50:c4e11e0e": 0.42712476736473604,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.4098599195596077,
+            "room-directory-v1:s1:w0-42:30dc49ec": 0.4095012586522814
+          }
+        }
+      ],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 1,
+        "required": 2,
+        "recall": 0.5,
+        "complete": false
+      }
+    },
+    {
+      "request_id": "I02-room-and-rule",
+      "variant": "expansion",
+      "query": "Alder accessible room capacity and student advance booking rules",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [
+        "room-directory-v1:s0:w0-43:30dc49ec",
+        "accessibility-v1:s0:w0-46:5afe3979",
+        "room-student-v2:s0:w0-50:d5ce46ba",
+        "room-student-v2:s1:w0-49:d5ce46ba",
+        "room-directory-v1:s2:w0-38:30dc49ec",
+        "library-student-v1:s1:w0-50:c4e11e0e",
+        "library-student-v1:s0:w0-47:c4e11e0e",
+        "room-directory-v1:s1:w0-42:30dc49ec"
+      ],
+      "candidate_scores": {
+        "room-directory-v1:s0:w0-43:30dc49ec": 9.715493302561073,
+        "accessibility-v1:s0:w0-46:5afe3979": 8.506499837414925,
+        "room-student-v2:s0:w0-50:d5ce46ba": 7.370816596192122,
+        "room-student-v2:s1:w0-49:d5ce46ba": 7.051398172626908,
+        "room-directory-v1:s2:w0-38:30dc49ec": 5.416055239477398,
+        "library-student-v1:s1:w0-50:c4e11e0e": 4.149727816690049,
+        "library-student-v1:s0:w0-47:c4e11e0e": 3.981991303469589,
+        "room-directory-v1:s1:w0-42:30dc49ec": 3.9785067358265698
+      },
+      "selected": [
+        {
+          "id": "room-directory-v1:s0:w0-43:30dc49ec",
+          "document_id": "room-directory-v1",
+          "source_uri": "synthetic:northbridge/room-directory-v1",
+          "source_hash": "30dc49ecbbe9dc7424ce5cd39a89d941a1d4ec025f6efbf5d6982fe9f88ede2e",
+          "title": "Study-room capacity and accessibility directory",
+          "heading": "Alder",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 43,
+          "char_start": 0,
+          "char_end": 253,
+          "text": "Alder seats 6 people. Alder has a step-free entrance and is marked accessible in the teaching directory. It has a whiteboard but no fixed projector. Capacity is a hard upper limit for the reservation simulator; a group of seven must choose another room.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        },
+        {
+          "id": "accessibility-v1:s0:w0-46:5afe3979",
+          "document_id": "accessibility-v1",
+          "source_uri": "synthetic:northbridge/accessibility-v1",
+          "source_hash": "5afe39798ea81590e1684a5b3074a4c7ae40bd5555747140aa7e4da00af3fdb6",
+          "title": "Accessible study-space guidance",
+          "heading": "Room selection",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 46,
+          "char_start": 0,
+          "char_end": 330,
+          "text": "For an accessibility-required study-room request, use the directory accessibility flag together with capacity and time-slot availability. In the teaching directory, Alder and Cedar are accessible while Birch is not. A false accessibility-only filter means no restriction; it does not mean that accessible rooms should be excluded.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        }
+      ],
+      "evidence_words": 112,
+      "selection_trace": [
+        {
+          "selected_id": "room-directory-v1:s0:w0-43:30dc49ec",
+          "selection_score": 1.0,
+          "feasible_scores": {
+            "room-directory-v1:s0:w0-43:30dc49ec": 1.0,
+            "accessibility-v1:s0:w0-46:5afe3979": 0.8755602595261478,
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.7586662217397774,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.7257890004173138,
+            "room-directory-v1:s2:w0-38:30dc49ec": 0.5574657992970554,
+            "library-student-v1:s1:w0-50:c4e11e0e": 0.42712476736473604,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.4098599195596077,
+            "room-directory-v1:s1:w0-42:30dc49ec": 0.4095012586522814
+          }
+        },
+        {
+          "selected_id": "accessibility-v1:s0:w0-46:5afe3979",
+          "selection_score": 0.8755602595261478,
+          "feasible_scores": {
+            "accessibility-v1:s0:w0-46:5afe3979": 0.8755602595261478,
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.7586662217397774,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.7257890004173138,
+            "room-directory-v1:s2:w0-38:30dc49ec": 0.5574657992970554,
+            "library-student-v1:s1:w0-50:c4e11e0e": 0.42712476736473604,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.4098599195596077,
+            "room-directory-v1:s1:w0-42:30dc49ec": 0.4095012586522814
+          }
+        }
+      ],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 1,
+        "required": 2,
+        "recall": 0.5,
+        "complete": false
+      }
+    },
+    {
+      "request_id": "I02-room-and-rule",
+      "variant": "expansion_mmr",
+      "query": "Alder accessible room capacity and student advance booking rules",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [
+        "room-directory-v1:s0:w0-43:30dc49ec",
+        "accessibility-v1:s0:w0-46:5afe3979",
+        "room-student-v2:s0:w0-50:d5ce46ba",
+        "room-student-v2:s1:w0-49:d5ce46ba",
+        "room-directory-v1:s2:w0-38:30dc49ec",
+        "library-student-v1:s1:w0-50:c4e11e0e",
+        "library-student-v1:s0:w0-47:c4e11e0e",
+        "room-directory-v1:s1:w0-42:30dc49ec"
+      ],
+      "candidate_scores": {
+        "room-directory-v1:s0:w0-43:30dc49ec": 9.715493302561073,
+        "accessibility-v1:s0:w0-46:5afe3979": 8.506499837414925,
+        "room-student-v2:s0:w0-50:d5ce46ba": 7.370816596192122,
+        "room-student-v2:s1:w0-49:d5ce46ba": 7.051398172626908,
+        "room-directory-v1:s2:w0-38:30dc49ec": 5.416055239477398,
+        "library-student-v1:s1:w0-50:c4e11e0e": 4.149727816690049,
+        "library-student-v1:s0:w0-47:c4e11e0e": 3.981991303469589,
+        "room-directory-v1:s1:w0-42:30dc49ec": 3.9785067358265698
+      },
+      "selected": [
+        {
+          "id": "room-directory-v1:s0:w0-43:30dc49ec",
+          "document_id": "room-directory-v1",
+          "source_uri": "synthetic:northbridge/room-directory-v1",
+          "source_hash": "30dc49ecbbe9dc7424ce5cd39a89d941a1d4ec025f6efbf5d6982fe9f88ede2e",
+          "title": "Study-room capacity and accessibility directory",
+          "heading": "Alder",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 43,
+          "char_start": 0,
+          "char_end": 253,
+          "text": "Alder seats 6 people. Alder has a step-free entrance and is marked accessible in the teaching directory. It has a whiteboard but no fixed projector. Capacity is a hard upper limit for the reservation simulator; a group of seven must choose another room.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        },
+        {
+          "id": "room-student-v2:s0:w0-50:d5ce46ba",
+          "document_id": "room-student-v2",
+          "source_uri": "synthetic:northbridge/room-student-v2",
+          "source_hash": "d5ce46ba1e9d3087a1b4746c0c7497d058953146805387e2b93d911be271ac6d",
+          "title": "Student study-room booking policy \u2014 current",
+          "heading": "Advance reservations",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 50,
+          "char_start": 0,
+          "char_end": 316,
+          "text": "Students may reserve study rooms up to 7 calendar days in advance. This rule applies to ordinary student group-study reservations. It replaces the previous fourteen-day window from 1 August 2026. The service checks the requested date when the booking request is submitted; a search result alone is not a reservation.",
+          "effective_from": "2026-08-01",
+          "effective_to": null
+        }
+      ],
+      "evidence_words": 119,
+      "selection_trace": [
+        {
+          "selected_id": "room-directory-v1:s0:w0-43:30dc49ec",
+          "selection_score": 0.5,
+          "feasible_scores": {
+            "room-directory-v1:s0:w0-43:30dc49ec": 0.5,
+            "accessibility-v1:s0:w0-46:5afe3979": 0.4377801297630739,
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.3793331108698887,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.3628945002086569,
+            "room-directory-v1:s2:w0-38:30dc49ec": 0.2787328996485277,
+            "library-student-v1:s1:w0-50:c4e11e0e": 0.21356238368236802,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.20492995977980386,
+            "room-directory-v1:s1:w0-42:30dc49ec": 0.2047506293261407
+          }
+        },
+        {
+          "selected_id": "room-student-v2:s0:w0-50:d5ce46ba",
+          "selection_score": 0.3387925703293482,
+          "feasible_scores": {
+            "accessibility-v1:s0:w0-46:5afe3979": 0.3362176297630739,
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.3387925703293482,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.28713692445108113,
+            "room-directory-v1:s2:w0-38:30dc49ec": 0.07039956631519437,
+            "library-student-v1:s1:w0-50:c4e11e0e": 0.1783511160767342,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.1706833844373381,
+            "room-directory-v1:s1:w0-42:30dc49ec": 0.06189348646899784
+          }
+        }
+      ],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 2,
+        "required": 2,
+        "recall": 1.0,
+        "complete": true
+      }
+    },
+    {
+      "request_id": "I02-room-and-rule",
+      "variant": "expansion_parent_cap",
+      "query": "Alder accessible room capacity and student advance booking rules",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [
+        "room-directory-v1:s0:w0-43:30dc49ec",
+        "accessibility-v1:s0:w0-46:5afe3979",
+        "room-student-v2:s0:w0-50:d5ce46ba",
+        "room-student-v2:s1:w0-49:d5ce46ba",
+        "room-directory-v1:s2:w0-38:30dc49ec",
+        "library-student-v1:s1:w0-50:c4e11e0e",
+        "library-student-v1:s0:w0-47:c4e11e0e",
+        "room-directory-v1:s1:w0-42:30dc49ec"
+      ],
+      "candidate_scores": {
+        "room-directory-v1:s0:w0-43:30dc49ec": 9.715493302561073,
+        "accessibility-v1:s0:w0-46:5afe3979": 8.506499837414925,
+        "room-student-v2:s0:w0-50:d5ce46ba": 7.370816596192122,
+        "room-student-v2:s1:w0-49:d5ce46ba": 7.051398172626908,
+        "room-directory-v1:s2:w0-38:30dc49ec": 5.416055239477398,
+        "library-student-v1:s1:w0-50:c4e11e0e": 4.149727816690049,
+        "library-student-v1:s0:w0-47:c4e11e0e": 3.981991303469589,
+        "room-directory-v1:s1:w0-42:30dc49ec": 3.9785067358265698
+      },
+      "selected": [
+        {
+          "id": "room-directory-v1:s0:w0-43:30dc49ec",
+          "document_id": "room-directory-v1",
+          "source_uri": "synthetic:northbridge/room-directory-v1",
+          "source_hash": "30dc49ecbbe9dc7424ce5cd39a89d941a1d4ec025f6efbf5d6982fe9f88ede2e",
+          "title": "Study-room capacity and accessibility directory",
+          "heading": "Alder",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 43,
+          "char_start": 0,
+          "char_end": 253,
+          "text": "Alder seats 6 people. Alder has a step-free entrance and is marked accessible in the teaching directory. It has a whiteboard but no fixed projector. Capacity is a hard upper limit for the reservation simulator; a group of seven must choose another room.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        },
+        {
+          "id": "accessibility-v1:s0:w0-46:5afe3979",
+          "document_id": "accessibility-v1",
+          "source_uri": "synthetic:northbridge/accessibility-v1",
+          "source_hash": "5afe39798ea81590e1684a5b3074a4c7ae40bd5555747140aa7e4da00af3fdb6",
+          "title": "Accessible study-space guidance",
+          "heading": "Room selection",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 46,
+          "char_start": 0,
+          "char_end": 330,
+          "text": "For an accessibility-required study-room request, use the directory accessibility flag together with capacity and time-slot availability. In the teaching directory, Alder and Cedar are accessible while Birch is not. A false accessibility-only filter means no restriction; it does not mean that accessible rooms should be excluded.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        }
+      ],
+      "evidence_words": 112,
+      "selection_trace": [
+        {
+          "selected_id": "room-directory-v1:s0:w0-43:30dc49ec",
+          "selection_score": 1.0,
+          "feasible_scores": {
+            "room-directory-v1:s0:w0-43:30dc49ec": 1.0,
+            "accessibility-v1:s0:w0-46:5afe3979": 0.8755602595261478,
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.7586662217397774,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.7257890004173138,
+            "room-directory-v1:s2:w0-38:30dc49ec": 0.5574657992970554,
+            "library-student-v1:s1:w0-50:c4e11e0e": 0.42712476736473604,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.4098599195596077,
+            "room-directory-v1:s1:w0-42:30dc49ec": 0.4095012586522814
+          }
+        },
+        {
+          "selected_id": "accessibility-v1:s0:w0-46:5afe3979",
+          "selection_score": 0.8755602595261478,
+          "feasible_scores": {
+            "accessibility-v1:s0:w0-46:5afe3979": 0.8755602595261478,
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.7586662217397774,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.7257890004173138,
+            "library-student-v1:s1:w0-50:c4e11e0e": 0.42712476736473604,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.4098599195596077
+          }
+        }
+      ],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 1,
+        "required": 2,
+        "recall": 0.5,
+        "complete": false
+      }
+    },
+    {
+      "request_id": "I03-same-document",
+      "variant": "baseline",
+      "query": "Student study-room booking advance duration identity reservations",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [
+        "room-student-v2:s1:w0-49:d5ce46ba",
+        "room-student-v2:s0:w0-50:d5ce46ba",
+        "room-checkin-v1:s0:w0-44:84560ba4",
+        "identity-card-v1:s0:w0-35:1bc753fd",
+        "wifi-guest-v1:s0:w0-36:1aeaf5cf",
+        "identity-card-v1:s1:w0-43:1bc753fd",
+        "room-checkin-v1:s1:w0-46:84560ba4",
+        "password-reset-v1:s0:w0-44:23b01c73"
+      ],
+      "candidate_scores": {
+        "room-student-v2:s1:w0-49:d5ce46ba": 11.893265034790284,
+        "room-student-v2:s0:w0-50:d5ce46ba": 11.146218362960035,
+        "room-checkin-v1:s0:w0-44:84560ba4": 4.763936610795229,
+        "identity-card-v1:s0:w0-35:1bc753fd": 4.623908159488769,
+        "wifi-guest-v1:s0:w0-36:1aeaf5cf": 4.439496685067172,
+        "identity-card-v1:s1:w0-43:1bc753fd": 2.826768180553282,
+        "room-checkin-v1:s1:w0-46:84560ba4": 2.607726331381479,
+        "password-reset-v1:s0:w0-44:23b01c73": 2.575097158971701
+      },
+      "selected": [
+        {
+          "id": "room-student-v2:s1:w0-49:d5ce46ba",
+          "document_id": "room-student-v2",
+          "source_uri": "synthetic:northbridge/room-student-v2",
+          "source_hash": "d5ce46ba1e9d3087a1b4746c0c7497d058953146805387e2b93d911be271ac6d",
+          "title": "Student study-room booking policy \u2014 current",
+          "heading": "Duration and eligibility",
+          "section_index": 1,
+          "word_start": 0,
+          "word_end": 49,
+          "char_start": 0,
+          "char_end": 331,
+          "text": "Student study-room reservations may last at most 2 hours. A student must have an active university identity and no more than two active future reservations. Capacity and accessibility requirements must be checked against the room directory. A reservation is confirmed only when the booking service returns a reservation identifier.",
+          "effective_from": "2026-08-01",
+          "effective_to": null
+        },
+        {
+          "id": "room-student-v2:s0:w0-50:d5ce46ba",
+          "document_id": "room-student-v2",
+          "source_uri": "synthetic:northbridge/room-student-v2",
+          "source_hash": "d5ce46ba1e9d3087a1b4746c0c7497d058953146805387e2b93d911be271ac6d",
+          "title": "Student study-room booking policy \u2014 current",
+          "heading": "Advance reservations",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 50,
+          "char_start": 0,
+          "char_end": 316,
+          "text": "Students may reserve study rooms up to 7 calendar days in advance. This rule applies to ordinary student group-study reservations. It replaces the previous fourteen-day window from 1 August 2026. The service checks the requested date when the booking request is submitted; a search result alone is not a reservation.",
+          "effective_from": "2026-08-01",
+          "effective_to": null
+        }
+      ],
+      "evidence_words": 128,
+      "selection_trace": [
+        {
+          "selected_id": "room-student-v2:s1:w0-49:d5ce46ba",
+          "selection_score": 1.0,
+          "feasible_scores": {
+            "room-student-v2:s1:w0-49:d5ce46ba": 1.0,
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.9371874191279702,
+            "room-checkin-v1:s0:w0-44:84560ba4": 0.4005575085445182,
+            "identity-card-v1:s0:w0-35:1bc753fd": 0.3887837482779432,
+            "wifi-guest-v1:s0:w0-36:1aeaf5cf": 0.3732782101534538,
+            "identity-card-v1:s1:w0-43:1bc753fd": 0.23767806168317906,
+            "room-checkin-v1:s1:w0-46:84560ba4": 0.21926076008172146,
+            "password-reset-v1:s0:w0-44:23b01c73": 0.21651726009964498
+          }
+        },
+        {
+          "selected_id": "room-student-v2:s0:w0-50:d5ce46ba",
+          "selection_score": 0.9371874191279702,
+          "feasible_scores": {
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.9371874191279702,
+            "room-checkin-v1:s0:w0-44:84560ba4": 0.4005575085445182,
+            "identity-card-v1:s0:w0-35:1bc753fd": 0.3887837482779432,
+            "wifi-guest-v1:s0:w0-36:1aeaf5cf": 0.3732782101534538,
+            "identity-card-v1:s1:w0-43:1bc753fd": 0.23767806168317906,
+            "room-checkin-v1:s1:w0-46:84560ba4": 0.21926076008172146,
+            "password-reset-v1:s0:w0-44:23b01c73": 0.21651726009964498
+          }
+        }
+      ],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 2,
+        "required": 2,
+        "recall": 1.0,
+        "complete": true
+      }
+    },
+    {
+      "request_id": "I03-same-document",
+      "variant": "expansion",
+      "query": "Student study-room booking advance duration identity reservations",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [
+        "room-student-v2:s1:w0-49:d5ce46ba",
+        "room-student-v2:s0:w0-50:d5ce46ba",
+        "room-checkin-v1:s0:w0-44:84560ba4",
+        "identity-card-v1:s0:w0-35:1bc753fd",
+        "wifi-guest-v1:s0:w0-36:1aeaf5cf",
+        "identity-card-v1:s1:w0-43:1bc753fd",
+        "room-checkin-v1:s1:w0-46:84560ba4",
+        "password-reset-v1:s0:w0-44:23b01c73"
+      ],
+      "candidate_scores": {
+        "room-student-v2:s1:w0-49:d5ce46ba": 11.893265034790284,
+        "room-student-v2:s0:w0-50:d5ce46ba": 11.146218362960035,
+        "room-checkin-v1:s0:w0-44:84560ba4": 4.763936610795229,
+        "identity-card-v1:s0:w0-35:1bc753fd": 4.623908159488769,
+        "wifi-guest-v1:s0:w0-36:1aeaf5cf": 4.439496685067172,
+        "identity-card-v1:s1:w0-43:1bc753fd": 2.826768180553282,
+        "room-checkin-v1:s1:w0-46:84560ba4": 2.607726331381479,
+        "password-reset-v1:s0:w0-44:23b01c73": 2.575097158971701
+      },
+      "selected": [
+        {
+          "id": "room-student-v2:s1:w0-49:d5ce46ba",
+          "document_id": "room-student-v2",
+          "source_uri": "synthetic:northbridge/room-student-v2",
+          "source_hash": "d5ce46ba1e9d3087a1b4746c0c7497d058953146805387e2b93d911be271ac6d",
+          "title": "Student study-room booking policy \u2014 current",
+          "heading": "Duration and eligibility",
+          "section_index": 1,
+          "word_start": 0,
+          "word_end": 49,
+          "char_start": 0,
+          "char_end": 331,
+          "text": "Student study-room reservations may last at most 2 hours. A student must have an active university identity and no more than two active future reservations. Capacity and accessibility requirements must be checked against the room directory. A reservation is confirmed only when the booking service returns a reservation identifier.",
+          "effective_from": "2026-08-01",
+          "effective_to": null
+        },
+        {
+          "id": "room-student-v2:s0:w0-50:d5ce46ba",
+          "document_id": "room-student-v2",
+          "source_uri": "synthetic:northbridge/room-student-v2",
+          "source_hash": "d5ce46ba1e9d3087a1b4746c0c7497d058953146805387e2b93d911be271ac6d",
+          "title": "Student study-room booking policy \u2014 current",
+          "heading": "Advance reservations",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 50,
+          "char_start": 0,
+          "char_end": 316,
+          "text": "Students may reserve study rooms up to 7 calendar days in advance. This rule applies to ordinary student group-study reservations. It replaces the previous fourteen-day window from 1 August 2026. The service checks the requested date when the booking request is submitted; a search result alone is not a reservation.",
+          "effective_from": "2026-08-01",
+          "effective_to": null
+        }
+      ],
+      "evidence_words": 128,
+      "selection_trace": [
+        {
+          "selected_id": "room-student-v2:s1:w0-49:d5ce46ba",
+          "selection_score": 1.0,
+          "feasible_scores": {
+            "room-student-v2:s1:w0-49:d5ce46ba": 1.0,
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.9371874191279702,
+            "room-checkin-v1:s0:w0-44:84560ba4": 0.4005575085445182,
+            "identity-card-v1:s0:w0-35:1bc753fd": 0.3887837482779432,
+            "wifi-guest-v1:s0:w0-36:1aeaf5cf": 0.3732782101534538,
+            "identity-card-v1:s1:w0-43:1bc753fd": 0.23767806168317906,
+            "room-checkin-v1:s1:w0-46:84560ba4": 0.21926076008172146,
+            "password-reset-v1:s0:w0-44:23b01c73": 0.21651726009964498
+          }
+        },
+        {
+          "selected_id": "room-student-v2:s0:w0-50:d5ce46ba",
+          "selection_score": 0.9371874191279702,
+          "feasible_scores": {
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.9371874191279702,
+            "room-checkin-v1:s0:w0-44:84560ba4": 0.4005575085445182,
+            "identity-card-v1:s0:w0-35:1bc753fd": 0.3887837482779432,
+            "wifi-guest-v1:s0:w0-36:1aeaf5cf": 0.3732782101534538,
+            "identity-card-v1:s1:w0-43:1bc753fd": 0.23767806168317906,
+            "room-checkin-v1:s1:w0-46:84560ba4": 0.21926076008172146,
+            "password-reset-v1:s0:w0-44:23b01c73": 0.21651726009964498
+          }
+        }
+      ],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 2,
+        "required": 2,
+        "recall": 1.0,
+        "complete": true
+      }
+    },
+    {
+      "request_id": "I03-same-document",
+      "variant": "expansion_mmr",
+      "query": "Student study-room booking advance duration identity reservations",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [
+        "room-student-v2:s1:w0-49:d5ce46ba",
+        "room-student-v2:s0:w0-50:d5ce46ba",
+        "room-checkin-v1:s0:w0-44:84560ba4",
+        "identity-card-v1:s0:w0-35:1bc753fd",
+        "wifi-guest-v1:s0:w0-36:1aeaf5cf",
+        "identity-card-v1:s1:w0-43:1bc753fd",
+        "room-checkin-v1:s1:w0-46:84560ba4",
+        "password-reset-v1:s0:w0-44:23b01c73"
+      ],
+      "candidate_scores": {
+        "room-student-v2:s1:w0-49:d5ce46ba": 11.893265034790284,
+        "room-student-v2:s0:w0-50:d5ce46ba": 11.146218362960035,
+        "room-checkin-v1:s0:w0-44:84560ba4": 4.763936610795229,
+        "identity-card-v1:s0:w0-35:1bc753fd": 4.623908159488769,
+        "wifi-guest-v1:s0:w0-36:1aeaf5cf": 4.439496685067172,
+        "identity-card-v1:s1:w0-43:1bc753fd": 2.826768180553282,
+        "room-checkin-v1:s1:w0-46:84560ba4": 2.607726331381479,
+        "password-reset-v1:s0:w0-44:23b01c73": 2.575097158971701
+      },
+      "selected": [
+        {
+          "id": "room-student-v2:s1:w0-49:d5ce46ba",
+          "document_id": "room-student-v2",
+          "source_uri": "synthetic:northbridge/room-student-v2",
+          "source_hash": "d5ce46ba1e9d3087a1b4746c0c7497d058953146805387e2b93d911be271ac6d",
+          "title": "Student study-room booking policy \u2014 current",
+          "heading": "Duration and eligibility",
+          "section_index": 1,
+          "word_start": 0,
+          "word_end": 49,
+          "char_start": 0,
+          "char_end": 331,
+          "text": "Student study-room reservations may last at most 2 hours. A student must have an active university identity and no more than two active future reservations. Capacity and accessibility requirements must be checked against the room directory. A reservation is confirmed only when the booking service returns a reservation identifier.",
+          "effective_from": "2026-08-01",
+          "effective_to": null
+        },
+        {
+          "id": "room-student-v2:s0:w0-50:d5ce46ba",
+          "document_id": "room-student-v2",
+          "source_uri": "synthetic:northbridge/room-student-v2",
+          "source_hash": "d5ce46ba1e9d3087a1b4746c0c7497d058953146805387e2b93d911be271ac6d",
+          "title": "Student study-room booking policy \u2014 current",
+          "heading": "Advance reservations",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 50,
+          "char_start": 0,
+          "char_end": 316,
+          "text": "Students may reserve study rooms up to 7 calendar days in advance. This rule applies to ordinary student group-study reservations. It replaces the previous fourteen-day window from 1 August 2026. The service checks the requested date when the booking request is submitted; a search result alone is not a reservation.",
+          "effective_from": "2026-08-01",
+          "effective_to": null
+        }
+      ],
+      "evidence_words": 128,
+      "selection_trace": [
+        {
+          "selected_id": "room-student-v2:s1:w0-49:d5ce46ba",
+          "selection_score": 0.5,
+          "feasible_scores": {
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.5,
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.4685937095639851,
+            "room-checkin-v1:s0:w0-44:84560ba4": 0.2002787542722591,
+            "identity-card-v1:s0:w0-35:1bc753fd": 0.1943918741389716,
+            "wifi-guest-v1:s0:w0-36:1aeaf5cf": 0.1866391050767269,
+            "identity-card-v1:s1:w0-43:1bc753fd": 0.11883903084158953,
+            "room-checkin-v1:s1:w0-46:84560ba4": 0.10963038004086073,
+            "password-reset-v1:s0:w0-44:23b01c73": 0.10825863004982249
+          }
+        },
+        {
+          "selected_id": "room-student-v2:s0:w0-50:d5ce46ba",
+          "selection_score": 0.4010261419964175,
+          "feasible_scores": {
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.4010261419964175,
+            "room-checkin-v1:s0:w0-44:84560ba4": 0.13506136296791127,
+            "identity-card-v1:s0:w0-35:1bc753fd": 0.1475168741389716,
+            "wifi-guest-v1:s0:w0-36:1aeaf5cf": 0.1260330444706663,
+            "identity-card-v1:s1:w0-43:1bc753fd": 0.09067001675708249,
+            "room-checkin-v1:s1:w0-46:84560ba4": 0.06796371337419407,
+            "password-reset-v1:s0:w0-44:23b01c73": 0.08651949961503988
+          }
+        }
+      ],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 2,
+        "required": 2,
+        "recall": 1.0,
+        "complete": true
+      }
+    },
+    {
+      "request_id": "I03-same-document",
+      "variant": "expansion_parent_cap",
+      "query": "Student study-room booking advance duration identity reservations",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [
+        "room-student-v2:s1:w0-49:d5ce46ba",
+        "room-student-v2:s0:w0-50:d5ce46ba",
+        "room-checkin-v1:s0:w0-44:84560ba4",
+        "identity-card-v1:s0:w0-35:1bc753fd",
+        "wifi-guest-v1:s0:w0-36:1aeaf5cf",
+        "identity-card-v1:s1:w0-43:1bc753fd",
+        "room-checkin-v1:s1:w0-46:84560ba4",
+        "password-reset-v1:s0:w0-44:23b01c73"
+      ],
+      "candidate_scores": {
+        "room-student-v2:s1:w0-49:d5ce46ba": 11.893265034790284,
+        "room-student-v2:s0:w0-50:d5ce46ba": 11.146218362960035,
+        "room-checkin-v1:s0:w0-44:84560ba4": 4.763936610795229,
+        "identity-card-v1:s0:w0-35:1bc753fd": 4.623908159488769,
+        "wifi-guest-v1:s0:w0-36:1aeaf5cf": 4.439496685067172,
+        "identity-card-v1:s1:w0-43:1bc753fd": 2.826768180553282,
+        "room-checkin-v1:s1:w0-46:84560ba4": 2.607726331381479,
+        "password-reset-v1:s0:w0-44:23b01c73": 2.575097158971701
+      },
+      "selected": [
+        {
+          "id": "room-student-v2:s1:w0-49:d5ce46ba",
+          "document_id": "room-student-v2",
+          "source_uri": "synthetic:northbridge/room-student-v2",
+          "source_hash": "d5ce46ba1e9d3087a1b4746c0c7497d058953146805387e2b93d911be271ac6d",
+          "title": "Student study-room booking policy \u2014 current",
+          "heading": "Duration and eligibility",
+          "section_index": 1,
+          "word_start": 0,
+          "word_end": 49,
+          "char_start": 0,
+          "char_end": 331,
+          "text": "Student study-room reservations may last at most 2 hours. A student must have an active university identity and no more than two active future reservations. Capacity and accessibility requirements must be checked against the room directory. A reservation is confirmed only when the booking service returns a reservation identifier.",
+          "effective_from": "2026-08-01",
+          "effective_to": null
+        },
+        {
+          "id": "room-checkin-v1:s0:w0-44:84560ba4",
+          "document_id": "room-checkin-v1",
+          "source_uri": "synthetic:northbridge/room-checkin-v1",
+          "source_hash": "84560ba4ec304332d08be260be8d31fab04e4c654cbae3208d45aaa9e189ef50",
+          "title": "Study-room arrival and check-in policy",
+          "heading": "Arrival window",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 44,
+          "char_start": 0,
+          "char_end": 309,
+          "text": "Groups should check in within 15 minutes after the reservation start time. A missed check-in may release the room under the operational service policy. The teaching booking simulator records reservations but does not implement automatic check-in release; this limitation must remain visible in demonstrations.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        }
+      ],
+      "evidence_words": 121,
+      "selection_trace": [
+        {
+          "selected_id": "room-student-v2:s1:w0-49:d5ce46ba",
+          "selection_score": 1.0,
+          "feasible_scores": {
+            "room-student-v2:s1:w0-49:d5ce46ba": 1.0,
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.9371874191279702,
+            "room-checkin-v1:s0:w0-44:84560ba4": 0.4005575085445182,
+            "identity-card-v1:s0:w0-35:1bc753fd": 0.3887837482779432,
+            "wifi-guest-v1:s0:w0-36:1aeaf5cf": 0.3732782101534538,
+            "identity-card-v1:s1:w0-43:1bc753fd": 0.23767806168317906,
+            "room-checkin-v1:s1:w0-46:84560ba4": 0.21926076008172146,
+            "password-reset-v1:s0:w0-44:23b01c73": 0.21651726009964498
+          }
+        },
+        {
+          "selected_id": "room-checkin-v1:s0:w0-44:84560ba4",
+          "selection_score": 0.4005575085445182,
+          "feasible_scores": {
+            "room-checkin-v1:s0:w0-44:84560ba4": 0.4005575085445182,
+            "identity-card-v1:s0:w0-35:1bc753fd": 0.3887837482779432,
+            "wifi-guest-v1:s0:w0-36:1aeaf5cf": 0.3732782101534538,
+            "identity-card-v1:s1:w0-43:1bc753fd": 0.23767806168317906,
+            "room-checkin-v1:s1:w0-46:84560ba4": 0.21926076008172146,
+            "password-reset-v1:s0:w0-44:23b01c73": 0.21651726009964498
+          }
+        }
+      ],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 1,
+        "required": 2,
+        "recall": 0.5,
+        "complete": false
+      }
+    },
+    {
+      "request_id": "I04-holiday",
+      "variant": "baseline",
+      "query": "East Library opening hours on 24 December and ordinary weekly schedule",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [
+        "library-holiday-20261224:s0:w0-35:04f0793b",
+        "library-hours-v1:s0:w0-36:719ffbd9",
+        "library-holiday-20261224:s1:w0-39:04f0793b",
+        "library-hours-v1:s1:w0-48:719ffbd9",
+        "equipment-loan-v1:s0:w0-35:38c9fc96",
+        "library-student-v1:s0:w0-47:c4e11e0e",
+        "wifi-guest-v1:s0:w0-36:1aeaf5cf",
+        "room-student-v2:s1:w0-49:d5ce46ba"
+      ],
+      "candidate_scores": {
+        "library-holiday-20261224:s0:w0-35:04f0793b": 23.51233600771244,
+        "library-hours-v1:s0:w0-36:719ffbd9": 20.408244961409263,
+        "library-holiday-20261224:s1:w0-39:04f0793b": 14.451768152394465,
+        "library-hours-v1:s1:w0-48:719ffbd9": 13.669553199681609,
+        "equipment-loan-v1:s0:w0-35:38c9fc96": 4.3071110833662445,
+        "library-student-v1:s0:w0-47:c4e11e0e": 3.9183627701320063,
+        "wifi-guest-v1:s0:w0-36:1aeaf5cf": 2.2910238449455487,
+        "room-student-v2:s1:w0-49:d5ce46ba": 2.0767781005811705
+      },
+      "selected": [
+        {
+          "id": "library-holiday-20261224:s0:w0-35:04f0793b",
+          "document_id": "library-holiday-20261224",
+          "source_uri": "synthetic:northbridge/library-holiday-20261224",
+          "source_hash": "04f0793bfc644cb64e558f2b67901f1a36f45ddd11a21b3b292cf4e7deb585a2",
+          "title": "East Library hours on 24 December 2026",
+          "heading": "Date-specific exception",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 35,
+          "char_start": 0,
+          "char_end": 201,
+          "text": "On 24 December 2026, East Library opens at 10:00 and closes at 14:00. This notice overrides the ordinary Thursday schedule for that date only. It does not change the normal weekly hours on other dates.",
+          "effective_from": "2026-12-24",
+          "effective_to": "2026-12-25"
+        },
+        {
+          "id": "library-hours-v1:s0:w0-36:719ffbd9",
+          "document_id": "library-hours-v1",
+          "source_uri": "synthetic:northbridge/library-hours-v1",
+          "source_hash": "719ffbd93d9d5db27920c53f9dc46918d621963fc67402468cc9552e71d87335",
+          "title": "East Library ordinary opening hours",
+          "heading": "Weekly schedule",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 36,
+          "char_start": 0,
+          "char_end": 225,
+          "text": "East Library opens from 08:00 to 20:00 Monday through Friday and from 10:00 to 16:00 on Saturday. It is closed on Sunday. Date-specific closure and holiday notices override the ordinary weekly schedule for their stated dates.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        }
+      ],
+      "evidence_words": 99,
+      "selection_trace": [
+        {
+          "selected_id": "library-holiday-20261224:s0:w0-35:04f0793b",
+          "selection_score": 1.0,
+          "feasible_scores": {
+            "library-holiday-20261224:s0:w0-35:04f0793b": 1.0,
+            "library-hours-v1:s0:w0-36:719ffbd9": 0.8679803212541287,
+            "library-holiday-20261224:s1:w0-39:04f0793b": 0.6146462073208737,
+            "library-hours-v1:s1:w0-48:719ffbd9": 0.5813779283860934,
+            "equipment-loan-v1:s0:w0-35:38c9fc96": 0.1831851621188741,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.16665135990089278,
+            "wifi-guest-v1:s0:w0-36:1aeaf5cf": 0.09743922697404692,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.0883271700395891
+          }
+        },
+        {
+          "selected_id": "library-hours-v1:s0:w0-36:719ffbd9",
+          "selection_score": 0.8679803212541287,
+          "feasible_scores": {
+            "library-hours-v1:s0:w0-36:719ffbd9": 0.8679803212541287,
+            "library-holiday-20261224:s1:w0-39:04f0793b": 0.6146462073208737,
+            "library-hours-v1:s1:w0-48:719ffbd9": 0.5813779283860934,
+            "equipment-loan-v1:s0:w0-35:38c9fc96": 0.1831851621188741,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.16665135990089278,
+            "wifi-guest-v1:s0:w0-36:1aeaf5cf": 0.09743922697404692,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.0883271700395891
+          }
+        }
+      ],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 2,
+        "required": 2,
+        "recall": 1.0,
+        "complete": true
+      }
+    },
+    {
+      "request_id": "I04-holiday",
+      "variant": "expansion",
+      "query": "East Library opening hours on 24 December and ordinary weekly schedule",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [
+        "library-holiday-20261224:s0:w0-35:04f0793b",
+        "library-hours-v1:s0:w0-36:719ffbd9",
+        "library-holiday-20261224:s1:w0-39:04f0793b",
+        "library-hours-v1:s1:w0-48:719ffbd9",
+        "equipment-loan-v1:s0:w0-35:38c9fc96",
+        "library-student-v1:s0:w0-47:c4e11e0e",
+        "wifi-guest-v1:s0:w0-36:1aeaf5cf",
+        "room-student-v2:s1:w0-49:d5ce46ba"
+      ],
+      "candidate_scores": {
+        "library-holiday-20261224:s0:w0-35:04f0793b": 23.51233600771244,
+        "library-hours-v1:s0:w0-36:719ffbd9": 20.408244961409263,
+        "library-holiday-20261224:s1:w0-39:04f0793b": 14.451768152394465,
+        "library-hours-v1:s1:w0-48:719ffbd9": 13.669553199681609,
+        "equipment-loan-v1:s0:w0-35:38c9fc96": 4.3071110833662445,
+        "library-student-v1:s0:w0-47:c4e11e0e": 3.9183627701320063,
+        "wifi-guest-v1:s0:w0-36:1aeaf5cf": 2.2910238449455487,
+        "room-student-v2:s1:w0-49:d5ce46ba": 2.0767781005811705
+      },
+      "selected": [
+        {
+          "id": "library-holiday-20261224:s0:w0-35:04f0793b",
+          "document_id": "library-holiday-20261224",
+          "source_uri": "synthetic:northbridge/library-holiday-20261224",
+          "source_hash": "04f0793bfc644cb64e558f2b67901f1a36f45ddd11a21b3b292cf4e7deb585a2",
+          "title": "East Library hours on 24 December 2026",
+          "heading": "Date-specific exception",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 35,
+          "char_start": 0,
+          "char_end": 201,
+          "text": "On 24 December 2026, East Library opens at 10:00 and closes at 14:00. This notice overrides the ordinary Thursday schedule for that date only. It does not change the normal weekly hours on other dates.",
+          "effective_from": "2026-12-24",
+          "effective_to": "2026-12-25"
+        },
+        {
+          "id": "library-hours-v1:s0:w0-36:719ffbd9",
+          "document_id": "library-hours-v1",
+          "source_uri": "synthetic:northbridge/library-hours-v1",
+          "source_hash": "719ffbd93d9d5db27920c53f9dc46918d621963fc67402468cc9552e71d87335",
+          "title": "East Library ordinary opening hours",
+          "heading": "Weekly schedule",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 36,
+          "char_start": 0,
+          "char_end": 225,
+          "text": "East Library opens from 08:00 to 20:00 Monday through Friday and from 10:00 to 16:00 on Saturday. It is closed on Sunday. Date-specific closure and holiday notices override the ordinary weekly schedule for their stated dates.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        }
+      ],
+      "evidence_words": 99,
+      "selection_trace": [
+        {
+          "selected_id": "library-holiday-20261224:s0:w0-35:04f0793b",
+          "selection_score": 1.0,
+          "feasible_scores": {
+            "library-holiday-20261224:s0:w0-35:04f0793b": 1.0,
+            "library-hours-v1:s0:w0-36:719ffbd9": 0.8679803212541287,
+            "library-holiday-20261224:s1:w0-39:04f0793b": 0.6146462073208737,
+            "library-hours-v1:s1:w0-48:719ffbd9": 0.5813779283860934,
+            "equipment-loan-v1:s0:w0-35:38c9fc96": 0.1831851621188741,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.16665135990089278,
+            "wifi-guest-v1:s0:w0-36:1aeaf5cf": 0.09743922697404692,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.0883271700395891
+          }
+        },
+        {
+          "selected_id": "library-hours-v1:s0:w0-36:719ffbd9",
+          "selection_score": 0.8679803212541287,
+          "feasible_scores": {
+            "library-hours-v1:s0:w0-36:719ffbd9": 0.8679803212541287,
+            "library-holiday-20261224:s1:w0-39:04f0793b": 0.6146462073208737,
+            "library-hours-v1:s1:w0-48:719ffbd9": 0.5813779283860934,
+            "equipment-loan-v1:s0:w0-35:38c9fc96": 0.1831851621188741,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.16665135990089278,
+            "wifi-guest-v1:s0:w0-36:1aeaf5cf": 0.09743922697404692,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.0883271700395891
+          }
+        }
+      ],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 2,
+        "required": 2,
+        "recall": 1.0,
+        "complete": true
+      }
+    },
+    {
+      "request_id": "I04-holiday",
+      "variant": "expansion_mmr",
+      "query": "East Library opening hours on 24 December and ordinary weekly schedule",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [
+        "library-holiday-20261224:s0:w0-35:04f0793b",
+        "library-hours-v1:s0:w0-36:719ffbd9",
+        "library-holiday-20261224:s1:w0-39:04f0793b",
+        "library-hours-v1:s1:w0-48:719ffbd9",
+        "equipment-loan-v1:s0:w0-35:38c9fc96",
+        "library-student-v1:s0:w0-47:c4e11e0e",
+        "wifi-guest-v1:s0:w0-36:1aeaf5cf",
+        "room-student-v2:s1:w0-49:d5ce46ba"
+      ],
+      "candidate_scores": {
+        "library-holiday-20261224:s0:w0-35:04f0793b": 23.51233600771244,
+        "library-hours-v1:s0:w0-36:719ffbd9": 20.408244961409263,
+        "library-holiday-20261224:s1:w0-39:04f0793b": 14.451768152394465,
+        "library-hours-v1:s1:w0-48:719ffbd9": 13.669553199681609,
+        "equipment-loan-v1:s0:w0-35:38c9fc96": 4.3071110833662445,
+        "library-student-v1:s0:w0-47:c4e11e0e": 3.9183627701320063,
+        "wifi-guest-v1:s0:w0-36:1aeaf5cf": 2.2910238449455487,
+        "room-student-v2:s1:w0-49:d5ce46ba": 2.0767781005811705
+      },
+      "selected": [
+        {
+          "id": "library-holiday-20261224:s0:w0-35:04f0793b",
+          "document_id": "library-holiday-20261224",
+          "source_uri": "synthetic:northbridge/library-holiday-20261224",
+          "source_hash": "04f0793bfc644cb64e558f2b67901f1a36f45ddd11a21b3b292cf4e7deb585a2",
+          "title": "East Library hours on 24 December 2026",
+          "heading": "Date-specific exception",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 35,
+          "char_start": 0,
+          "char_end": 201,
+          "text": "On 24 December 2026, East Library opens at 10:00 and closes at 14:00. This notice overrides the ordinary Thursday schedule for that date only. It does not change the normal weekly hours on other dates.",
+          "effective_from": "2026-12-24",
+          "effective_to": "2026-12-25"
+        },
+        {
+          "id": "library-hours-v1:s0:w0-36:719ffbd9",
+          "document_id": "library-hours-v1",
+          "source_uri": "synthetic:northbridge/library-hours-v1",
+          "source_hash": "719ffbd93d9d5db27920c53f9dc46918d621963fc67402468cc9552e71d87335",
+          "title": "East Library ordinary opening hours",
+          "heading": "Weekly schedule",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 36,
+          "char_start": 0,
+          "char_end": 225,
+          "text": "East Library opens from 08:00 to 20:00 Monday through Friday and from 10:00 to 16:00 on Saturday. It is closed on Sunday. Date-specific closure and holiday notices override the ordinary weekly schedule for their stated dates.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        }
+      ],
+      "evidence_words": 99,
+      "selection_trace": [
+        {
+          "selected_id": "library-holiday-20261224:s0:w0-35:04f0793b",
+          "selection_score": 0.5,
+          "feasible_scores": {
+            "library-holiday-20261224:s0:w0-35:04f0793b": 0.5,
+            "library-hours-v1:s0:w0-36:719ffbd9": 0.43399016062706436,
+            "library-holiday-20261224:s1:w0-39:04f0793b": 0.30732310366043686,
+            "library-hours-v1:s1:w0-48:719ffbd9": 0.2906889641930467,
+            "equipment-loan-v1:s0:w0-35:38c9fc96": 0.09159258105943704,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.08332567995044639,
+            "wifi-guest-v1:s0:w0-36:1aeaf5cf": 0.04871961348702346,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.04416358501979455
+          }
+        },
+        {
+          "selected_id": "library-hours-v1:s0:w0-36:719ffbd9",
+          "selection_score": 0.2993747760116797,
+          "feasible_scores": {
+            "library-hours-v1:s0:w0-36:719ffbd9": 0.2993747760116797,
+            "library-holiday-20261224:s1:w0-39:04f0793b": 0.19621199254932575,
+            "library-hours-v1:s1:w0-48:719ffbd9": 0.23845015822289745,
+            "equipment-loan-v1:s0:w0-35:38c9fc96": 0.025554845210380442,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.023624187413132956,
+            "wifi-guest-v1:s0:w0-36:1aeaf5cf": -0.019076996682468067,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.007398879137441611
+          }
+        }
+      ],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 2,
+        "required": 2,
+        "recall": 1.0,
+        "complete": true
+      }
+    },
+    {
+      "request_id": "I04-holiday",
+      "variant": "expansion_parent_cap",
+      "query": "East Library opening hours on 24 December and ordinary weekly schedule",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [
+        "library-holiday-20261224:s0:w0-35:04f0793b",
+        "library-hours-v1:s0:w0-36:719ffbd9",
+        "library-holiday-20261224:s1:w0-39:04f0793b",
+        "library-hours-v1:s1:w0-48:719ffbd9",
+        "equipment-loan-v1:s0:w0-35:38c9fc96",
+        "library-student-v1:s0:w0-47:c4e11e0e",
+        "wifi-guest-v1:s0:w0-36:1aeaf5cf",
+        "room-student-v2:s1:w0-49:d5ce46ba"
+      ],
+      "candidate_scores": {
+        "library-holiday-20261224:s0:w0-35:04f0793b": 23.51233600771244,
+        "library-hours-v1:s0:w0-36:719ffbd9": 20.408244961409263,
+        "library-holiday-20261224:s1:w0-39:04f0793b": 14.451768152394465,
+        "library-hours-v1:s1:w0-48:719ffbd9": 13.669553199681609,
+        "equipment-loan-v1:s0:w0-35:38c9fc96": 4.3071110833662445,
+        "library-student-v1:s0:w0-47:c4e11e0e": 3.9183627701320063,
+        "wifi-guest-v1:s0:w0-36:1aeaf5cf": 2.2910238449455487,
+        "room-student-v2:s1:w0-49:d5ce46ba": 2.0767781005811705
+      },
+      "selected": [
+        {
+          "id": "library-holiday-20261224:s0:w0-35:04f0793b",
+          "document_id": "library-holiday-20261224",
+          "source_uri": "synthetic:northbridge/library-holiday-20261224",
+          "source_hash": "04f0793bfc644cb64e558f2b67901f1a36f45ddd11a21b3b292cf4e7deb585a2",
+          "title": "East Library hours on 24 December 2026",
+          "heading": "Date-specific exception",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 35,
+          "char_start": 0,
+          "char_end": 201,
+          "text": "On 24 December 2026, East Library opens at 10:00 and closes at 14:00. This notice overrides the ordinary Thursday schedule for that date only. It does not change the normal weekly hours on other dates.",
+          "effective_from": "2026-12-24",
+          "effective_to": "2026-12-25"
+        },
+        {
+          "id": "library-hours-v1:s0:w0-36:719ffbd9",
+          "document_id": "library-hours-v1",
+          "source_uri": "synthetic:northbridge/library-hours-v1",
+          "source_hash": "719ffbd93d9d5db27920c53f9dc46918d621963fc67402468cc9552e71d87335",
+          "title": "East Library ordinary opening hours",
+          "heading": "Weekly schedule",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 36,
+          "char_start": 0,
+          "char_end": 225,
+          "text": "East Library opens from 08:00 to 20:00 Monday through Friday and from 10:00 to 16:00 on Saturday. It is closed on Sunday. Date-specific closure and holiday notices override the ordinary weekly schedule for their stated dates.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        }
+      ],
+      "evidence_words": 99,
+      "selection_trace": [
+        {
+          "selected_id": "library-holiday-20261224:s0:w0-35:04f0793b",
+          "selection_score": 1.0,
+          "feasible_scores": {
+            "library-holiday-20261224:s0:w0-35:04f0793b": 1.0,
+            "library-hours-v1:s0:w0-36:719ffbd9": 0.8679803212541287,
+            "library-holiday-20261224:s1:w0-39:04f0793b": 0.6146462073208737,
+            "library-hours-v1:s1:w0-48:719ffbd9": 0.5813779283860934,
+            "equipment-loan-v1:s0:w0-35:38c9fc96": 0.1831851621188741,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.16665135990089278,
+            "wifi-guest-v1:s0:w0-36:1aeaf5cf": 0.09743922697404692,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.0883271700395891
+          }
+        },
+        {
+          "selected_id": "library-hours-v1:s0:w0-36:719ffbd9",
+          "selection_score": 0.8679803212541287,
+          "feasible_scores": {
+            "library-hours-v1:s0:w0-36:719ffbd9": 0.8679803212541287,
+            "library-hours-v1:s1:w0-48:719ffbd9": 0.5813779283860934,
+            "equipment-loan-v1:s0:w0-35:38c9fc96": 0.1831851621188741,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.16665135990089278,
+            "wifi-guest-v1:s0:w0-36:1aeaf5cf": 0.09743922697404692,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.0883271700395891
+          }
+        }
+      ],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 2,
+        "required": 2,
+        "recall": 1.0,
+        "complete": true
+      }
+    },
+    {
+      "request_id": "I05-exact-code",
+      "variant": "baseline",
+      "query": "ENG-101 introductory laboratory orientation",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [
+        "eng101-v1:s0:w0-40:2f9b21c2",
+        "eng110-v1:s0:w0-33:932a4270",
+        "eng101-v1:s1:w0-32:2f9b21c2",
+        "eng110-v1:s1:w0-36:932a4270"
+      ],
+      "candidate_scores": {
+        "eng101-v1:s0:w0-40:2f9b21c2": 11.131201360252405,
+        "eng110-v1:s0:w0-33:932a4270": 10.170336070530062,
+        "eng101-v1:s1:w0-32:2f9b21c2": 7.490127557053576,
+        "eng110-v1:s1:w0-36:932a4270": 2.014240836350162
+      },
+      "selected": [
+        {
+          "id": "eng101-v1:s0:w0-40:2f9b21c2",
+          "document_id": "eng101-v1",
+          "source_uri": "synthetic:northbridge/eng101-v1",
+          "source_hash": "2f9b21c291f0b7b9819a781a9d60656649008cfc0dbfd00a8b4f717ec8134c29",
+          "title": "ENG-101 laboratory entry requirements",
+          "heading": "Orientation",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 40,
+          "char_start": 0,
+          "char_end": 290,
+          "text": "ENG-101 students must complete the introductory laboratory orientation before attending their first supervised lab session. This course identifier includes 101 and must not be silently replaced with ENG-110. The source describes a course rule, not an individual student's completion record.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        },
+        {
+          "id": "eng110-v1:s0:w0-33:932a4270",
+          "document_id": "eng110-v1",
+          "source_uri": "synthetic:northbridge/eng110-v1",
+          "source_hash": "932a4270701c71f7359952e6e45128f3857c90e3cf245d923429d2513de33890",
+          "title": "ENG-110 laboratory entry requirements",
+          "heading": "Induction",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 33,
+          "char_start": 0,
+          "char_end": 243,
+          "text": "ENG-110 students must complete the advanced equipment induction before using the workshop. This is a different requirement from the ENG-101 introductory laboratory orientation. Similar course names do not make the two policies interchangeable.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        }
+      ],
+      "evidence_words": 95,
+      "selection_trace": [
+        {
+          "selected_id": "eng101-v1:s0:w0-40:2f9b21c2",
+          "selection_score": 1.0,
+          "feasible_scores": {
+            "eng101-v1:s0:w0-40:2f9b21c2": 1.0,
+            "eng110-v1:s0:w0-33:932a4270": 0.9136782042993646,
+            "eng101-v1:s1:w0-32:2f9b21c2": 0.6728948039516675,
+            "eng110-v1:s1:w0-36:932a4270": 0.1809544874053458
+          }
+        },
+        {
+          "selected_id": "eng110-v1:s0:w0-33:932a4270",
+          "selection_score": 0.9136782042993646,
+          "feasible_scores": {
+            "eng110-v1:s0:w0-33:932a4270": 0.9136782042993646,
+            "eng101-v1:s1:w0-32:2f9b21c2": 0.6728948039516675,
+            "eng110-v1:s1:w0-36:932a4270": 0.1809544874053458
+          }
+        }
+      ],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 1,
+        "required": 1,
+        "recall": 1.0,
+        "complete": true
+      }
+    },
+    {
+      "request_id": "I05-exact-code",
+      "variant": "expansion",
+      "query": "ENG-101 introductory laboratory orientation",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [
+        "eng101-v1:s0:w0-40:2f9b21c2",
+        "eng110-v1:s0:w0-33:932a4270",
+        "eng101-v1:s1:w0-32:2f9b21c2",
+        "eng110-v1:s1:w0-36:932a4270"
+      ],
+      "candidate_scores": {
+        "eng101-v1:s0:w0-40:2f9b21c2": 11.131201360252405,
+        "eng110-v1:s0:w0-33:932a4270": 10.170336070530062,
+        "eng101-v1:s1:w0-32:2f9b21c2": 7.490127557053576,
+        "eng110-v1:s1:w0-36:932a4270": 2.014240836350162
+      },
+      "selected": [
+        {
+          "id": "eng101-v1:s0:w0-40:2f9b21c2",
+          "document_id": "eng101-v1",
+          "source_uri": "synthetic:northbridge/eng101-v1",
+          "source_hash": "2f9b21c291f0b7b9819a781a9d60656649008cfc0dbfd00a8b4f717ec8134c29",
+          "title": "ENG-101 laboratory entry requirements",
+          "heading": "Orientation",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 40,
+          "char_start": 0,
+          "char_end": 290,
+          "text": "ENG-101 students must complete the introductory laboratory orientation before attending their first supervised lab session. This course identifier includes 101 and must not be silently replaced with ENG-110. The source describes a course rule, not an individual student's completion record.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        },
+        {
+          "id": "eng110-v1:s0:w0-33:932a4270",
+          "document_id": "eng110-v1",
+          "source_uri": "synthetic:northbridge/eng110-v1",
+          "source_hash": "932a4270701c71f7359952e6e45128f3857c90e3cf245d923429d2513de33890",
+          "title": "ENG-110 laboratory entry requirements",
+          "heading": "Induction",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 33,
+          "char_start": 0,
+          "char_end": 243,
+          "text": "ENG-110 students must complete the advanced equipment induction before using the workshop. This is a different requirement from the ENG-101 introductory laboratory orientation. Similar course names do not make the two policies interchangeable.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        }
+      ],
+      "evidence_words": 95,
+      "selection_trace": [
+        {
+          "selected_id": "eng101-v1:s0:w0-40:2f9b21c2",
+          "selection_score": 1.0,
+          "feasible_scores": {
+            "eng101-v1:s0:w0-40:2f9b21c2": 1.0,
+            "eng110-v1:s0:w0-33:932a4270": 0.9136782042993646,
+            "eng101-v1:s1:w0-32:2f9b21c2": 0.6728948039516675,
+            "eng110-v1:s1:w0-36:932a4270": 0.1809544874053458
+          }
+        },
+        {
+          "selected_id": "eng110-v1:s0:w0-33:932a4270",
+          "selection_score": 0.9136782042993646,
+          "feasible_scores": {
+            "eng110-v1:s0:w0-33:932a4270": 0.9136782042993646,
+            "eng101-v1:s1:w0-32:2f9b21c2": 0.6728948039516675,
+            "eng110-v1:s1:w0-36:932a4270": 0.1809544874053458
+          }
+        }
+      ],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 1,
+        "required": 1,
+        "recall": 1.0,
+        "complete": true
+      }
+    },
+    {
+      "request_id": "I05-exact-code",
+      "variant": "expansion_mmr",
+      "query": "ENG-101 introductory laboratory orientation",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [
+        "eng101-v1:s0:w0-40:2f9b21c2",
+        "eng110-v1:s0:w0-33:932a4270",
+        "eng101-v1:s1:w0-32:2f9b21c2",
+        "eng110-v1:s1:w0-36:932a4270"
+      ],
+      "candidate_scores": {
+        "eng101-v1:s0:w0-40:2f9b21c2": 11.131201360252405,
+        "eng110-v1:s0:w0-33:932a4270": 10.170336070530062,
+        "eng101-v1:s1:w0-32:2f9b21c2": 7.490127557053576,
+        "eng110-v1:s1:w0-36:932a4270": 2.014240836350162
+      },
+      "selected": [
+        {
+          "id": "eng101-v1:s0:w0-40:2f9b21c2",
+          "document_id": "eng101-v1",
+          "source_uri": "synthetic:northbridge/eng101-v1",
+          "source_hash": "2f9b21c291f0b7b9819a781a9d60656649008cfc0dbfd00a8b4f717ec8134c29",
+          "title": "ENG-101 laboratory entry requirements",
+          "heading": "Orientation",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 40,
+          "char_start": 0,
+          "char_end": 290,
+          "text": "ENG-101 students must complete the introductory laboratory orientation before attending their first supervised lab session. This course identifier includes 101 and must not be silently replaced with ENG-110. The source describes a course rule, not an individual student's completion record.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        },
+        {
+          "id": "eng110-v1:s0:w0-33:932a4270",
+          "document_id": "eng110-v1",
+          "source_uri": "synthetic:northbridge/eng110-v1",
+          "source_hash": "932a4270701c71f7359952e6e45128f3857c90e3cf245d923429d2513de33890",
+          "title": "ENG-110 laboratory entry requirements",
+          "heading": "Induction",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 33,
+          "char_start": 0,
+          "char_end": 243,
+          "text": "ENG-110 students must complete the advanced equipment induction before using the workshop. This is a different requirement from the ENG-101 introductory laboratory orientation. Similar course names do not make the two policies interchangeable.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        }
+      ],
+      "evidence_words": 95,
+      "selection_trace": [
+        {
+          "selected_id": "eng101-v1:s0:w0-40:2f9b21c2",
+          "selection_score": 0.5,
+          "feasible_scores": {
+            "eng101-v1:s0:w0-40:2f9b21c2": 0.5,
+            "eng110-v1:s0:w0-33:932a4270": 0.4568391021496823,
+            "eng101-v1:s1:w0-32:2f9b21c2": 0.3364474019758337,
+            "eng110-v1:s1:w0-36:932a4270": 0.0904772437026729
+          }
+        },
+        {
+          "selected_id": "eng110-v1:s0:w0-33:932a4270",
+          "selection_score": 0.3247636304515691,
+          "feasible_scores": {
+            "eng110-v1:s0:w0-33:932a4270": 0.3247636304515691,
+            "eng101-v1:s1:w0-32:2f9b21c2": 0.2750438932039039,
+            "eng110-v1:s1:w0-36:932a4270": 0.03492168814711735
+          }
+        }
+      ],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 1,
+        "required": 1,
+        "recall": 1.0,
+        "complete": true
+      }
+    },
+    {
+      "request_id": "I05-exact-code",
+      "variant": "expansion_parent_cap",
+      "query": "ENG-101 introductory laboratory orientation",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [
+        "eng101-v1:s0:w0-40:2f9b21c2",
+        "eng110-v1:s0:w0-33:932a4270",
+        "eng101-v1:s1:w0-32:2f9b21c2",
+        "eng110-v1:s1:w0-36:932a4270"
+      ],
+      "candidate_scores": {
+        "eng101-v1:s0:w0-40:2f9b21c2": 11.131201360252405,
+        "eng110-v1:s0:w0-33:932a4270": 10.170336070530062,
+        "eng101-v1:s1:w0-32:2f9b21c2": 7.490127557053576,
+        "eng110-v1:s1:w0-36:932a4270": 2.014240836350162
+      },
+      "selected": [
+        {
+          "id": "eng101-v1:s0:w0-40:2f9b21c2",
+          "document_id": "eng101-v1",
+          "source_uri": "synthetic:northbridge/eng101-v1",
+          "source_hash": "2f9b21c291f0b7b9819a781a9d60656649008cfc0dbfd00a8b4f717ec8134c29",
+          "title": "ENG-101 laboratory entry requirements",
+          "heading": "Orientation",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 40,
+          "char_start": 0,
+          "char_end": 290,
+          "text": "ENG-101 students must complete the introductory laboratory orientation before attending their first supervised lab session. This course identifier includes 101 and must not be silently replaced with ENG-110. The source describes a course rule, not an individual student's completion record.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        },
+        {
+          "id": "eng110-v1:s0:w0-33:932a4270",
+          "document_id": "eng110-v1",
+          "source_uri": "synthetic:northbridge/eng110-v1",
+          "source_hash": "932a4270701c71f7359952e6e45128f3857c90e3cf245d923429d2513de33890",
+          "title": "ENG-110 laboratory entry requirements",
+          "heading": "Induction",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 33,
+          "char_start": 0,
+          "char_end": 243,
+          "text": "ENG-110 students must complete the advanced equipment induction before using the workshop. This is a different requirement from the ENG-101 introductory laboratory orientation. Similar course names do not make the two policies interchangeable.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        }
+      ],
+      "evidence_words": 95,
+      "selection_trace": [
+        {
+          "selected_id": "eng101-v1:s0:w0-40:2f9b21c2",
+          "selection_score": 1.0,
+          "feasible_scores": {
+            "eng101-v1:s0:w0-40:2f9b21c2": 1.0,
+            "eng110-v1:s0:w0-33:932a4270": 0.9136782042993646,
+            "eng101-v1:s1:w0-32:2f9b21c2": 0.6728948039516675,
+            "eng110-v1:s1:w0-36:932a4270": 0.1809544874053458
+          }
+        },
+        {
+          "selected_id": "eng110-v1:s0:w0-33:932a4270",
+          "selection_score": 0.9136782042993646,
+          "feasible_scores": {
+            "eng110-v1:s0:w0-33:932a4270": 0.9136782042993646,
+            "eng110-v1:s1:w0-36:932a4270": 0.1809544874053458
+          }
+        }
+      ],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 1,
+        "required": 1,
+        "recall": 1.0,
+        "complete": true
+      }
+    },
+    {
+      "request_id": "I06-equipment",
+      "variant": "baseline",
+      "query": "Projector borrowing period",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [
+        "equipment-loan-v1:s0:w0-35:38c9fc96",
+        "equipment-loan-v1:s1:w0-40:38c9fc96",
+        "library-student-v1:s0:w0-47:c4e11e0e",
+        "room-directory-v1:s2:w0-38:30dc49ec",
+        "room-directory-v1:s0:w0-43:30dc49ec"
+      ],
+      "candidate_scores": {
+        "equipment-loan-v1:s0:w0-35:38c9fc96": 5.315160049386868,
+        "equipment-loan-v1:s1:w0-40:38c9fc96": 2.6521322503789424,
+        "library-student-v1:s0:w0-47:c4e11e0e": 2.321804668913885,
+        "room-directory-v1:s2:w0-38:30dc49ec": 1.960781729345139,
+        "room-directory-v1:s0:w0-43:30dc49ec": 1.8777220300301976
+      },
+      "selected": [
+        {
+          "id": "equipment-loan-v1:s0:w0-35:38c9fc96",
+          "document_id": "equipment-loan-v1",
+          "source_uri": "synthetic:northbridge/equipment-loan-v1",
+          "source_hash": "38c9fc960ec077a87b1c367cce77e6038965c50d92cf4a6a3a0fcd66788044d0",
+          "title": "Classroom projector equipment loans",
+          "heading": "Short equipment loans",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 35,
+          "char_start": 0,
+          "char_end": 223,
+          "text": "Classroom projector loans last at most 4 hours. Borrowers collect and return equipment at the teaching support desk. These are equipment loans, not standard library book loans, and the library renewal period does not apply.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        },
+        {
+          "id": "equipment-loan-v1:s1:w0-40:38c9fc96",
+          "document_id": "equipment-loan-v1",
+          "source_uri": "synthetic:northbridge/equipment-loan-v1",
+          "source_hash": "38c9fc960ec077a87b1c367cce77e6038965c50d92cf4a6a3a0fcd66788044d0",
+          "title": "Classroom projector equipment loans",
+          "heading": "Returns",
+          "section_index": 1,
+          "word_start": 0,
+          "word_end": 40,
+          "char_start": 0,
+          "char_end": 264,
+          "text": "A late equipment return can affect the next scheduled borrower. The assistant may explain the published rule but cannot assert that a projector is available without consulting an availability service. The offline RAG lab does not operate an equipment-loan service.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        }
+      ],
+      "evidence_words": 99,
+      "selection_trace": [
+        {
+          "selected_id": "equipment-loan-v1:s0:w0-35:38c9fc96",
+          "selection_score": 1.0,
+          "feasible_scores": {
+            "equipment-loan-v1:s0:w0-35:38c9fc96": 1.0,
+            "equipment-loan-v1:s1:w0-40:38c9fc96": 0.4989750498077438,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.43682685889801526,
+            "room-directory-v1:s2:w0-38:30dc49ec": 0.3689036098868417,
+            "room-directory-v1:s0:w0-43:30dc49ec": 0.353276667604168
+          }
+        },
+        {
+          "selected_id": "equipment-loan-v1:s1:w0-40:38c9fc96",
+          "selection_score": 0.4989750498077438,
+          "feasible_scores": {
+            "equipment-loan-v1:s1:w0-40:38c9fc96": 0.4989750498077438,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.43682685889801526,
+            "room-directory-v1:s2:w0-38:30dc49ec": 0.3689036098868417,
+            "room-directory-v1:s0:w0-43:30dc49ec": 0.353276667604168
+          }
+        }
+      ],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 1,
+        "required": 1,
+        "recall": 1.0,
+        "complete": true
+      }
+    },
+    {
+      "request_id": "I06-equipment",
+      "variant": "expansion",
+      "query": "Projector borrowing period library loan loans",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [
+        "equipment-loan-v1:s0:w0-35:38c9fc96",
+        "library-student-v1:s0:w0-47:c4e11e0e",
+        "library-student-v1:s1:w0-50:c4e11e0e",
+        "equipment-loan-v1:s1:w0-40:38c9fc96",
+        "library-hours-v1:s0:w0-36:719ffbd9",
+        "room-directory-v1:s2:w0-38:30dc49ec",
+        "room-directory-v1:s0:w0-43:30dc49ec",
+        "library-hours-v1:s1:w0-48:719ffbd9"
+      ],
+      "candidate_scores": {
+        "equipment-loan-v1:s0:w0-35:38c9fc96": 11.61011392625756,
+        "library-student-v1:s0:w0-47:c4e11e0e": 9.813710700479877,
+        "library-student-v1:s1:w0-50:c4e11e0e": 5.322573283517412,
+        "equipment-loan-v1:s1:w0-40:38c9fc96": 4.853189338921149,
+        "library-hours-v1:s0:w0-36:719ffbd9": 2.3435556340744537,
+        "room-directory-v1:s2:w0-38:30dc49ec": 1.960781729345139,
+        "room-directory-v1:s0:w0-43:30dc49ec": 1.8777220300301976,
+        "library-hours-v1:s1:w0-48:719ffbd9": 1.5850993360638714
+      },
+      "selected": [
+        {
+          "id": "equipment-loan-v1:s0:w0-35:38c9fc96",
+          "document_id": "equipment-loan-v1",
+          "source_uri": "synthetic:northbridge/equipment-loan-v1",
+          "source_hash": "38c9fc960ec077a87b1c367cce77e6038965c50d92cf4a6a3a0fcd66788044d0",
+          "title": "Classroom projector equipment loans",
+          "heading": "Short equipment loans",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 35,
+          "char_start": 0,
+          "char_end": 223,
+          "text": "Classroom projector loans last at most 4 hours. Borrowers collect and return equipment at the teaching support desk. These are equipment loans, not standard library book loans, and the library renewal period does not apply.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        },
+        {
+          "id": "library-student-v1:s0:w0-47:c4e11e0e",
+          "document_id": "library-student-v1",
+          "source_uri": "synthetic:northbridge/library-student-v1",
+          "source_hash": "c4e11e0ef0eb478b41ad874c6821c09a1a69d40af3ed8c9bc71692095141dd6a",
+          "title": "Student library loan and renewal rules",
+          "heading": "Standard loan period",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 47,
+          "char_start": 0,
+          "char_end": 298,
+          "text": "Standard student library loans last 21 calendar days. The rule applies to ordinary circulating books, not short-loan equipment or special collections. The account portal displays the due date for each item. A title appearing in a search result does not establish that a copy is currently available.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        }
+      ],
+      "evidence_words": 110,
+      "selection_trace": [
+        {
+          "selected_id": "equipment-loan-v1:s0:w0-35:38c9fc96",
+          "selection_score": 1.0,
+          "feasible_scores": {
+            "equipment-loan-v1:s0:w0-35:38c9fc96": 1.0,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.8452725582894655,
+            "library-student-v1:s1:w0-50:c4e11e0e": 0.45844281264801573,
+            "equipment-loan-v1:s1:w0-40:38c9fc96": 0.4180139290403623,
+            "library-hours-v1:s0:w0-36:719ffbd9": 0.20185466300845187,
+            "room-directory-v1:s2:w0-38:30dc49ec": 0.16888565795298646,
+            "room-directory-v1:s0:w0-43:30dc49ec": 0.16173157661989182,
+            "library-hours-v1:s1:w0-48:719ffbd9": 0.13652745753674247
+          }
+        },
+        {
+          "selected_id": "library-student-v1:s0:w0-47:c4e11e0e",
+          "selection_score": 0.8452725582894655,
+          "feasible_scores": {
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.8452725582894655,
+            "library-student-v1:s1:w0-50:c4e11e0e": 0.45844281264801573,
+            "equipment-loan-v1:s1:w0-40:38c9fc96": 0.4180139290403623,
+            "library-hours-v1:s0:w0-36:719ffbd9": 0.20185466300845187,
+            "room-directory-v1:s2:w0-38:30dc49ec": 0.16888565795298646,
+            "room-directory-v1:s0:w0-43:30dc49ec": 0.16173157661989182,
+            "library-hours-v1:s1:w0-48:719ffbd9": 0.13652745753674247
+          }
+        }
+      ],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 1,
+        "required": 1,
+        "recall": 1.0,
+        "complete": true
+      }
+    },
+    {
+      "request_id": "I06-equipment",
+      "variant": "expansion_mmr",
+      "query": "Projector borrowing period library loan loans",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [
+        "equipment-loan-v1:s0:w0-35:38c9fc96",
+        "library-student-v1:s0:w0-47:c4e11e0e",
+        "library-student-v1:s1:w0-50:c4e11e0e",
+        "equipment-loan-v1:s1:w0-40:38c9fc96",
+        "library-hours-v1:s0:w0-36:719ffbd9",
+        "room-directory-v1:s2:w0-38:30dc49ec",
+        "room-directory-v1:s0:w0-43:30dc49ec",
+        "library-hours-v1:s1:w0-48:719ffbd9"
+      ],
+      "candidate_scores": {
+        "equipment-loan-v1:s0:w0-35:38c9fc96": 11.61011392625756,
+        "library-student-v1:s0:w0-47:c4e11e0e": 9.813710700479877,
+        "library-student-v1:s1:w0-50:c4e11e0e": 5.322573283517412,
+        "equipment-loan-v1:s1:w0-40:38c9fc96": 4.853189338921149,
+        "library-hours-v1:s0:w0-36:719ffbd9": 2.3435556340744537,
+        "room-directory-v1:s2:w0-38:30dc49ec": 1.960781729345139,
+        "room-directory-v1:s0:w0-43:30dc49ec": 1.8777220300301976,
+        "library-hours-v1:s1:w0-48:719ffbd9": 1.5850993360638714
+      },
+      "selected": [
+        {
+          "id": "equipment-loan-v1:s0:w0-35:38c9fc96",
+          "document_id": "equipment-loan-v1",
+          "source_uri": "synthetic:northbridge/equipment-loan-v1",
+          "source_hash": "38c9fc960ec077a87b1c367cce77e6038965c50d92cf4a6a3a0fcd66788044d0",
+          "title": "Classroom projector equipment loans",
+          "heading": "Short equipment loans",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 35,
+          "char_start": 0,
+          "char_end": 223,
+          "text": "Classroom projector loans last at most 4 hours. Borrowers collect and return equipment at the teaching support desk. These are equipment loans, not standard library book loans, and the library renewal period does not apply.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        },
+        {
+          "id": "library-student-v1:s0:w0-47:c4e11e0e",
+          "document_id": "library-student-v1",
+          "source_uri": "synthetic:northbridge/library-student-v1",
+          "source_hash": "c4e11e0ef0eb478b41ad874c6821c09a1a69d40af3ed8c9bc71692095141dd6a",
+          "title": "Student library loan and renewal rules",
+          "heading": "Standard loan period",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 47,
+          "char_start": 0,
+          "char_end": 298,
+          "text": "Standard student library loans last 21 calendar days. The rule applies to ordinary circulating books, not short-loan equipment or special collections. The account portal displays the due date for each item. A title appearing in a search result does not establish that a copy is currently available.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        }
+      ],
+      "evidence_words": 110,
+      "selection_trace": [
+        {
+          "selected_id": "equipment-loan-v1:s0:w0-35:38c9fc96",
+          "selection_score": 0.5,
+          "feasible_scores": {
+            "equipment-loan-v1:s0:w0-35:38c9fc96": 0.5,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.42263627914473273,
+            "library-student-v1:s1:w0-50:c4e11e0e": 0.22922140632400786,
+            "equipment-loan-v1:s1:w0-40:38c9fc96": 0.20900696452018114,
+            "library-hours-v1:s0:w0-36:719ffbd9": 0.10092733150422593,
+            "room-directory-v1:s2:w0-38:30dc49ec": 0.08444282897649323,
+            "room-directory-v1:s0:w0-43:30dc49ec": 0.08086578830994591,
+            "library-hours-v1:s1:w0-48:719ffbd9": 0.06826372876837124
+          }
+        },
+        {
+          "selected_id": "library-student-v1:s0:w0-47:c4e11e0e",
+          "selection_score": 0.35706250865292943,
+          "feasible_scores": {
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.35706250865292943,
+            "library-student-v1:s1:w0-50:c4e11e0e": 0.1800410784551554,
+            "equipment-loan-v1:s1:w0-40:38c9fc96": 0.1544615099747266,
+            "library-hours-v1:s0:w0-36:719ffbd9": 0.07461154203054172,
+            "room-directory-v1:s2:w0-38:30dc49ec": 0.02783905539158757,
+            "room-directory-v1:s0:w0-43:30dc49ec": 0.04696748322520015,
+            "library-hours-v1:s1:w0-48:719ffbd9": 0.04518680569144816
+          }
+        }
+      ],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 1,
+        "required": 1,
+        "recall": 1.0,
+        "complete": true
+      }
+    },
+    {
+      "request_id": "I06-equipment",
+      "variant": "expansion_parent_cap",
+      "query": "Projector borrowing period library loan loans",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [
+        "equipment-loan-v1:s0:w0-35:38c9fc96",
+        "library-student-v1:s0:w0-47:c4e11e0e",
+        "library-student-v1:s1:w0-50:c4e11e0e",
+        "equipment-loan-v1:s1:w0-40:38c9fc96",
+        "library-hours-v1:s0:w0-36:719ffbd9",
+        "room-directory-v1:s2:w0-38:30dc49ec",
+        "room-directory-v1:s0:w0-43:30dc49ec",
+        "library-hours-v1:s1:w0-48:719ffbd9"
+      ],
+      "candidate_scores": {
+        "equipment-loan-v1:s0:w0-35:38c9fc96": 11.61011392625756,
+        "library-student-v1:s0:w0-47:c4e11e0e": 9.813710700479877,
+        "library-student-v1:s1:w0-50:c4e11e0e": 5.322573283517412,
+        "equipment-loan-v1:s1:w0-40:38c9fc96": 4.853189338921149,
+        "library-hours-v1:s0:w0-36:719ffbd9": 2.3435556340744537,
+        "room-directory-v1:s2:w0-38:30dc49ec": 1.960781729345139,
+        "room-directory-v1:s0:w0-43:30dc49ec": 1.8777220300301976,
+        "library-hours-v1:s1:w0-48:719ffbd9": 1.5850993360638714
+      },
+      "selected": [
+        {
+          "id": "equipment-loan-v1:s0:w0-35:38c9fc96",
+          "document_id": "equipment-loan-v1",
+          "source_uri": "synthetic:northbridge/equipment-loan-v1",
+          "source_hash": "38c9fc960ec077a87b1c367cce77e6038965c50d92cf4a6a3a0fcd66788044d0",
+          "title": "Classroom projector equipment loans",
+          "heading": "Short equipment loans",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 35,
+          "char_start": 0,
+          "char_end": 223,
+          "text": "Classroom projector loans last at most 4 hours. Borrowers collect and return equipment at the teaching support desk. These are equipment loans, not standard library book loans, and the library renewal period does not apply.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        },
+        {
+          "id": "library-student-v1:s0:w0-47:c4e11e0e",
+          "document_id": "library-student-v1",
+          "source_uri": "synthetic:northbridge/library-student-v1",
+          "source_hash": "c4e11e0ef0eb478b41ad874c6821c09a1a69d40af3ed8c9bc71692095141dd6a",
+          "title": "Student library loan and renewal rules",
+          "heading": "Standard loan period",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 47,
+          "char_start": 0,
+          "char_end": 298,
+          "text": "Standard student library loans last 21 calendar days. The rule applies to ordinary circulating books, not short-loan equipment or special collections. The account portal displays the due date for each item. A title appearing in a search result does not establish that a copy is currently available.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        }
+      ],
+      "evidence_words": 110,
+      "selection_trace": [
+        {
+          "selected_id": "equipment-loan-v1:s0:w0-35:38c9fc96",
+          "selection_score": 1.0,
+          "feasible_scores": {
+            "equipment-loan-v1:s0:w0-35:38c9fc96": 1.0,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.8452725582894655,
+            "library-student-v1:s1:w0-50:c4e11e0e": 0.45844281264801573,
+            "equipment-loan-v1:s1:w0-40:38c9fc96": 0.4180139290403623,
+            "library-hours-v1:s0:w0-36:719ffbd9": 0.20185466300845187,
+            "room-directory-v1:s2:w0-38:30dc49ec": 0.16888565795298646,
+            "room-directory-v1:s0:w0-43:30dc49ec": 0.16173157661989182,
+            "library-hours-v1:s1:w0-48:719ffbd9": 0.13652745753674247
+          }
+        },
+        {
+          "selected_id": "library-student-v1:s0:w0-47:c4e11e0e",
+          "selection_score": 0.8452725582894655,
+          "feasible_scores": {
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.8452725582894655,
+            "library-student-v1:s1:w0-50:c4e11e0e": 0.45844281264801573,
+            "library-hours-v1:s0:w0-36:719ffbd9": 0.20185466300845187,
+            "room-directory-v1:s2:w0-38:30dc49ec": 0.16888565795298646,
+            "room-directory-v1:s0:w0-43:30dc49ec": 0.16173157661989182,
+            "library-hours-v1:s1:w0-48:719ffbd9": 0.13652745753674247
+          }
+        }
+      ],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 1,
+        "required": 1,
+        "recall": 1.0,
+        "complete": true
+      }
+    },
+    {
+      "request_id": "I07-accessibility",
+      "variant": "baseline",
+      "query": "Step-free space and accessibility-required search guidance",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [
+        "accessibility-v1:s0:w0-46:5afe3979",
+        "room-directory-v1:s1:w0-42:30dc49ec",
+        "room-directory-v1:s2:w0-38:30dc49ec",
+        "room-directory-v1:s0:w0-43:30dc49ec",
+        "accessibility-v1:s1:w0-42:5afe3979",
+        "library-student-v1:s0:w0-47:c4e11e0e",
+        "room-student-v2:s0:w0-50:d5ce46ba",
+        "room-student-v2:s1:w0-49:d5ce46ba"
+      ],
+      "candidate_scores": {
+        "accessibility-v1:s0:w0-46:5afe3979": 5.41839279300165,
+        "room-directory-v1:s1:w0-42:30dc49ec": 5.216756333986744,
+        "room-directory-v1:s2:w0-38:30dc49ec": 3.174142724895499,
+        "room-directory-v1:s0:w0-43:30dc49ec": 3.0476479191373738,
+        "accessibility-v1:s1:w0-42:5afe3979": 2.910535135298463,
+        "library-student-v1:s0:w0-47:c4e11e0e": 2.409925072126396,
+        "room-student-v2:s0:w0-50:d5ce46ba": 1.9914899567193094,
+        "room-student-v2:s1:w0-49:d5ce46ba": 0.6501080266018863
+      },
+      "selected": [
+        {
+          "id": "accessibility-v1:s0:w0-46:5afe3979",
+          "document_id": "accessibility-v1",
+          "source_uri": "synthetic:northbridge/accessibility-v1",
+          "source_hash": "5afe39798ea81590e1684a5b3074a4c7ae40bd5555747140aa7e4da00af3fdb6",
+          "title": "Accessible study-space guidance",
+          "heading": "Room selection",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 46,
+          "char_start": 0,
+          "char_end": 330,
+          "text": "For an accessibility-required study-room request, use the directory accessibility flag together with capacity and time-slot availability. In the teaching directory, Alder and Cedar are accessible while Birch is not. A false accessibility-only filter means no restriction; it does not mean that accessible rooms should be excluded.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        },
+        {
+          "id": "room-directory-v1:s1:w0-42:30dc49ec",
+          "document_id": "room-directory-v1",
+          "source_uri": "synthetic:northbridge/room-directory-v1",
+          "source_hash": "30dc49ecbbe9dc7424ce5cd39a89d941a1d4ec025f6efbf5d6982fe9f88ede2e",
+          "title": "Study-room capacity and accessibility directory",
+          "heading": "Birch",
+          "section_index": 1,
+          "word_start": 0,
+          "word_end": 42,
+          "char_start": 0,
+          "char_end": 260,
+          "text": "Birch seats 4 people. Birch is not marked accessible in the teaching directory because its entrance is reached by stairs. It has a small display and a whiteboard. An accessibility-required search must exclude Birch even if its time slot is otherwise available.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        }
+      ],
+      "evidence_words": 111,
+      "selection_trace": [
+        {
+          "selected_id": "accessibility-v1:s0:w0-46:5afe3979",
+          "selection_score": 1.0,
+          "feasible_scores": {
+            "accessibility-v1:s0:w0-46:5afe3979": 1.0,
+            "room-directory-v1:s1:w0-42:30dc49ec": 0.9627866663200686,
+            "room-directory-v1:s2:w0-38:30dc49ec": 0.5858089005646092,
+            "room-directory-v1:s0:w0-43:30dc49ec": 0.5624634528293501,
+            "accessibility-v1:s1:w0-42:5afe3979": 0.5371583874571968,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.4447675102548923,
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.3675425597220454,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.11998170886421528
+          }
+        },
+        {
+          "selected_id": "room-directory-v1:s1:w0-42:30dc49ec",
+          "selection_score": 0.9627866663200686,
+          "feasible_scores": {
+            "room-directory-v1:s1:w0-42:30dc49ec": 0.9627866663200686,
+            "room-directory-v1:s2:w0-38:30dc49ec": 0.5858089005646092,
+            "room-directory-v1:s0:w0-43:30dc49ec": 0.5624634528293501,
+            "accessibility-v1:s1:w0-42:5afe3979": 0.5371583874571968,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.4447675102548923,
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.3675425597220454,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.11998170886421528
+          }
+        }
+      ],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 1,
+        "required": 1,
+        "recall": 1.0,
+        "complete": true
+      }
+    },
+    {
+      "request_id": "I07-accessibility",
+      "variant": "expansion",
+      "query": "Step-free space and accessibility-required search guidance accessible accessibility",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [
+        "accessibility-v1:s0:w0-46:5afe3979",
+        "room-directory-v1:s1:w0-42:30dc49ec",
+        "room-directory-v1:s2:w0-38:30dc49ec",
+        "room-directory-v1:s0:w0-43:30dc49ec",
+        "accessibility-v1:s1:w0-42:5afe3979",
+        "library-student-v1:s0:w0-47:c4e11e0e",
+        "room-student-v2:s1:w0-49:d5ce46ba",
+        "room-student-v2:s0:w0-50:d5ce46ba"
+      ],
+      "candidate_scores": {
+        "accessibility-v1:s0:w0-46:5afe3979": 9.697580320705855,
+        "room-directory-v1:s1:w0-42:30dc49ec": 8.603656859954686,
+        "room-directory-v1:s2:w0-38:30dc49ec": 6.680896960751263,
+        "room-directory-v1:s0:w0-43:30dc49ec": 6.405854283477192,
+        "accessibility-v1:s1:w0-42:5afe3979": 4.603985398282434,
+        "library-student-v1:s0:w0-47:c4e11e0e": 2.409925072126396,
+        "room-student-v2:s1:w0-49:d5ce46ba": 2.222630651107385,
+        "room-student-v2:s0:w0-50:d5ce46ba": 1.9914899567193094
+      },
+      "selected": [
+        {
+          "id": "accessibility-v1:s0:w0-46:5afe3979",
+          "document_id": "accessibility-v1",
+          "source_uri": "synthetic:northbridge/accessibility-v1",
+          "source_hash": "5afe39798ea81590e1684a5b3074a4c7ae40bd5555747140aa7e4da00af3fdb6",
+          "title": "Accessible study-space guidance",
+          "heading": "Room selection",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 46,
+          "char_start": 0,
+          "char_end": 330,
+          "text": "For an accessibility-required study-room request, use the directory accessibility flag together with capacity and time-slot availability. In the teaching directory, Alder and Cedar are accessible while Birch is not. A false accessibility-only filter means no restriction; it does not mean that accessible rooms should be excluded.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        },
+        {
+          "id": "room-directory-v1:s1:w0-42:30dc49ec",
+          "document_id": "room-directory-v1",
+          "source_uri": "synthetic:northbridge/room-directory-v1",
+          "source_hash": "30dc49ecbbe9dc7424ce5cd39a89d941a1d4ec025f6efbf5d6982fe9f88ede2e",
+          "title": "Study-room capacity and accessibility directory",
+          "heading": "Birch",
+          "section_index": 1,
+          "word_start": 0,
+          "word_end": 42,
+          "char_start": 0,
+          "char_end": 260,
+          "text": "Birch seats 4 people. Birch is not marked accessible in the teaching directory because its entrance is reached by stairs. It has a small display and a whiteboard. An accessibility-required search must exclude Birch even if its time slot is otherwise available.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        }
+      ],
+      "evidence_words": 111,
+      "selection_trace": [
+        {
+          "selected_id": "accessibility-v1:s0:w0-46:5afe3979",
+          "selection_score": 1.0,
+          "feasible_scores": {
+            "accessibility-v1:s0:w0-46:5afe3979": 1.0,
+            "room-directory-v1:s1:w0-42:30dc49ec": 0.8871962464270112,
+            "room-directory-v1:s2:w0-38:30dc49ec": 0.6889241171312085,
+            "room-directory-v1:s0:w0-43:30dc49ec": 0.6605621270080835,
+            "accessibility-v1:s1:w0-42:5afe3979": 0.4747560985344152,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.24850787437984173,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.2291943533957352,
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.20535947018321324
+          }
+        },
+        {
+          "selected_id": "room-directory-v1:s1:w0-42:30dc49ec",
+          "selection_score": 0.8871962464270112,
+          "feasible_scores": {
+            "room-directory-v1:s1:w0-42:30dc49ec": 0.8871962464270112,
+            "room-directory-v1:s2:w0-38:30dc49ec": 0.6889241171312085,
+            "room-directory-v1:s0:w0-43:30dc49ec": 0.6605621270080835,
+            "accessibility-v1:s1:w0-42:5afe3979": 0.4747560985344152,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.24850787437984173,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.2291943533957352,
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.20535947018321324
+          }
+        }
+      ],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 1,
+        "required": 1,
+        "recall": 1.0,
+        "complete": true
+      }
+    },
+    {
+      "request_id": "I07-accessibility",
+      "variant": "expansion_mmr",
+      "query": "Step-free space and accessibility-required search guidance accessible accessibility",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [
+        "accessibility-v1:s0:w0-46:5afe3979",
+        "room-directory-v1:s1:w0-42:30dc49ec",
+        "room-directory-v1:s2:w0-38:30dc49ec",
+        "room-directory-v1:s0:w0-43:30dc49ec",
+        "accessibility-v1:s1:w0-42:5afe3979",
+        "library-student-v1:s0:w0-47:c4e11e0e",
+        "room-student-v2:s1:w0-49:d5ce46ba",
+        "room-student-v2:s0:w0-50:d5ce46ba"
+      ],
+      "candidate_scores": {
+        "accessibility-v1:s0:w0-46:5afe3979": 9.697580320705855,
+        "room-directory-v1:s1:w0-42:30dc49ec": 8.603656859954686,
+        "room-directory-v1:s2:w0-38:30dc49ec": 6.680896960751263,
+        "room-directory-v1:s0:w0-43:30dc49ec": 6.405854283477192,
+        "accessibility-v1:s1:w0-42:5afe3979": 4.603985398282434,
+        "library-student-v1:s0:w0-47:c4e11e0e": 2.409925072126396,
+        "room-student-v2:s1:w0-49:d5ce46ba": 2.222630651107385,
+        "room-student-v2:s0:w0-50:d5ce46ba": 1.9914899567193094
+      },
+      "selected": [
+        {
+          "id": "accessibility-v1:s0:w0-46:5afe3979",
+          "document_id": "accessibility-v1",
+          "source_uri": "synthetic:northbridge/accessibility-v1",
+          "source_hash": "5afe39798ea81590e1684a5b3074a4c7ae40bd5555747140aa7e4da00af3fdb6",
+          "title": "Accessible study-space guidance",
+          "heading": "Room selection",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 46,
+          "char_start": 0,
+          "char_end": 330,
+          "text": "For an accessibility-required study-room request, use the directory accessibility flag together with capacity and time-slot availability. In the teaching directory, Alder and Cedar are accessible while Birch is not. A false accessibility-only filter means no restriction; it does not mean that accessible rooms should be excluded.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        },
+        {
+          "id": "room-directory-v1:s1:w0-42:30dc49ec",
+          "document_id": "room-directory-v1",
+          "source_uri": "synthetic:northbridge/room-directory-v1",
+          "source_hash": "30dc49ecbbe9dc7424ce5cd39a89d941a1d4ec025f6efbf5d6982fe9f88ede2e",
+          "title": "Study-room capacity and accessibility directory",
+          "heading": "Birch",
+          "section_index": 1,
+          "word_start": 0,
+          "word_end": 42,
+          "char_start": 0,
+          "char_end": 260,
+          "text": "Birch seats 4 people. Birch is not marked accessible in the teaching directory because its entrance is reached by stairs. It has a small display and a whiteboard. An accessibility-required search must exclude Birch even if its time slot is otherwise available.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        }
+      ],
+      "evidence_words": 111,
+      "selection_trace": [
+        {
+          "selected_id": "accessibility-v1:s0:w0-46:5afe3979",
+          "selection_score": 0.5,
+          "feasible_scores": {
+            "accessibility-v1:s0:w0-46:5afe3979": 0.5,
+            "room-directory-v1:s1:w0-42:30dc49ec": 0.4435981232135056,
+            "room-directory-v1:s2:w0-38:30dc49ec": 0.34446205856560425,
+            "room-directory-v1:s0:w0-43:30dc49ec": 0.33028106350404174,
+            "accessibility-v1:s1:w0-42:5afe3979": 0.2373780492672076,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.12425393718992087,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.1145971766978676,
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.10267973509160662
+          }
+        },
+        {
+          "selected_id": "room-directory-v1:s1:w0-42:30dc49ec",
+          "selection_score": 0.3420356232135056,
+          "feasible_scores": {
+            "room-directory-v1:s1:w0-42:30dc49ec": 0.3420356232135056,
+            "room-directory-v1:s2:w0-38:30dc49ec": 0.21515171373801803,
+            "room-directory-v1:s0:w0-43:30dc49ec": 0.22871856350404174,
+            "accessibility-v1:s1:w0-42:5afe3979": 0.17021387016272999,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.07092060385658752,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.036025748126439036,
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.05073168314355467
+          }
+        }
+      ],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 1,
+        "required": 1,
+        "recall": 1.0,
+        "complete": true
+      }
+    },
+    {
+      "request_id": "I07-accessibility",
+      "variant": "expansion_parent_cap",
+      "query": "Step-free space and accessibility-required search guidance accessible accessibility",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [
+        "accessibility-v1:s0:w0-46:5afe3979",
+        "room-directory-v1:s1:w0-42:30dc49ec",
+        "room-directory-v1:s2:w0-38:30dc49ec",
+        "room-directory-v1:s0:w0-43:30dc49ec",
+        "accessibility-v1:s1:w0-42:5afe3979",
+        "library-student-v1:s0:w0-47:c4e11e0e",
+        "room-student-v2:s1:w0-49:d5ce46ba",
+        "room-student-v2:s0:w0-50:d5ce46ba"
+      ],
+      "candidate_scores": {
+        "accessibility-v1:s0:w0-46:5afe3979": 9.697580320705855,
+        "room-directory-v1:s1:w0-42:30dc49ec": 8.603656859954686,
+        "room-directory-v1:s2:w0-38:30dc49ec": 6.680896960751263,
+        "room-directory-v1:s0:w0-43:30dc49ec": 6.405854283477192,
+        "accessibility-v1:s1:w0-42:5afe3979": 4.603985398282434,
+        "library-student-v1:s0:w0-47:c4e11e0e": 2.409925072126396,
+        "room-student-v2:s1:w0-49:d5ce46ba": 2.222630651107385,
+        "room-student-v2:s0:w0-50:d5ce46ba": 1.9914899567193094
+      },
+      "selected": [
+        {
+          "id": "accessibility-v1:s0:w0-46:5afe3979",
+          "document_id": "accessibility-v1",
+          "source_uri": "synthetic:northbridge/accessibility-v1",
+          "source_hash": "5afe39798ea81590e1684a5b3074a4c7ae40bd5555747140aa7e4da00af3fdb6",
+          "title": "Accessible study-space guidance",
+          "heading": "Room selection",
+          "section_index": 0,
+          "word_start": 0,
+          "word_end": 46,
+          "char_start": 0,
+          "char_end": 330,
+          "text": "For an accessibility-required study-room request, use the directory accessibility flag together with capacity and time-slot availability. In the teaching directory, Alder and Cedar are accessible while Birch is not. A false accessibility-only filter means no restriction; it does not mean that accessible rooms should be excluded.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        },
+        {
+          "id": "room-directory-v1:s1:w0-42:30dc49ec",
+          "document_id": "room-directory-v1",
+          "source_uri": "synthetic:northbridge/room-directory-v1",
+          "source_hash": "30dc49ecbbe9dc7424ce5cd39a89d941a1d4ec025f6efbf5d6982fe9f88ede2e",
+          "title": "Study-room capacity and accessibility directory",
+          "heading": "Birch",
+          "section_index": 1,
+          "word_start": 0,
+          "word_end": 42,
+          "char_start": 0,
+          "char_end": 260,
+          "text": "Birch seats 4 people. Birch is not marked accessible in the teaching directory because its entrance is reached by stairs. It has a small display and a whiteboard. An accessibility-required search must exclude Birch even if its time slot is otherwise available.",
+          "effective_from": "2026-01-01",
+          "effective_to": null
+        }
+      ],
+      "evidence_words": 111,
+      "selection_trace": [
+        {
+          "selected_id": "accessibility-v1:s0:w0-46:5afe3979",
+          "selection_score": 1.0,
+          "feasible_scores": {
+            "accessibility-v1:s0:w0-46:5afe3979": 1.0,
+            "room-directory-v1:s1:w0-42:30dc49ec": 0.8871962464270112,
+            "room-directory-v1:s2:w0-38:30dc49ec": 0.6889241171312085,
+            "room-directory-v1:s0:w0-43:30dc49ec": 0.6605621270080835,
+            "accessibility-v1:s1:w0-42:5afe3979": 0.4747560985344152,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.24850787437984173,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.2291943533957352,
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.20535947018321324
+          }
+        },
+        {
+          "selected_id": "room-directory-v1:s1:w0-42:30dc49ec",
+          "selection_score": 0.8871962464270112,
+          "feasible_scores": {
+            "room-directory-v1:s1:w0-42:30dc49ec": 0.8871962464270112,
+            "room-directory-v1:s2:w0-38:30dc49ec": 0.6889241171312085,
+            "room-directory-v1:s0:w0-43:30dc49ec": 0.6605621270080835,
+            "library-student-v1:s0:w0-47:c4e11e0e": 0.24850787437984173,
+            "room-student-v2:s1:w0-49:d5ce46ba": 0.2291943533957352,
+            "room-student-v2:s0:w0-50:d5ce46ba": 0.20535947018321324
+          }
+        }
+      ],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 1,
+        "required": 1,
+        "recall": 1.0,
+        "complete": true
+      }
+    },
+    {
+      "request_id": "I08-no-overlap",
+      "variant": "baseline",
+      "query": "Zorbax quindle",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [],
+      "candidate_scores": {},
+      "selected": [],
+      "evidence_words": 0,
+      "selection_trace": [],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 0,
+        "required": 0,
+        "recall": null,
+        "complete": null
+      }
+    },
+    {
+      "request_id": "I08-no-overlap",
+      "variant": "expansion",
+      "query": "Zorbax quindle",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [],
+      "candidate_scores": {},
+      "selected": [],
+      "evidence_words": 0,
+      "selection_trace": [],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 0,
+        "required": 0,
+        "recall": null,
+        "complete": null
+      }
+    },
+    {
+      "request_id": "I08-no-overlap",
+      "variant": "expansion_mmr",
+      "query": "Zorbax quindle",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [],
+      "candidate_scores": {},
+      "selected": [],
+      "evidence_words": 0,
+      "selection_trace": [],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 0,
+        "required": 0,
+        "recall": null,
+        "complete": null
+      }
+    },
+    {
+      "request_id": "I08-no-overlap",
+      "variant": "expansion_parent_cap",
+      "query": "Zorbax quindle",
+      "corpus_hash": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+      "candidate_ids": [],
+      "candidate_scores": {},
+      "selected": [],
+      "evidence_words": 0,
+      "selection_trace": [],
+      "configuration": {
+        "candidate_depth": 8,
+        "budget_words": 150,
+        "max_blocks": 2,
+        "mmr_weight": 0.5,
+        "redundancy": "body-token Jaccard"
+      },
+      "coverage": {
+        "covered": 0,
+        "required": 0,
+        "recall": null,
+        "complete": null
+      }
+    }
+  ],
+  "bounded_plan": {
+    "calls": [
+      {
+        "query": "Alder capacity step-free entrance",
+        "hit_ids": [
+          "room-directory-v1:s0:w0-43:30dc49ec"
+        ]
+      },
+      {
+        "query": "Student study-room reservations duration active identity",
+        "hit_ids": [
+          "room-student-v2:s1:w0-49:d5ce46ba"
+        ]
+      },
+      {
+        "query": "East Library 24 December 2026 closes",
+        "hit_ids": [
+          "library-holiday-20261224:s0:w0-35:04f0793b"
+        ]
+      }
+    ],
+    "chunks": [
+      {
+        "id": "room-directory-v1:s0:w0-43:30dc49ec",
+        "document_id": "room-directory-v1",
+        "source_uri": "synthetic:northbridge/room-directory-v1",
+        "source_hash": "30dc49ecbbe9dc7424ce5cd39a89d941a1d4ec025f6efbf5d6982fe9f88ede2e",
+        "title": "Study-room capacity and accessibility directory",
+        "heading": "Alder",
+        "section_index": 0,
+        "word_start": 0,
+        "word_end": 43,
+        "char_start": 0,
+        "char_end": 253,
+        "text": "Alder seats 6 people. Alder has a step-free entrance and is marked accessible in the teaching directory. It has a whiteboard but no fixed projector. Capacity is a hard upper limit for the reservation simulator; a group of seven must choose another room.",
+        "effective_from": "2026-01-01",
+        "effective_to": null
+      },
+      {
+        "id": "room-student-v2:s1:w0-49:d5ce46ba",
+        "document_id": "room-student-v2",
+        "source_uri": "synthetic:northbridge/room-student-v2",
+        "source_hash": "d5ce46ba1e9d3087a1b4746c0c7497d058953146805387e2b93d911be271ac6d",
+        "title": "Student study-room booking policy \u2014 current",
+        "heading": "Duration and eligibility",
+        "section_index": 1,
+        "word_start": 0,
+        "word_end": 49,
+        "char_start": 0,
+        "char_end": 331,
+        "text": "Student study-room reservations may last at most 2 hours. A student must have an active university identity and no more than two active future reservations. Capacity and accessibility requirements must be checked against the room directory. A reservation is confirmed only when the booking service returns a reservation identifier.",
+        "effective_from": "2026-08-01",
+        "effective_to": null
+      },
+      {
+        "id": "library-holiday-20261224:s0:w0-35:04f0793b",
+        "document_id": "library-holiday-20261224",
+        "source_uri": "synthetic:northbridge/library-holiday-20261224",
+        "source_hash": "04f0793bfc644cb64e558f2b67901f1a36f45ddd11a21b3b292cf4e7deb585a2",
+        "title": "East Library hours on 24 December 2026",
+        "heading": "Date-specific exception",
+        "section_index": 0,
+        "word_start": 0,
+        "word_end": 35,
+        "char_start": 0,
+        "char_end": 201,
+        "text": "On 24 December 2026, East Library opens at 10:00 and closes at 14:00. This notice overrides the ordinary Thursday schedule for that date only. It does not change the normal weekly hours on other dates.",
+        "effective_from": "2026-12-24",
+        "effective_to": "2026-12-25"
+      }
+    ],
+    "stop_reason": "call_budget",
+    "union_evidence_words": 169
+  }
+}

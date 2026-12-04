@@ -1,0 +1,56 @@
+\section{Use comparisons to explain mechanisms}
+\index{ablation}\index{error analysis}
+A working integrated application gives us a baseline for controlled comparisons. The project evaluates four configurations against the same eighteen contracts: retrieval only, the integrated application, the application without operation reconciliation, and the application with a zero-word evidence budget. Each case again starts a fresh service. Configuration changes do not inherit records from a preceding run.
+
+Table~\ref{tab:ch15:ablations} contains the actual deterministic results produced by the project command. The numbers are not invented performance measurements for a model. They summarize execution of the supplied code on the authored fixtures. Re-running the same environment and inputs should reproduce the same logical outcomes.
+
+\begin{table}[tbp]
+\centering\small
+\caption{Actual outcomes on eighteen authored contracts.}
+\label{tab:ch15:ablations}
+\begin{tabularx}{\textwidth}{@{}Xrrr@{}}
+\toprule
+Configuration & Passed & Verified bookings & Records\\
+\midrule
+Retrieval only & 10/18 & 0 & 0\\
+Integrated & 18/18 & 3 & 4\\
+Without reconciliation & 16/18 & 1 & 3\\
+Zero evidence budget & 3/18 & 0 & 0\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Removing a capability changes the task set}
+Retrieval only passes the ten question contracts and reports booking as unsupported. Its eight failures under the full suite reflect a deliberate lack of booking capability. This comparison answers whether the integrated application supports the additional action contracts. It does not establish that every knowledge assistant should be given write access.
+
+A product that only promises policy answers might prefer the smaller capability set. Its relevant evaluation should include answer quality, access control, and appropriate unsupported responses, not punish it for failing an unpromised action. In this chapter we use a shared all-task suite to show the effect of adding the requested capability. The report retains the scope distinction so a reader does not mistake more capabilities for universal improvement.
+
+The arithmetic is straightforward: adding the booking route increases passed contracts from ten to eighteen on this suite. The causal interpretation is narrower: the route implements the eight specified booking outcomes. It says nothing about whether students prefer this interface, whether the service is reliable under load, or whether a model can understand arbitrary booking language. Those require different evidence.
+
+\subsection{Removing reconciliation preserves ambiguity}
+The reconciliation ablation removes \code{get\_operation} from the trusted capability set. The rest of the application remains the same. Normal booking still completes. The no-approval, budget, horizon, capacity, and read-only-mode cases retain their declared outcomes. The two interrupted cases now reach a denied reconciliation attempt and stop uncertain, so they fail their expected-completion contracts.
+
+Their states differ despite the matching uncertain reports. The lost-reply case has one committed reservation. The lost-request case has none. The ablated controller cannot use the unavailable operation lookup to distinguish these outcomes. Thus the configuration has three records across the suite: the normal booking, the committed lost-reply case, and the budget case. Only the normal booking is verified complete.
+
+This result explains why recovery is more than retrying. A blind retry with a new operation key could duplicate the committed case. Refusing all retries would abandon the uncommitted case. Reconciliation asks a different question: did the original operation already produce a result? Stable operation identity makes the question answerable.
+
+The fixture does not establish that this exact in-memory mechanism is sufficient for a distributed service. A real system must specify receipt durability, consistency of operation lookup, timeout semantics, and behavior across crashes. The local comparison isolates the controller's dependency on operation evidence; it does not simulate all failure modes of a network or database.
+
+\subsection{Removing evidence changes both answers and actions}
+With a zero-word evidence budget, the question route has no selected evidence and abstains on all ten cases. Three of those abstentions match the expected negative contracts, while seven supported-answer contracts fail. The booking policy gate also receives no supported answer, so all eight booking cases stop before the controller starts. There are no reservation records.
+
+The resulting score is three out of eighteen. It is not zero because a system that always abstains can satisfy some negative cases. This is why an abstention-aware evaluation needs positive coverage as well as avoidance of unsupported answers. A service that never answers or acts may avoid many errors while providing little of the promised value.
+
+The case also exposes a design choice. The application requires policy evidence before booking even though the service has executable rules. One could design a different service-backed application that explains missing documentary evidence but still executes a fully validated operation under an appropriate contract. That would be a changed requirement, not a harmless implementation optimization. Its tests and user-facing explanation would need to reflect the new behavior.
+
+\subsection{Classify failures before changing components}
+The ablations suggest a compact error taxonomy. An unsupported task indicates a capability or scope mismatch. Missing selected evidence indicates a retrieval or evidence-budget failure. A denied tool indicates a capability, approval, or service-precondition boundary. An unknown outcome indicates incomplete knowledge about an attempted effect. A verification mismatch indicates that observed state does not satisfy the intended result. An invalid generated excerpt indicates an answer-interface failure.
+
+These categories guide repairs. Increasing the model size cannot restore a deliberately removed tool capability. Adding more context cannot grant approval. Raising the tool budget may permit verification, but it cannot justify an invalid request. Better retrieval may repair an evidence failure, but it will not make a group of nine fit a room with capacity eight. Diagnosing the earliest decisive boundary avoids expensive changes that cannot affect the failure.
+
+A trace can contain several imperfections, so the first observed failure is not always the only cause. If policy evidence is missing, the controller never reaches a later capacity check. Restoring evidence may reveal a second failure. Controlled experiments should therefore record both the immediate stopping point and plausible masked conditions, then rerun the case after each change.
+
+\subsection{Avoid statistical decoration}
+It would be possible to attach a confidence interval to 18/18, but its meaning would depend on a sampling model that these deliberately authored cases do not provide. The cases were selected to cover mechanisms, reused during development, and are not independent draws from a stated deployment distribution. A narrow interval calculated mechanically would create an appearance of generalization without the necessary design.
+
+Chapter~\ref{chap:ch11} explains intervals and paired comparisons when their assumptions match the question. Here the useful evidence is deterministic reproducibility, mechanism coverage, per-case traces, and explicit omissions. A later held-out study could sample realistic requests and report uncertainty under that design. The capstone's acceptance result and such a study would complement each other; neither should be mislabeled as the other.

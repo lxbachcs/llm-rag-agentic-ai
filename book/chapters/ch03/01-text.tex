@@ -1,0 +1,44 @@
+\section{Text is more than a sequence of visible symbols}
+\label{sec:ch03:text}
+\index{Unicode}\index{UTF-8}\index{normalization}
+A file stores bytes, integers between zero and 255. A character encoding defines how sequences of bytes represent text. Unicode assigns code points to characters and other textual elements; UTF-8 is a widely used variable-length encoding of Unicode code points into bytes. A code point is an abstract identifier, while its byte representation depends on the encoding.
+
+For an ASCII letter such as \code{A}, the Unicode code point is U+0041 and the UTF-8 representation uses one byte. Many other code points use multiple bytes in UTF-8. Consequently, byte length and the number of Unicode code points are different quantities. Neither is automatically the number of visible symbols a reader perceives.
+
+A \emph{grapheme cluster} is a unit used to approximate a user-perceived character, which may consist of multiple code points. Combining marks and some emoji sequences illustrate why slicing by code point can split a visible unit. The details of text segmentation belong to Unicode-aware processing, not to an assumption that every displayed character occupies one byte. Unicode Standard Annex 29 specifies the default segmentation rules~\cite{unicode29}.
+
+\begin{example}[Two encodings of an accented letter]
+The word caf\'{e} can end with the single code point U+00E9 or with U+0065 followed by the combining acute accent U+0301. These representations can look the same to a reader while containing different code-point sequences. In Python notation, the two strings can be written as:
+\begin{lstlisting}
+a = "caf\u00e9"
+b = "cafe\u0301"
+\end{lstlisting}
+The first has four code points and five UTF-8 bytes. The second has five code points and six UTF-8 bytes. Direct string equality is false before normalization. The lab verifies these counts rather than relying on visual appearance.
+\end{example}
+
+\subsection{Normalization is a policy choice}
+Unicode normalization maps certain equivalent sequences to a common form. NFC uses canonical composition where possible; NFD uses canonical decomposition. Compatibility forms, NFKC and NFKD, additionally treat as equivalent some characters whose differences may be meaningful in particular applications. For example, compatibility normalization can map a fullwidth Latin letter to its ordinary Latin form. The forms and their equivalence rules are defined in Unicode Standard Annex 15~\cite{unicode15}.
+
+Normalization can help match text that users perceive as equivalent, but it is not a universal cleanup operation. A mathematical expression, source-code identifier, or legal name may need distinctions that an aggressive transformation removes. The application should specify which transformations are allowed and preserve the original text for display and provenance when needed.
+
+Lowercasing is another transformation, separate from Unicode normalization. It can help a case-insensitive word search, but \code{CS101} and \code{cs101} might be different identifiers in a case-sensitive system. Case folding supports broader case-insensitive matching than simple lowercasing, yet it too changes the string and can be inappropriate for exact keys. Choose the rule for the field, not for all text indiscriminately.
+
+\begin{example}[An identifier damaged by cleaning]
+A room database contains identifier \code{E-02}. A preprocessing rule removes punctuation and leading zeros, turning it into \code{E2}. If a different room already has identifier \code{E2}, the rule has merged two records. No embedding model can reconstruct the lost distinction from the normalized string alone. Preserve the canonical identifier as a structured field and use a separate normalized display or search field if useful.
+\end{example}
+
+\subsection{Decoding errors need a visible policy}
+A byte sequence can be invalid under the expected encoding. A parser might reject it, replace invalid sequences with a replacement character, or use a different decoding rule. Silent replacement can make a document readable while damaging an exact value. For a policy corpus, record extraction errors and inspect affected passages rather than treating every decoded string as equally trustworthy.
+
+The same issue appears when extracting text from PDFs. A page can display correctly but yield broken reading order, missing ligatures, or lost table structure. Text extraction is an interpretation of the document, not a guarantee that the visible content has been preserved. Later RAG ingestion should keep source locators so that a suspicious extracted passage can be checked against the original.
+
+\subsection{Offsets connect answers back to sources}
+An offset identifies a location in a sequence. Byte offsets, code-point offsets, and token offsets count different units. A citation system that records token positions but later interprets them as byte positions can highlight the wrong span. Normalization and tokenization can also change lengths, so offsets in processed text may no longer align with the original file.
+
+A robust extraction pipeline can preserve a mapping from processed spans to source locations. The mapping might refer to page and bounding box for a PDF, element identifiers for HTML, or character ranges for a text document. The appropriate representation depends on the source format. A document ID alone is often too coarse for checking a precise claim in a long source.
+
+\begin{checkpoint}
+Two strings look identical on screen but fail an equality test. Before changing the model, inspect their code points, normalization forms, and invisible spacing. A text-representation problem can appear to be a reasoning failure if the application hides the input actually supplied.
+\end{checkpoint}
+
+The main lesson is to preserve distinctions deliberately. Text processing should make the data usable while retaining the information the task requires. That principle applies both before a language model sees the text and when an answer is linked back to evidence.

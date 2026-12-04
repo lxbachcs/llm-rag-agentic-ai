@@ -1,0 +1,49 @@
+\section{Three requests, three kinds of responsibility}
+\label{sec:ch01:requests}
+\index{language model}\index{application}\index{agent}
+Imagine that you are building a student help desk. A student types, ``Explain what a library loan is.'' Another asks, ``When does the East Library close this Friday?'' A third says, ``Book a study room for my group at six.'' Each request can be written as ordinary language. Their engineering requirements are nevertheless different.
+
+The first request asks for a general explanation. A model may produce a useful answer from patterns learned during training. The second depends on a particular institution, date, and possibly a special-hours notice. A polished answer based on an ordinary weekly schedule could be wrong. The third requires a change to an external system. It raises questions about availability, identity, authority, confirmation, and whether a reservation actually succeeded.
+
+A common beginning is to put all three requests into the same chat interface and judge the result by how natural it sounds. That hides the most important distinctions. A sentence can be well written without being current. A current answer can cite the wrong source. A message saying ``Your room is booked'' can appear even when no booking was attempted. The interface should make the underlying events easier to inspect, not blur them together.
+
+\begin{definition}[Model and application]
+A \emph{model} is a parameterized computational rule used to make predictions or produce representations. An \emph{application} combines one or more models with data sources, user interfaces, control logic, and operational rules to perform a task.
+\end{definition}
+
+The boundary is practical. A language model may assign probabilities to possible next tokens. The application decides which documents to include, whether a tool may run, how to validate its output, what to log, and what the user sees. Some of those decisions can themselves be proposed by a model. The application still needs an explicit procedure for interpreting and constraining the proposals.
+
+\begin{example}[A false confirmation]
+A prototype receives ``Book room E2 for six o'clock.'' Its prompt says, ``You are a helpful booking assistant.'' The model replies, ``Done. Room E2 is reserved for you at 6 p.m.'' The program displays the reply and stops.
+
+What has happened? A text generator has produced a sentence. No reservation record exists, because the program has no connection to a booking tool. The problem cannot be repaired by describing the sentence as a low-confidence reservation. A reservation is a state change in a booking system, and that event did not occur. A correct prototype response would explain that it can prepare the details but cannot make the booking.
+\end{example}
+
+The example is deliberately simple. More subtle versions occur when a tool is connected but fails, times out, or returns an ambiguous result. The application must connect its user-facing claim to the observed tool outcome. A tool-call request is evidence of an attempted operation; a validated success receipt is evidence of the reported operation. Even a receipt may need reconciliation if the underlying service has unusual consistency behavior. Our classroom simulator uses a simpler, explicitly defined state model.
+
+\subsection{The Northbridge project}
+Throughout the book, Northbridge University provides a fictional setting with familiar tasks and clear boundaries. Its corpus includes library hours, borrowing rules, room capacities, booking eligibility, and event policies. Documents have identifiers and versions. Some are outdated. Some are visible only to particular roles. A small set of test requests covers straightforward questions, ambiguous wording, missing information, and unauthorized actions.
+
+The project grows in three stages. First, a baseline answers or classifies questions using a small fixed procedure. Second, retrieval supplies passages and the system links claims to evidence. Third, a controller can call a simulated reservation tool under a bounded policy. The purpose is to see where each improvement helps and which new failure modes it introduces.
+
+All facts about Northbridge are defined by the teaching data. If a document says that the East Library closes at 18:00 on a particular Friday, that is a synthetic policy for this exercise, not a claim about a real library. This makes evaluation precise: we can inspect the authoritative record, decide what counts as correct, and change one condition at a time.
+
+\begin{figure}[htbp]
+\centering
+\input{book/figures/tikz/ch01-system}
+\caption{The application sits between the student, the language model, documents, and tools. It decides what each component receives and which proposals become actions.}
+\label{fig:ch01:system}
+\end{figure}
+
+Figure~\ref{fig:ch01:system} places the application at the center because it controls the interpretation of each message. Documents contribute information. Tools can observe or change state. The language model contributes predictions or proposals. These are different interfaces even when all their outputs are serialized as text. In later chapters, we will make the interfaces typed and testable.
+
+\subsection{Useful questions before implementation}
+Before choosing a model, write down the task. Who is the user? Which information is authoritative? What action, if any, is allowed? What should happen when the evidence is absent? Which mistakes matter most? A system that recommends a document can tolerate a different set of failures from one that changes a reservation.
+
+Consider the library-hours request. A useful specification includes the branch, local date, timezone, applicable exception notices, and how to answer if the date is missing. ``Be accurate'' is too vague to tell a programmer what to implement. ``Use the current branch schedule and any applicable dated exception; if the branch is ambiguous, request clarification'' is a starting contract.
+
+You do not need to predict every failure before writing code. You do need enough structure to recognize a failure when one occurs. A short specification also prevents a successful demonstration from silently redefining the task. If the system was supposed to use current sources, a plausible answer based on an old policy is a failure even when its closing time happens to match today's rule.
+
+\begin{checkpoint}
+A system gives the correct closing time but cites a document for a different branch. Should the response pass? The answer depends on the contract. If correct attribution is required, the response fails even though the time is accidentally correct. State both the answer criterion and the evidence criterion before evaluating it.
+\end{checkpoint}

@@ -1,0 +1,66 @@
+\section{Break complex requests into evidence requirements}
+\index{query decomposition}
+A compound question can require several facts with different vocabularies. Searching the whole sentence may favor the most distinctive term and miss the rest. Decomposition turns the request into smaller evidence questions, then combines the results according to the original task.
+
+For the opening campus example, useful subquestions are: which rooms meet the capacity and accessibility requirements, what student booking conditions apply, and what hours apply to the library on the requested date? The decomposition should retain the date and audience wherever relevant. It should not quietly turn a policy-information request into a reservation action.
+
+\subsection{Independent subquestions can be searched together}
+Some subquestions are independent. Room attributes do not depend on the library's closing time. The corresponding searches can run in parallel, provided each uses the same trusted access scope and appropriate date. The results are then joined at the answer stage.
+
+Parallel decomposition reduces the chance that one topic dominates the candidate list. It also introduces more candidates and possible duplication. A global evidence budget still applies after the searches. Giving each of five subquestions a full model context would exceed the original budget unless the architecture explicitly supports separate answer stages.
+
+\begin{example}[Three facts, one bounded context]
+Suppose a request needs a directory block of sixty words, a policy block of sixty-five, and a dated-hours block of forty-five, including their labels. Their combined cost is 170 words. A 150-word context cannot hold all three unchanged, even if each independent search returns the correct block first. The choices include increasing the budget, extracting smaller supported spans, returning a partial answer, or using a staged design whose intermediate claims retain provenance.
+\end{example}
+
+The example is a packing constraint, not a failure of retrieval. A decomposition can improve candidate coverage while leaving final context coverage unchanged. Measure both to see where the bottleneck moved.
+
+\subsection{Dependent searches form an evidence path}
+\index{multi-hop retrieval}
+Other questions require a result from one search before the next query can be formed. For example, a policy may identify which office administers an exception, while a separate directory gives that office's contact details. The first source supplies the office identifier; the second resolves its contact information. This is a two-hop path through evidence.
+
+The intermediate result must be supported. If a model invents the office name, a second search can find a real page for the wrong office and make the final answer appear well sourced. The second citation does not repair the unsupported bridge. Record the first source, the extracted entity, the follow-up query, and the second source.
+
+\begin{figure}[htbp]
+\centering
+\input{book/figures/tikz/ch10-hops}
+\caption{A dependent search needs a supported bridge between sources. The office identifier extracted from source 1 forms the second query, so an error in source 1 or in the extraction propagates to hop 2 and to the answer.}
+\label{fig:ch10:hops}
+\end{figure}
+
+This office example is a conceptual extension, not a record in the campus lab. The lab's three-query demonstration uses authored independent subquestions. Calling that plan an autonomous multi-hop reasoner would overstate what it does. The distinction matters because dependent retrieval has an extra failure mode: an incorrect intermediate answer changes later search.
+
+\subsection{An evidence join is not just concatenation}
+Suppose a directory says Cedar seats eight and has a fixed projector. A student policy says reservations may last at most two hours. These sources support a conditional statement about Cedar's attributes and the general duration limit. They do not show Cedar is free tomorrow, that the student has an active identity, or that a reservation succeeded.
+
+Combining sources requires preserving the relations each one supplies. A capacity fact is about a room. An eligibility fact is about a user or account. A duration constraint is about a reservation. A time-slot availability fact is about a particular interval. If those subjects are collapsed into one vague ``suitable'' label, the answer may claim more than the evidence establishes.
+
+A simple evidence table can help:
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+Needed relation & Evidence source & Remaining limitation\\
+\midrule
+Room has capacity six or more & Directory entry & No live availability.\\
+Student booking has duration limit & Current student policy & Personal eligibility unverified.\\
+Library opens on requested date & Applicable dated notice & Other service desks may differ.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+This table organizes the answer contract; it is not a substitute for checking the underlying sources. A populated cell may still contain the wrong version or a misread condition.
+
+\subsection{Exceptions require an explicit precedence rule}
+The ordinary East Library schedule gives weekday hours of 08:00--20:00. The synthetic notice for 24 December 2026 gives 10:00--14:00 and explicitly overrides the ordinary Thursday schedule for that date. Both sources are relevant: the weekly policy explains the general rule and the role of dated exceptions, while the notice supplies the particular hours.
+
+The correct synthesis is to report the date-specific hours, with the override visible. Averaging the two closing times would have no policy meaning. Choosing whichever passage ranks first is also unsound because retrieval order does not define authority or precedence.
+
+If the notice merely mentioned a celebration without stating changed hours, it would not support the same conclusion. If the notice applied to 24 December but the user asked about 31 December, its dates would not transfer. Decomposition should keep these constraints attached to the subquestion and to the final claim.
+
+\subsection{Know when a second search adds nothing}
+A multi-step design can waste work by retrieving a fact already present in the first source. If a directory passage gives both Cedar's projector and capacity, a second query for Cedar's capacity may be redundant. An evidence-sufficiency check should examine what has already been found before adding a hop.
+
+On the other hand, the apparent answer may be missing a necessary qualifier. A short snippet saying ``two hours'' may need the surrounding paragraph to establish whether it applies to students or staff. Fetching a parent section is then a context-completion operation, not a new independent confirmation.
+
+The general rule is to justify each additional search by a missing relation or unresolved ambiguity. A longer trace is not automatically a better explanation. The best trace contains enough supported steps to answer the question and makes its unresolved parts visible.

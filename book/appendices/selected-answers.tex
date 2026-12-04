@@ -1,0 +1,109 @@
+\chapter{Selected Exercise Answers}
+\label{app:answers}
+This appendix gives answers to Exercises 2, 8, and 15 of every chapter. Try each problem before reading its answer. Numerical answers retain the assumptions and denominators of the exercise; design answers indicate the essential reasoning rather than a unique required phrasing. The separate companion supplement contains sketches for all 300 exercises.
+
+\section*{Chapter 1}
+\textit{Language Models as Engineered Systems.}
+
+\answer{\ref{ex:ch01:e02}}{The prefix probability is $0.4(0.25)(0.5)=0.05$. Including termination gives $0.05(0.2)=0.01$. These are probabilities of token sequences under the specified model and context, not probabilities of factual truth.\par The second multiplication includes an additional event: termination after the prefix. A shorter prefix can have larger probability because it includes many possible continuations. Neither probability evaluates whether the words describe a true state of the world.}
+\answer{\ref{ex:ch01:e08}}{A definite answer can be justified if the maintained authoritative corpus explicitly defines the ordinary schedule as valid unless a listed exception applies and guarantees that exceptions are included. An incomplete collection does not support that closed-world assumption; qualify the evidence or abstain according to the task contract.}
+\answer{\ref{ex:ch01:e15}}{The questions have become development data because they influence design. Reserve an untouched test set before tuning, use development cases for changes, freeze the procedure, and evaluate once or under a documented limited protocol. If test results guide another revision, obtain a fresh held-out assessment or report the reuse.}
+
+\section*{Chapter 2}
+\textit{Mathematical and Learning Foundations.}
+
+\answer{\ref{ex:ch02:e02}}{$AB=\begin{bmatrix}4&7\\6&-3\end{bmatrix}$, while $BA=\begin{bmatrix}-1&4\\13&2\end{bmatrix}$. The products use different row--column combinations and are unequal. In nonsquare cases, the reverse product may not be defined.\par For the upper-left entry of $AB$, multiply the first row of $A$ by the first column of $B$ and add. Repeat that row--column rule for each entry. Computing $BA$ changes which rows meet which columns; matrix multiplication is not a scalar product that can be reordered freely.}
+\answer{\ref{ex:ch02:e08}}{At temperature one, the second-class probability is $3/(1+3)=0.75$. At temperature two, it is $\sqrt3/(1+\sqrt3)\approx0.6340$. The latter is closer to $0.5$. Positive rescaling preserves logit order.\par The logits have exponentials proportional to one and three. Dividing the logits by two takes square roots of those positive weights before renormalizing. The larger class remains the larger class, but the gap in probability decreases.}
+\answer{\ref{ex:ch02:e15}}{The penalty contribution is $\lambda w=-0.6$, making the total gradient $0.4-0.6=-0.2$. The new weight is $-3-0.1(-0.2)=-2.98$. The data term alone would move the weight more negative; the penalty contribution points toward zero and dominates in this step.\par Keep the data gradient and penalty gradient separate until the final addition. The update subtracts the total gradient, so subtracting a negative total moves the weight upward. Here upward means less negative, consistent with the penalty pulling toward zero.}
+
+\section*{Chapter 3}
+\textit{Text, Tokens, and Representations.}
+
+\answer{\ref{ex:ch03:e02}}{For free text, a tested canonical normalization and possibly a separate case-insensitive search field can be useful. Preserve exact case and punctuation for a case-sensitive identifier. Preserve the original quotation and a source-location mapping even if a normalized search copy is made. Display names require an application-specific policy that avoids silently changing identity. Valid answers state field-specific assumptions and collision tests.}
+\answer{\ref{ex:ch03:e08}}{There are $50{,}000(512)=25{,}600{,}000$ parameters and $51{,}200{,}000$ bytes, or 51.2 decimal MB. Gradients, optimizer state, activations, separate output weights, allocator overhead, and metadata are excluded.\par Count entries before converting units: vocabulary rows times embedding dimensions. Then multiply by bytes per stored entry. This is a storage estimate for one parameter array, not a training-memory estimate.}
+\answer{\ref{ex:ch03:e15}}{The loss is $\max(0,1.2-1.7+0.8)=0.3$. The negative distance must reach at least 2.0, an increase of 0.3, with the positive fixed.}
+
+\section*{Chapter 4}
+\textit{Attention and Transformer Language Models.}
+
+\answer{\ref{ex:ch04:e02}}{Scores are $(1/\sqrt2,0)$, giving weights approximately $(0.669762,0.330238)$. Output is approximately $(1.339523,1.320954)$. It is a weighted average of two values, not a hard selection.\par First scale the two query--key scores by the square root of key dimension, then normalize their exponentials. Apply the resulting weights to the value vectors. The weights sum to one, so the output lies on the line segment joining the two values.}
+\answer{\ref{ex:ch04:e08}}{Concatenation gives $(1,2,3,4)$ and multiplication gives $(4,6)$. Averaging heads gives $(2,3)$ before any projection. The operations preserve and combine information differently.}
+\answer{\ref{ex:ch04:e15}}{The separate output matrix has 96 entries, so the tied count is $1472-96=1376$. Tying imposes $W_U=E^\mathsf T$; an arbitrary untied pair need not satisfy that relation, so replacing it changes logits.}
+
+\section*{Chapter 5}
+\textit{Training, Adaptation, and Alignment.}
+
+\answer{\ref{ex:ch05:e02}}{Maintain the changing deadline in an authoritative versioned source made available through retrieval or another explicit data interface. A stable formatting convention can be specified in the prompt and schema checks, with supervised adaptation considered if needed. Retrieval supplies the current instance-specific fact; a demonstration teaches a response pattern. Neither replaces the other's validation.}
+\answer{\ref{ex:ch05:e08}}{One update processes $4(16)(256)=16{,}384$ targets. Two thousand updates process $32{,}768{,}000$. Repeated sampling or epochs can process the same source tokens many times, and masking determines which array positions count as targets.}
+\answer{\ref{ex:ch05:e15}}{Unnormalized weights are $(0.8,0.2\times4)=(0.8,0.8)$, so the optimum is $(0.5,0.5)$. The reference and positive KL penalty retain a tradeoff with reward. Finite rewards and positive reference mass give positive mass to both responses under the stated formula.\par The reward factor multiplies the reference weight before normalization. Increasing the second response\textquotesingle s reward does not erase the reference distribution. Under the stated positive regularization and finite rewards, the optimum balances both terms.}
+
+\section*{Chapter 6}
+\textit{Prompting, Decoding, and Reliable Interfaces.}
+
+\answer{\ref{ex:ch06:e02}}{This is few-shot prompting or in-context conditioning, not a parameter update. The application must include or explicitly retain the demonstrations for the next independent request. A completed call does not automatically modify the model's weights.}
+\answer{\ref{ex:ch06:e08}}{Top-$k$ first gives $(2/3,1/3,0,0)$, after which threshold 0.6 retains only the first candidate, yielding $(1,0,0,0)$. Top-$p$ first retains the first two candidates because 0.5 is insufficient; after renormalization, top-$k$ two changes nothing. Its result is $(2/3,1/3,0,0)$. The threshold is applied to different intermediate distributions.\par The top-$p$ threshold is checked against the distribution available at that point in the pipeline. Applying top-$k$ first renormalizes the surviving probabilities, which changes the cumulative mass seen by top-$p$. The operations therefore need not commute.}
+\answer{\ref{ex:ch06:e15}}{The independent-attempt probability is $1-0.3^3=0.973$. A persistent misunderstanding of a negation can make failures strongly correlated, invalidating that estimate. Even when one candidate is correct, a selector must identify it using checks that measure the intended property.}
+
+\section*{Chapter 7}
+\textit{Information Retrieval from First Principles.}
+
+\answer{\ref{ex:ch07:e02}}{Room has frequency two in D1, document frequency three, and collection frequency four. Postings are D1 at positions zero and three, D2 at zero, and D4 at one. Average length is $19/6$. Appending room to D1 increases its frequency to three, collection frequency to five, total length to twenty, and average length to $20/6$, while document frequency remains three.}
+\answer{\ref{ex:ch07:e08}}{A universal term has IDF zero. An all-out-of-vocabulary query or a query containing only zero-IDF vocabulary terms can have zero norm. The lab returns score zero for a zero query or document norm, avoiding undefined division.}
+\answer{\ref{ex:ch07:e15}}{Reciprocal rank is $1/2$. AP at six is $(1/2+2/3+3/6)/3=5/9\approx0.555556$. AP at three is $(1/2+2/3)/3=7/18\approx0.388889$. Recall at three is $2/3$.\par Average precision adds the precision at each relevant hit and divides by the total number of relevant documents under the exercise\textquotesingle s convention. At cutoff three, the unseen third relevant document still remains in that denominator. Omitting it would answer a different metric question.}
+
+\section*{Chapter 8}
+\textit{Dense Retrieval and Vector Search.}
+
+\answer{\ref{ex:ch08:e02}}{Passage vectors can be computed before a query in a dual encoder; the current query still needs encoding and comparison. A cross encoder's joint pair computation depends on the query. Exhaustive cross encoding uses 100,000 pair evaluations versus fifty for the candidate stage, a count ratio of 2,000. Batching, input lengths, hardware, retrieval, and other overhead determine wall time.}
+\answer{\ref{ex:ch08:e08}}{Expand the squared norm as $u^\mathsf Tu+v^\mathsf Tv-2u^\mathsf Tv$ and substitute unit norms. The normalized vectors have dot product $24/25$, giving squared distance $2/25=0.08$. Normalizing an unnormalized dot-product model discards norm information and changes its scoring function; the identity applies to the normalized space.\par The identity follows by expanding $(u-v)^{\mathsf T}(u-v)$. For unit vectors, the two self-products equal one, leaving only the dot product to determine distance. State the normalization assumption before using this shortcut to compare retrieval rankings.}
+\answer{\ref{ex:ch08:e15}}{V1 scores $2/11\approx0.181818$, V6 scores $1/12+1/13\approx0.160256$, and V2 scores $1/12\approx0.083333$. Dense recall at two is one; fused recall at two is one half. Generalization requires a real encoder, representative corpus and queries, held-out judgments, and comparisons at common cutoffs and eligibility conditions.}
+
+\section*{Chapter 9}
+\textit{Building a Retrieval-Augmented System.}
+
+\answer{\ref{ex:ch09:e02}}{Sequence probability is $0.7(0.6\cdot0.4)+0.3(0.2\cdot0.8)=0.216$. Token mixing gives $(0.7\cdot0.6+0.3\cdot0.2)(0.7\cdot0.4+0.3\cdot0.8)=0.48\cdot0.52=0.2496$. These concern a specified token sequence under hypothetical conditional distributions, not truth or source applicability.\par The first expression chooses one passage for the whole two-token sequence and sums the two sequence probabilities. The second forms a mixture separately at each token and multiplies those mixtures. Expanding the second product introduces cross terms that are absent from the first model.}
+\answer{\ref{ex:ch09:e08}}{The source interval is $[138,171)$ and its length is thirty-three characters. Rejoining words can remove repeated spaces or replace newlines, changing character positions. A transformation needs an offset mapping or an explicitly different coordinate system.}
+\answer{\ref{ex:ch09:e15}}{The fact may be absent from the corpus, excluded by eligibility, missed by retrieval, removed by context assembly, or present in wording the extractor cannot match. Inspect the complete supplied corpus and eligible chunks, then locate the relevant source through each stage. No observed support establishes neither a zero capacity nor real-world nonexistence.}
+
+\section*{Chapter 10}
+\textit{Improving Retrieval and Evidence Use.}
+
+\answer{\ref{ex:ch10:e02}}{Macro coverage is $(1+1/3)/2=2/3$. Pooled coverage is $(1+1)/(1+3)=1/2$. Complete-evidence fraction is $1/2$. Macro averaging weights requests equally; pooling weights evidence units equally; completeness requires every declared unit for a request.}
+\answer{\ref{ex:ch10:e08}}{B minus C is $0.20\lambda-0.85(1-\lambda)=1.05\lambda-0.85$. The tie is $\lambda=0.85/1.05=17/21\approx0.809524$. B wins above it; C below it. Rescaling relevance changes its coefficient relative to redundancy, so the same numerical weight no longer expresses the same tradeoff.\par Write the two candidate scores as functions of $\lambda$, subtract, and solve where the difference is zero. The sign of that difference determines the winner on either side. This also shows why a numerical tradeoff weight depends on the scales of its component scores.}
+\answer{\ref{ex:ch10:e15}}{Mean search time is $(1+0.25)60=75$ milliseconds; two-call cases take 120 milliseconds. Measure conditional stage latencies, request categories, tail quantiles, and dependence between follow-up use and search cost. The equal-cost formula no longer describes the workload if hard requests are slower.}
+
+\section*{Chapter 11}
+\textit{Evaluating Language and Retrieval Systems.}
+
+\answer{\ref{ex:ch11:e02}}{The challenge set can expose restricted-source failure mechanisms with many targeted cases. Its equal weighting overrepresents that category relative to the stated workload. Reweighting needs justified workload frequencies and representative within-category outcomes; a deliberately selected set of unusually difficult restricted cases is not automatically representative even after weighting.}
+\answer{\ref{ex:ch11:e08}}{ECE is $0.3(0.30)+0.3|2/3-0.6166667|+0.4|0.75-0.875|\approx0.09+0.015+0.05=0.155$. Binning changes how local discrepancies are averaged, and tiny bins have noisy observed accuracies. Predictions can remain identical while this aggregate changes.\par For each bin, multiply its fraction of examples by the absolute gap between observed accuracy and mean confidence. Add the weighted gaps. This calculation summarizes the chosen bins; it does not make each individual confidence estimate calibrated.}
+\answer{\ref{ex:ch11:e15}}{Turns within one conversation share context and may share errors, so two hundred turns need not provide two hundred independent units. Resample conversations as clusters when conversations are the independent sampling units, preserving within-conversation observations and a declared weighting convention. Multiple generations for the same request concern another variation source and require a nested or otherwise appropriate repeated-run design.}
+
+\section*{Chapter 12}
+\textit{Tools, State, and Agent Control.}
+
+\answer{\ref{ex:ch12:e02}}{The environment contains the committed reservation and operation record, while the controller may retain only the proposal and an unknown-outcome error. Lookup by the same trusted caller and idempotency key can recover the recorded receipt. A current reservation lookup then checks whether the record still matches the requested active state.}
+\answer{\ref{ex:ch12:e08}}{Search returns matching rooms at version zero; reserve creates R0001 and returns its receipt at version one; get-reservation returns its current record. Verification compares owner, active status, room, normalized start/end, group size, and accessibility requirement. Approval issuance is a trusted application step and not one of the three counted tool calls.}
+\answer{\ref{ex:ch12:e15}}{Initially $c=0$. Dispatch requires $c<B$ and increments $c$ first; by induction $c\leq B$, with further dispatch blocked at equality. Termination also requires calls and the trusted callback to return or raise and local branches to finish. A timeout ends the caller's wait; the remote service may have committed or may continue unless its contract provides effective cancellation.\par The induction concerns the count of dispatch attempts. It cannot prove a wall-clock bound unless each call and callback also has an appropriate termination contract. Nor can a caller-side timeout prove that an external effect did not occur.}
+
+\section*{Chapter 13}
+\textit{Planning, Memory, and Multi-Agent Systems.}
+
+\answer{\ref{ex:ch13:e02}}{Availability is ready. The brief cannot run until verification succeeds, even if a reservation receipt exists. A pending task $v$ is ready when all direct prerequisites $D(v)$ belong to the currently accepted successful set $S$. Readiness does not guarantee task success or authority for a write.}
+\answer{\ref{ex:ch13:e08}}{Cache invalidation changes the executor's accepted outputs, not service state. Cancellation requires an authorized service operation with current preconditions and a checked result. It may free the room but cannot erase that the booking once existed or reverse an already-read notification.}
+\answer{\ref{ex:ch13:e15}}{The joint success expectation is $\rho p+(1-\rho)p^2$, so covariance is $\rho p(1-p)$ and correlation is $\rho$ for nonconstant indicators. Majority correctness is $0.5(0.7)+0.5(0.784)=0.742$. This follows from the specified joint mixture; pairwise moments alone do not generally specify higher-order events such as a majority.\par In the shared branch, all indicators agree with one Bernoulli draw; in the independent branch, pairwise success probability is $p^2$. Weighting those branches gives the joint expectation. Subtracting $p^2$ yields covariance, and dividing by $p(1-p)$ gives correlation when that denominator is nonzero.}
+
+\section*{Chapter 14}
+\textit{Security, Privacy, and Responsible Operation.}
+
+\answer{\ref{ex:ch14:e02}}{The passage can support an applicable policy claim without granting authority for an operation. Its booking instruction is source content, not a trusted user grant. The gateway enforces the task's permitted tools; the service enforces identity, exact approval, and current preconditions. Official-source metadata alone cannot authorize execution.}
+\answer{\ref{ex:ch14:e08}}{The cache bypasses retrieval on a hit and reuses a staff result under identical question text. Dependencies include trusted identity/role/status, request and date, source snapshot, authorization policy, and relevant generation/retrieval settings. An access epoch changes the key only if callers obtain the current epoch; stale context or revocation handling can still invalidate reuse.}
+\answer{\ref{ex:ch14:e15}}{The joint probability is $0.5\cdot0.2\cdot0.1=0.01$. The chain rule uses conditional probabilities and therefore does not assume independence. A direct answer disclosure or cross-scope cache hit can expose information without an action proposal, so it needs a separate event model. The stated probabilities are hypothetical.\par Multiply conditional probabilities in the order of the event chain. Independence would replace the conditionals with unconditional terms, which is neither required nor asserted. The result applies only to the specified action path; other disclosure mechanisms need their own events.}
+
+\section*{Chapter 15}
+\textit{An Integrated Knowledge-Assistant Project.}
+
+\answer{\ref{ex:ch15:e02}}{Context supplies trusted account identity; payload supplies task data; execution supplies trusted harness approval, budget, and faults; expected supplies evaluator judgments. Only payload is user request content. Passing the whole case risks gold-answer leakage or later code treating harness fields as authority. Exact schemas keep those responsibilities visible.}
+\answer{\ref{ex:ch15:e08}}{Obtain current eligible policy; search; select Alder; obtain exact approval; reserve through gateway/service; read and compare current record; report completion. There are three tool attempts. Retrieval and approval are outside this budget, and a model extension could add generation. A cost or latency study must account for those resources explicitly.}
+\answer{\ref{ex:ch15:e15}}{For example, a group of eight with accessibility required fits Cedar but not Alder. A hard-coded Alder predicate would reject a correct Cedar booking. The evaluator should check the case's allowed result or task predicate, including capacity and requested constraints, rather than universalize the original fixture's selected room.}
+

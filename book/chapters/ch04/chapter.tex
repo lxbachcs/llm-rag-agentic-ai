@@ -1,0 +1,19 @@
+\chapter{Attention and Transformer Language Models}
+\label{chap:ch04}
+\chapterquote{Everyone knows what attention is. It is the taking possession by the mind, in clear and vivid form, of one out of what seem several simultaneously possible objects or trains of thought.}{William James, \emph{The Principles of Psychology} (1890)}
+\begin{learning}
+You will calculate scaled dot-product attention, explain causal and padding masks, trace the shapes through a multi-head block, and connect hidden states to next-token probabilities. You will also estimate computation and cache storage, test whether a decoder leaks future information, and distinguish an attention visualization from an explanation of a model's entire decision.
+\end{learning}
+The preceding chapter turned a token sequence into a matrix of vectors. A model still needs a way to combine information across positions. In ``The room near the two laboratories is available,'' the singular subject and its verb are separated by several words. In a policy passage, a short exception can change the interpretation of an earlier rule. A useful sequence model must learn which information to combine, and under what constraints.
+
+Attention supplies a content-dependent weighted combination of vectors. A Transformer combines attention with position information, nonlinear transformations, residual paths, and normalization. We will build those pieces in a small setting where every shape and several numerical values can be checked. The original Transformer was an encoder--decoder model for sequence transduction~\cite{attention}; our main teaching implementation is a causal decoder, chosen because it directly illustrates next-token language modeling.
+\input{book/chapters/ch04/01-routing}
+\input{book/chapters/ch04/02-attention}
+\input{book/chapters/ch04/03-masks}
+\input{book/chapters/ch04/04-heads}
+\input{book/chapters/ch04/05-blocks}
+\input{book/chapters/ch04/06-position}
+\input{book/chapters/ch04/07-architectures}
+\input{book/chapters/ch04/08-generation}
+\input{book/chapters/ch04/09-efficiency}
+\input{book/chapters/ch04/10-lab-exercises}

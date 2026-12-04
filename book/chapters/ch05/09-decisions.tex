@@ -1,0 +1,45 @@
+\section{Choose an intervention from the failure}
+\index{adaptation!evaluation}\index{model selection}
+Training is a means to change behavior, not a requirement for every project. Start with a diagnosis that can be tested. If the assistant cannot access a new document, a retrieval or data-access change is a direct candidate. If it repeatedly misunderstands an output convention despite clear instructions and representative examples, supervised adaptation may be worth testing. If it handles factual content but produces responses that violate a well-defined preference rubric, preference learning may be relevant.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}XXX@{}}
+\toprule
+Observed failure & Candidate intervention & Evidence to collect\\
+\midrule
+Current policy absent from input & Update sources and retrieval & Versioned retrieval and answer tests\\
+Response format unreliable & Prompt/schema checks; then SFT if justified & Parse rate and semantic validity\\
+Domain language poorly modeled & Domain data or continued pretraining & Held-out domain loss and task outcomes\\
+Useful answers ranked poorly & Preference data and learning & Independent rubric and subgroup checks\\
+Action claimed without success & Application state and tool checks & Authorized writes and receipts\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The table lists hypotheses, not exclusive categories. Retrieval can fail because a model does not understand a query, and a formatting problem can hide a task misunderstanding. Test the simplest plausible mechanism with a controlled change and inspect errors before committing to a larger intervention.
+
+\subsection{Keep the comparison interpretable}
+A useful adaptation experiment defines a base checkpoint, a fixed evaluation set, a data version, and a small set of candidate changes. Hold the prompt template and decoding settings fixed when isolating a training change. If changing the interface is part of the proposal, evaluate that as an explicit system variant.
+
+Report more than an average. For the campus assistant, separate current-policy questions, obsolete-policy traps, missing-evidence cases, and requests that require action. A model can gain on common easy questions while regressing on a small but important class. Include uncertainty from finite samples and, when feasible, variation across training or generation seeds. A difference of two cases in a tiny test set should not be described as a stable broad improvement without further evidence.
+
+\begin{example}[An ablation that answers a question]
+Compare three systems on the same newly authored policy questions: the base model with the original prompt, the base model with improved evidence formatting, and an adapted model with that same improved formatting. Comparing the first and second systems isolates the formatting change; comparing the second and third estimates the additional effect of adaptation under the new interface. Comparing only the first and third would mix the effects of formatting and training.
+\end{example}
+
+Inspect failures manually as well as numerically. If the adapted model cites the right source but copies a negation incorrectly, that suggests a different mechanism from retrieving the wrong policy. Store enough trace information to separate these cases without logging unnecessary private content.
+
+\subsection{A release decision includes maintenance}
+An adaptation is tied to a base, data version, and objective. Decide how future source changes will be handled, which regressions block deployment, who can update the configuration, and how the previous version can be restored. A promising experiment without these procedures is not yet a maintainable product component.
+
+For a classroom project, write a short model record with the intended task, training data, known exclusions, checks performed, and limitations. State whether reported results come from a trained model, a numerical teaching example, a fixed fixture, or a hypothetical calculation. This distinction is essential in our book: the low-rank lab demonstrates matrix optimization, while later application labs demonstrate retrieval and control logic.
+
+\subsection{What training cannot certify on its own}
+Training can make a behavior more likely. It does not by itself certify source truth, enforce database permissions, prove that a tool succeeded, or prevent every malicious input from influencing a model. Those responsibilities require evidence and controls in the surrounding system.
+
+This observation should shape the division of labor. Let the model propose a structured booking request, but let application code validate identity, permissions, availability, and the receipt. Let the model explain a policy, but keep its source version and supporting passage inspectable. Learning and engineering controls can reinforce each other when their roles are explicit.
+
+\begin{checkpoint}
+Before starting adaptation, complete four sentences: ``The failure is \ldots''; ``The proposed training signal measures \ldots''; ``The held-out test will establish \ldots''; and ``The application must still enforce \ldots.'' If the sentences describe different tasks, revise the experiment before collecting more data.
+\end{checkpoint}

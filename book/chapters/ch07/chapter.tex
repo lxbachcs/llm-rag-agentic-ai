@@ -1,0 +1,20 @@
+\chapter{Information Retrieval from First Principles}
+\label{chap:ch07}
+\chapterquote{The summation of human experience is being expanded at a prodigious rate, and the means we use for threading through the consequent maze to the momentarily important item is the same as was used in the days of square-rigged ships.}{Vannevar Bush, ``As We May Think,'' \emph{The Atlantic} (1945)}
+\begin{learning}
+You will distinguish an information need from a query, build an inverted index, calculate Boolean matches and ranked lexical scores, and explain term-frequency saturation and length normalization. You will also compute precision, recall, reciprocal rank, average precision, and normalized discounted cumulative gain under explicit conventions, then diagnose what a ranking metric does and does not establish.
+\end{learning}
+A student asks how far ahead a study room can be booked. The collection contains student-room rules, staff-room rules, library loan instructions, accessibility information, and an obsolete notice. A fluent model cannot use the right evidence if the retrieval stage supplies only the wrong policy. Before adding generation, we need to understand how a system selects documents.
+
+Information retrieval searches a collection for items useful to an information need. Lexical methods use matching terms and statistics of their occurrence. They are useful both in their own right and as baselines for learned retrieval. Their inspectable arithmetic makes them a good starting point: we can see why a document matched, which terms contributed to its score, and which relevant item was missed.
+
+Our main numerical example uses six deliberately tiny token strings. They are not full policies and cannot support a real answer about Northbridge. Their purpose is to make postings, weights, and rankings calculable by hand. Later chapters build a richer versioned corpus and connect retrieval to evidence-based answers.
+\input{book/chapters/ch07/01-needs}
+\input{book/chapters/ch07/02-analysis}
+\input{book/chapters/ch07/03-indexes}
+\input{book/chapters/ch07/04-boolean}
+\input{book/chapters/ch07/05-tfidf}
+\input{book/chapters/ch07/06-bm25}
+\input{book/chapters/ch07/07-metrics}
+\input{book/chapters/ch07/08-diagnosis}
+\input{book/chapters/ch07/09-lab-exercises}

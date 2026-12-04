@@ -1,0 +1,54 @@
+\section{Availability changes between observation and action}
+\index{concurrency}\index{atomic operation}
+A search is a snapshot, not a lock on a room. Imagine two students searching at nearly the same time. Both see Alder available for 10:00--11:00. If each assistant assumes the search result is a reservation promise, both may report success before either write is accepted. The correct decision point is the service's current check and mutation together.
+
+\subsection{Intervals make conflicts precise}
+Represent a booking as a half-open interval $[b,e)$: the start is included and the end is excluded. Two positive-duration intervals $[b_1,e_1)$ and $[b_2,e_2)$ overlap exactly when
+\begin{equation}
+ b_1<e_2 \quad\text{and}\quad b_2<e_1.
+ \label{eq:ch12:overlap}
+\end{equation}
+This definition permits one meeting to end when the next begins. It does not include a cleaning buffer; if a service needs such a buffer, it must define and enforce one explicitly.
+
+\begin{example}[Overlap and adjacency]
+Alder has an active reservation from 10:00 to 11:00. A proposed 10:30--11:30 booking overlaps because both inequalities in Equation~\ref{eq:ch12:overlap} hold. A proposed 11:00--12:00 booking does not: the existing end equals the new start, making one strict inequality false. A proposed 09:00--10:00 booking is likewise adjacent. Cancelled records do not block the room in this simulator.
+\end{example}
+
+Availability is only one precondition. The room must exist, capacity and accessibility must fit, the user's current window and duration rules must hold, and the student's future-reservation count must remain below its limit. Two concurrent requests for different rooms could still compete for a student's final quota slot. Protecting only a room-specific check would not necessarily protect the account-level invariant.
+
+\subsection{Check and commit inside one boundary}
+The simulator places the operation lookup, approval check, current booking checks, record creation, version update, receipt storage, and grant consumption inside one reentrant lock. Another local thread cannot interleave its corresponding operation within that protected region. A read also takes the lock, so it receives a coherent snapshot from this in-memory service.
+
+The essential shape is:
+\begin{lstlisting}
+with service_lock:
+    if prior_operation_exists(user, key):
+        return matching_stored_receipt()
+    check_scoped_approval()
+    check_current_preconditions()
+    create_reservation()
+    store_operation_receipt()
+    consume_approval()
+    return receipt
+\end{lstlisting}
+The snippet omits serialization, error handling, and field details; the executable implementation is in \path{code/reservation_service.py}. The ordering matters. Storing a successful receipt before the mutation would risk a receipt for work that did not happen. Mutating and then leaving operation recording outside the protected region would weaken duplicate protection.
+
+\begin{example}[Two callers, one room]
+Two staff callers hold separate valid grants for Alder at the same interval. They issue writes from two local threads. Whichever enters the protected operation first can create the reservation. The other then sees the updated state and receives \code{conflict}. The test requires one success, one conflict, and one reservation; it does not assume which caller wins.
+\end{example}
+
+This establishes a limited concurrency property for the supplied implementation. A Python lock coordinates threads using the same object in one process. It does not coordinate several independent service processes, survive a crash, or provide a database transaction. A deployed design would need an appropriate shared transactional boundary or other proven concurrency mechanism. Merely copying the lock syntax into each worker would not provide global exclusion.
+
+\subsection{State versions help interpret observations}
+The service starts at version zero. Each accepted reservation increments the version; cancelling an active reservation increments it again. Replaying a recorded operation does not increment it. A read reports the current version, allowing a trace to show that its observations came from different moments.
+
+A version is not a guarantee of freshness forever. Search at version zero may be followed by a write at version one because another operation occurred in between. This simulator does not require the caller's search version to match at write time; it rechecks the specific current conditions. A different API could use an expected-version field and reject any intervening change. That approach makes a different tradeoff: even an unrelated change might force a retry if the version is global.
+
+Version numbers also do not replace authorization. Knowing version 12 does not give access to the records that produced it. The teaching service's global version is a simple diagnostic field; a real service would decide whether exposing such metadata is appropriate for its access model.
+
+\subsection{Cancellation is another state transition}
+Cancellation changes a record's status rather than deleting its history. This supports later receipt interpretation and frees its interval for future searches. The owner must authorize the cancellation, and the service applies its stated time cutoff. If a record is already cancelled, a newly approved cancellation operation returns a cancelled outcome without another reservation-state version increment.
+
+Cancellation should not be described as erasing the original booking. The initial operation still occurred, and its stored receipt still says it reserved the room. A subsequent operation changed the record. This distinction becomes essential when a controller recovers an old receipt: the receipt describes an event, while the record describes current status.
+
+A controller should not automatically cancel merely to make a failed run appear clean. If the user still wants the room, cancellation may undo useful work. If another party now depends on the reservation, compensation may have consequences. Recovery needs a stated goal and authority, rather than a blanket rule that every partial workflow must be reversed.

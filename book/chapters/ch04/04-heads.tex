@@ -1,0 +1,62 @@
+\section{Multiple heads and their dimensions}
+\label{sec:ch04:heads}
+\index{multi-head attention}\index{output projection}
+One attention head forms one set of compatibility scores and one weighted combination per query. Multiple heads provide several learned projections and therefore several combinations. They can represent different relationships, although no rule guarantees that a particular head will specialize in a human-named function such as subject agreement or citation tracking.
+
+Let the input width be $d$ and the number of heads be $h$. In a common configuration, each head uses $d_k=d_v=d/h$, requiring divisibility. For head $r$, compute
+\[
+Q_r=HW_{Q,r},\quad K_r=HW_{K,r},\quad V_r=HW_{V,r},
+\]
+then
+\[
+O_r=\operatorname{Attention}(Q_r,K_r,V_r).
+\]
+Concatenate the outputs along the feature dimension and apply an output projection:
+\begin{equation}
+\operatorname{MHA}(H)=\operatorname{Concat}(O_1,\ldots,O_h)W_O.
+\label{eq:ch04:mha}
+\end{equation}
+Here $W_O\in\R^{h d_v\times d}$. The output width returns to $d$, which will allow a residual addition to the original input.
+
+\begin{example}[An eight-dimensional block]
+For $d=8$ and $h=2$, each head has four query, key, and value coordinates. An input of five tokens has shape $5\times8$. Each projected head array is $5\times4$, each attention matrix is $5\times5$, and each head output is $5\times4$. Concatenation produces $5\times8$, and an $8\times8$ output projection preserves that shape.
+
+If the two head outputs at one position are $(1,0,2,0)$ and $(0,3,0,4)$, concatenation produces $(1,0,2,0,0,3,0,4)$. It does not add the head vectors coordinate by coordinate. The output matrix subsequently learns how to combine the concatenated features.
+\end{example}
+
+\subsection{Packed projections are an implementation choice}
+Instead of storing a separate matrix for each head, an implementation can store $W_Q\in\R^{d\times d}$ and reshape the projected result into head and feature axes. The same is done for keys and values. This can express the same learned maps with a convenient matrix multiplication.
+
+For a batch, a typical progression is
+\[
+B\times T\times d
+\ \longrightarrow\ B\times T\times h\times d_k
+\ \longrightarrow\ B\times h\times T\times d_k.
+\]
+The transpose moves the head axis so that attention can be computed separately for each head. Joining heads reverses the transformation. A reshape alone does not exchange semantic axes; it reinterprets contiguous entries in an order determined by the array layout. Incorrect reshaping can silently mix tokens and heads while preserving the total number of entries.
+
+In the lab, the code explicitly reshapes to token, head, and coordinate axes, transposes to head, token, and coordinate, and joins the outputs back in the reverse order. Testing with more than one token and head is necessary. A one-token example can hide an axis permutation that fails on a longer sequence.
+
+\subsection{Parameter counting}
+Under the common equal-width configuration and without biases, all query projections together contain $d^2$ parameters. Keys and values each contribute another $d^2$, and the output projection contributes $d^2$. The attention projections therefore contain $4d^2$ parameters.
+
+\begin{example}[Head count and parameter count]
+At $d=512$, the four projection matrices contain
+\[
+4(512)^2=1{,}048{,}576
+\]
+parameters, excluding biases. Using eight heads of width 64 or sixteen heads of width 32 leaves that count unchanged in this configuration. The number of heads changes the division into subspaces, not the total projected width. Other architectures, including shared key/value heads, change this accounting.
+\end{example}
+
+The parameter count does not equal the attention-matrix storage. If all weights are materialized, there are $B h T^2$ attention coefficients for a batch of equal-length self-attention sequences. Increasing head count at fixed $d$ can therefore change temporary memory even when projection parameters remain fixed. Efficient kernels may avoid storing the full matrix, as discussed later.
+
+\subsection{Why more heads are not automatically better}
+With fixed width, more heads mean fewer coordinates per head. This changes each compatibility function and the mixtures available before the output projection. Additional heads can be useful, redundant, or poorly trained. Their value is an empirical architectural question, not a monotonic theorem.
+
+A head can also be inactive or contribute information that is later canceled or transformed. Naming heads from a few visualizations risks overinterpretation. If a head appears to track a relevant source token, test whether intervening on its contribution changes the output in a consistent, task-relevant way. Even then, describe the observed setting rather than assigning a universal role.
+
+\begin{checkpoint}
+A developer averages two head outputs instead of concatenating them, then uses an output matrix designed for concatenated width. What happens? The dimensions no longer match. If the developer also changes the output matrix to make them match, the program runs but implements a different architecture with less independent information at that point.
+\end{checkpoint}
+
+Multi-head attention gives us a flexible information-mixing component. It does not by itself constitute a complete Transformer. The next section adds the local nonlinear computation and pathways that allow many such components to be stacked.

@@ -1,0 +1,45 @@
+\section{Retrieve again only for an identified information gap}
+\index{adaptive retrieval}
+A single retrieval pass may leave a question partly unanswered. Adaptive retrieval changes the next search according to what has already been found. The simplest useful control loop maintains a list of evidence needs, marks supported needs, and issues a bounded follow-up for an unresolved one.
+
+The difficult part is deciding whether evidence is sufficient. A model can say ``I have enough information'' while overlooking an exception, or keep searching despite already having the answer. Treat sufficiency judgments as predictions to evaluate. The system also needs hard limits that do not depend on the model's willingness to stop.
+
+\subsection{Represent a retrieval state}
+A useful state contains the original question, trusted request context, current evidence, identified open questions, queries already tried, and remaining budgets. A transition can add a new query result, mark a supported relation, record a failure, or terminate with a full or partial answer.
+
+This is a small preview of the control-loop design in Part III. Here the actions only retrieve information. They do not reserve rooms or modify user records. Even read-only loops consume time and can expose restricted data if their search boundary is wrong, so every follow-up must retain the original authorization constraints.
+
+\begin{example}[A bounded campus plan]
+The lab executes an authored plan with three useful searches: Alder's capacity and step-free entrance, the student duration and identity conditions, and East Library's hours on 24 December. A repeated Alder query with different capitalization and spacing is suppressed. A later personal-balance query is not executed because the three-call budget has been reached. The returned blocks remain source-linked; the program does not claim to decide personal eligibility or make a booking.
+\end{example}
+
+The plan is fixed in code, so this demonstration tests budget enforcement and deduplication rather than learned planning. A model-generated plan could use the same execution boundary, but would need tests for query relevance, unsupported assumptions, and missing constraints.
+
+\subsection{Use more than one stopping condition}
+A maximum call count guarantees a finite number of retrieval calls if each call returns. It does not by itself guarantee a finite wall time: an external search could stall. A deployed loop also needs timeouts, cancellation behavior, and a total deadline. The offline lab uses local search and does not simulate network timeouts.
+
+Other useful stopping conditions include a satisfied evidence contract, no new evidence, repeated queries, an exhausted context budget, or an unresolved ambiguity requiring user input. These conditions serve different purposes. ``No new evidence'' says recent searches did not add information; it does not prove that the answer is absent from the entire corpus.
+
+The lab canonicalizes queries by lowercasing and collapsing whitespace for duplicate detection. Thus ``Alder capacity'' and `` ALDER   capacity '' are the same tried query. It does not recognize semantic paraphrases as duplicates. A learned or embedding-based duplicate detector would be a different component, potentially suppressing a useful query that only appears similar.
+
+The union of retrieved chunks is deduplicated by chunk ID. Two distinct chunks repeating the same sentence remain distinct. Semantic redundancy and exact identity are separate concerns; the selection stage can address the former after the loop gathers candidates.
+
+\subsection{Budget expected work as well as worst-case work}
+Suppose every request performs one search costing $c_r$, and a fraction $p$ performs exactly one additional search. Ignoring other stages, expected search cost is
+\begin{equation}
+ \E[C]=(1+p)c_r.
+\end{equation}
+With $p=0.3$ and a hypothetical 40-millisecond search cost, the mean is 52 milliseconds, while requests taking the second search spend 80 milliseconds on serial search. This arithmetic assumes identical search costs and no overlap; a real service needs measured latency distributions.
+
+A low average can conceal a slow tail. Requests that repeatedly fail to find evidence may also be those with the largest candidate sets or longest model calls. A bounded design protects the worst case, while conditional measurements show which requests pay the extra cost.
+
+Adaptive retrieval should earn that cost through better supported outcomes or lower work on easy cases. If every request always takes the maximum number of steps, the system is effectively a fixed multi-query workflow with extra control overhead. That can still be useful, but the description should match its behavior.
+
+\subsection{Self-RAG learns retrieval and critique behavior}
+Self-RAG trains a model to generate special reflection tokens alongside text, including decisions about retrieval and assessments of relevance, support, and utility~\cite{selfrag}. Its training and decoding procedure makes those signals part of the model's behavior. This differs from adding the sentence ``reflect carefully'' to an otherwise unchanged model's prompt.
+
+The reflection signals can guide whether to retrieve and which generated segments to prefer. They remain model predictions. A support token does not replace an external check that the cited evidence actually supports the claim. A model can misjudge its own output, especially under distribution shift or misleading sources.
+
+For a first implementation, keep the conceptual layers separate: a model proposes whether another search may help; a controller enforces budgets and allowed operations; retrieved evidence supplies factual support; and evaluation checks outcomes. Combining these roles into one unexamined string of reflection makes failures harder to locate.
+
+The lab does not train Self-RAG or reproduce its reported experiments. It demonstrates the controller properties that remain necessary even when a learned retrieval policy is added. Reading a research method as a set of responsibilities, assumptions, and measurements is more useful than treating its name as a guarantee of reliability.

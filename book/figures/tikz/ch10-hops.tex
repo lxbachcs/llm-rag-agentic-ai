@@ -1,0 +1,15 @@
+\begin{tikzpicture}[x=1cm,y=1cm,
+  hop/.style={font=\scriptsize\bfseries,text=figBlue}]
+\node[inbox,text width=2.6cm] (q) at (-0.45,0) {Question about\\an exception};
+\node[databox,text width=3.3cm] (p) at (4.0,0) {{\footnotesize\bfseries Source 1: policy}\\names the\\responsible office};
+\node[newtok,font=\footnotesize,align=center,inner sep=3pt] (bridge) at (7.35,0) {bridge\\[-1pt]\textbf{office ID}};
+\node[databox,text width=3.3cm] (d) at (10.75,0) {{\footnotesize\bfseries Source 2: directory}\\gives that\\office's contact};
+\node[outbox,text width=4.6cm] (a) at (7.35,-2.5) {Answer citing \emph{both} sources\\and recording the bridge};
+\draw[flow] (q)--node[hop,above=2pt]{hop 1}node[lbl,below=2pt]{search}(p);
+\draw[flow,draw=figOchre] (p)--(bridge);
+\draw[flow,draw=figOchre] (bridge)--(d);
+\node[hop,below=4pt,align=center] at (bridge.south) {hop 2\\[-1pt]\normalfont\itshape extract, then query};
+\draw[flow] (p.south)|-([yshift=4pt]a.west);
+\draw[flow] (d.south)|-([yshift=4pt]a.east);
+\node[riskbox,font=\scriptsize,text width=3.6cm,anchor=north west] at (-1.75,-1.55) {If the office name is invented, hop 2 finds a real page for the \emph{wrong} office; the second citation does not repair the bridge.};
+\end{tikzpicture}

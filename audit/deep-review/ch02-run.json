@@ -1,0 +1,43 @@
+{
+  "setting": "synthetic 2-feature, 3-class example; no language model",
+  "seed": 7,
+  "updates": 400,
+  "learning_rate": 0.15,
+  "l2_coefficient": 0.01,
+  "max_gradient_check_absolute_error": 1.2450929176566206e-11,
+  "initial_regularized_loss": 1.0986122886681098,
+  "final_regularized_loss": 0.11024341484212591,
+  "training_correct": 6,
+  "training_n": 6,
+  "held_out_correct": 3,
+  "held_out_n": 3,
+  "held_out_predictions": [
+    0,
+    1,
+    2
+  ],
+  "W": [
+    [
+      1.9637235351143603,
+      -1.9732263398484302,
+      0.009502804734071172
+    ],
+    [
+      -0.9669776339658823,
+      -0.7862326780161328,
+      1.7532103119820137
+    ]
+  ],
+  "b": [
+    0.30080417305217877,
+    0.3535473247384785,
+    -0.6543514977906579
+  ],
+  "softmax_example": [
+    0.6652409557748218,
+    0.24472847105479764,
+    0.09003057317038046
+  ],
+  "single_binary_update_loss": 0.5759394198788436,
+  "extreme_logit_loss": 1000.0
+}

@@ -1,0 +1,85 @@
+\section{Log loss, entropy, and prediction quality}
+\label{sec:ch02:loss}
+\index{cross-entropy}\index{negative log likelihood}\index{entropy}\index{perplexity}
+A training objective translates the desired prediction behavior into a numerical quantity. For a categorical outcome whose observed class is $y$, a common per-example loss is
+\begin{equation}
+\ell(\vect{p},y)=-\log p_y.
+\label{eq:ch02:nll}
+\end{equation}
+This is negative log likelihood. A model that assigns a larger probability to the observed outcome receives a smaller loss. The logarithm turns products of probabilities into sums, making a sequence objective easier to optimize and compute.
+
+With natural logarithms, information quantities are measured in \emph{nats}. Using logarithms of base two instead gives bits. Changing the base multiplies all losses by a constant; it does not change which predictions minimize the objective. State the base when reporting values.
+
+\begin{example}[Correct choice versus probability quality]
+A three-class predictor assigns $(0.51,0.48,0.01)$ to a case whose true class is the first. Another assigns $(0.95,0.04,0.01)$. Both make the correct greedy choice, but their losses are approximately $0.6733$ and $0.0513$. Accuracy treats them the same on this case, while log loss rewards the larger probability assigned to the observation.
+
+If the observed class were instead the third, both would incur loss $-\log0.01\approx4.6052$. A confident error is heavily penalized. This is one reason log loss carries more information than a correct/incorrect decision alone.
+\end{example}
+
+For the toy logits $(2,1,0)$ in Example~\ref{ex:ch02:softmax}, an observation of the second token gives
+\[
+\ell=-\log(0.244728)\approx1.407606.
+\]
+Observing the first token instead gives approximately $0.407606$. The difference is exactly one in exact arithmetic because the relevant logit difference is one.
+
+\subsection{Average loss and training data}
+For $n$ observed pairs $(x_i,y_i)$, define the mean empirical loss
+\[
+L(\theta)=\frac1n\sum_{i=1}^{n}-\log p_\theta(y_i\mid x_i).
+\]
+The term empirical means that the quantity is computed from the observed sample. A training algorithm seeks parameter values with lower loss, possibly with an additional regularization term. The average makes the scale independent of dataset size when examples have comparable weighting.
+
+For an autoregressive token sequence, the log of Equation~\ref{eq:ch01:chain} is a sum of token log probabilities. The mean token loss is
+\[
+L_{\mathrm{token}}(\theta)
+=-\frac1T\sum_{t=1}^{T}\log p_\theta(x_t\mid x_{<t}).
+\]
+When training on multiple sequences, specify whether the mean is taken over all target tokens or over per-sequence means. These weight examples differently when lengths vary. Padding positions should not silently contribute as if they were ordinary observed tokens.
+
+\subsection{Cross-entropy generalizes the observed label}
+A one-hot target vector $\vect{y}$ has one entry equal to one, at the observed class, and all other entries zero. Then negative log likelihood can be written
+\[
+\ell=-\sum_{j=1}^{K}y_j\log p_j.
+\]
+More generally, for a target distribution $\vect{r}$, the \emph{cross-entropy} is
+\[
+H(\vect{r},\vect{p})=-\sum_j r_j\log p_j.
+\]
+It is the expected log loss when outcomes follow $\vect{r}$ and predictions use $\vect{p}$. The convention $0\log p=0$ handles target probabilities of zero. If $r_j>0$ but $p_j=0$, the cross-entropy is infinite.
+
+The \emph{entropy} of $\vect{r}$ is $H(\vect{r})=-\sum_j r_j\log r_j$. It measures uncertainty under that distribution. A binary distribution $(0.5,0.5)$ has entropy $\log2\approx0.6931$ nats. The more concentrated distribution $(0.9,0.1)$ has entropy about $0.3251$ nats. These quantities describe the specified distributions, not the semantic importance of the outcomes.
+
+\begin{example}[A mismatched predictor]
+Let the actual toy outcome distribution be $\vect{r}=(0.5,0.5)$ and the predicted distribution be $\vect{p}=(0.9,0.1)$. Then
+\[
+H(\vect{r},\vect{p})=-0.5\log0.9-0.5\log0.1\approx1.2040.
+\]
+Predicting $\vect{r}$ itself gives cross-entropy $0.6931$. The overly concentrated predictor has worse expected log loss, even though it sometimes assigns a very high probability to the observed class.
+\end{example}
+
+The difference is the Kullback--Leibler divergence,
+\[
+D_{\mathrm{KL}}(\vect{r}\|\vect{p})
+=\sum_j r_j\log\frac{r_j}{p_j}
+=H(\vect{r},\vect{p})-H(\vect{r}).
+\]
+It is nonnegative and equals zero when, and only when, the distributions agree, subject to the usual support conventions. It is not a distance in the ordinary geometric sense: it is generally asymmetric and does not satisfy the triangle inequality. We use it later when comparing a model to a reference policy.
+
+For positive probabilities, nonnegativity follows from $\log u\le u-1$. Apply that inequality to $u=p_j/r_j$, multiply by $r_j$, and sum. If $\vect{r}$ has full support, the resulting bound is
+\[
+-\sum_jr_j\log(p_j/r_j)\ge\sum_j(r_j-p_j)=0.
+\]
+Zero target entries can be handled by restricting the sum to their support; any predicted mass outside that support keeps the bound nonnegative. The argument explains why matching the true distribution minimizes expected log loss, although a finite training sample need not reveal that distribution exactly.
+
+\subsection{Perplexity and its limits}
+Perplexity is the exponential of mean token log loss when natural logs are used:
+\[
+\operatorname{PPL}=\exp(L_{\mathrm{token}}).
+\]
+A uniform predictor over $K$ tokens has loss $\log K$ and perplexity $K$. This gives an intuitive reference: perplexity can be viewed as an effective number of equally likely choices under the measured cross-entropy. It need not be an integer.
+
+Perplexity is meaningful only with the tokenization, data, and averaging convention specified. Two tokenizers can divide the same text into different numbers of targets, so their per-token losses are not directly comparable. A low perplexity on familiar text also does not establish that a system can cite a source correctly or carry out an authorized action. Those are application-level outcomes with additional requirements.
+
+\begin{pitfall}
+Minimizing training log loss is not the same as minimizing every task error. A predictor can improve its average token likelihood while still failing on rare identifiers, outdated facts, or the exact action that matters to a user. Evaluate the application contract in addition to the training objective.
+\end{pitfall}

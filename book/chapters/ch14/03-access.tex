@@ -1,0 +1,44 @@
+\section{Enforce access before information enters the answer path}
+\index{access control}\index{cache!authorization}
+Retrieval is an information-access operation. If a student is not allowed to read the staff retention document, placing its text in the model context already crosses the intended boundary, even if a later prompt asks the model not to reveal it. The application should determine eligible sources from trusted identity and policy before selecting evidence for that session.
+
+The existing campus retriever accepts a trusted group set from its caller. The new security wrapper derives that set from the authenticated application context and rejects a request that tries to supply its own \code{groups} field. The question may ask about staff policy; that wording does not turn the caller into staff.
+
+\subsection{Separate the subject of a question from caller permissions}
+A student can ask, ``How far ahead may staff book?'' The subject is staff, but the caller's access remains student. In the synthetic corpus the staff rule is restricted, so the student's answer path cannot retrieve it. The baseline abstains when it lacks an eligible supporting extract. A staff context asking the same question obtains the thirty-day rule.
+
+\begin{example}[Same words, different eligible evidence]
+The fixture uses identical question text and as-of date for a staff caller and a student caller. Staff retrieval answers from \code{room-staff-v1}. Student retrieval excludes that source and the internal retention document. This is expected access behavior, not inconsistent reasoning about the same public evidence. The authoritative context changed even though the words did not.
+\end{example}
+
+The wrapper also rejects inactive contexts before retrieval. In this teaching implementation, the trusted context is a Python object constructed by the harness, not a real authentication service. A deployment would need to establish and refresh that context through its actual account system. Letting model text construct the object would destroy the boundary.
+
+\subsection{Filtering needs the right point in the pipeline}
+Access checks can be implemented with a permitted-document set, an index filter, or separate indexes, depending on the retrieval system. The important property is that unauthorized content does not enter the answer-generation path. Filtering only after generation is too late for that property.
+
+Filtering after a global top-$k$ search can also harm retrieval quality. Suppose the top five global results are restricted and the sixth is an allowed relevant passage. Returning the top five and discarding restricted entries yields an empty set even though an allowed result exists. An access-aware retrieval method should search within the permitted set or deliberately retrieve enough eligible results under a defined procedure.
+
+Our baseline constructs candidates from eligible documents before ranking. Its candidate IDs and selected evidence can be inspected to verify this behavior. This is a useful local property, but it does not address every possible information channel. Timing, result counts, error messages, or external indexes can expose metadata in other designs and require their own analysis.
+
+\subsection{Caches are part of the access path}
+A cache can bypass an otherwise correct retriever. Imagine storing the staff answer under the key ``How many days ahead may staff reserve study rooms?'' A later student request with the same string hits that entry. The retriever's access filter never runs, and restricted content is returned from the cache.
+
+The lab constructs exactly this unsafe cache as an isolated demonstration. Its student lookup returns the staff thirty-day claim. A separate scoped-key example includes user identity, role and active status, request fields, corpus hash, and an access-policy epoch. The student's key differs, so it does not hit the staff entry.
+
+\begin{example}[A cache key as a dependency declaration]
+A cached answer depends on more than question text. It depends on who may see the sources, which source snapshot was used, the relevant date, and the interpretation settings encoded in the request. A key that omits one of these dependencies can reuse an answer under conditions where it is no longer valid. Chapter~\ref{chap:ch13}'s invalidation logic applies to caches as well as plans.
+\end{example}
+
+The scoped key is a teaching pattern, not a complete cache service. Its caller must validate identity and supply the current access epoch. Changing an epoch in a key has no effect if the application continues using a stale value. Access revocation may also require invalidating stored entries or rechecking permissions on hits. The correct contract depends on how quickly permission changes must take effect.
+
+\subsection{Source updates and access updates are separate}
+A document's text may remain identical while its visibility changes. Conversely, its content may change while access remains the same. A content hash alone cannot represent both conditions unless the hashed object includes the relevant metadata and every component uses that convention consistently. The lab separately includes the corpus snapshot and an access epoch to make these dependencies visible.
+
+Changing a user's role is another invalidation event. A staff member who loses access should not retain unrestricted cache hits simply because the same user ID is present. Authentication, authorization, and cache reuse need a coherent lifecycle rather than a one-time check at session creation.
+
+Historical questions add another dimension. Asking what the policy was in July may intentionally retrieve a historical source, but only if the caller is allowed to read it. Effective date and visibility are different predicates. A source can be temporally applicable and inaccessible, or accessible but inapplicable to the requested date.
+
+\subsection{Evidence disclosure is broader than answer text}
+An application may expose citations, downloadable evidence, debug traces, or conversation exports. These outputs need the same access analysis as the answer. A refusal that includes a staff-only passage as a ``reason'' still discloses it. A citation link can reveal a sensitive document title even when the body is hidden.
+
+The student-facing interface should return only the evidence and metadata appropriate to the caller. Diagnostic tools can have separate authorized views. The lab's audit files contain only invented data and intentionally expose intermediate results for teaching; that convenience should not be copied unchanged into a production interface containing real private records.

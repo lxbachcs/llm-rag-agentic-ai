@@ -1,0 +1,94 @@
+\section{Scaled dot-product attention}
+\label{sec:ch04:attention}
+\index{scaled dot-product attention}
+The dot product supplies a simple compatibility score between a query and a key. For query row $i$ and key row $j$, define
+\[
+s_{ij}=\frac{\vect{q}_i^\mathsf T\vect{k}_j}{\sqrt{d_k}}.
+\]
+Normalize the scores over source positions for each query:
+\[
+a_{ij}=\frac{\exp(s_{ij})}{\sum_{r=1}^{S}\exp(s_{ir})}.
+\]
+Then compute $\vect{o}_i=\sum_j a_{ij}\vect{v}_j$. In matrix form,
+\begin{equation}
+\operatorname{Attention}(Q,K,V)
+=\softmax_{\mathrm{row}}\!\left(\frac{QK^\mathsf T}{\sqrt{d_k}}\right)V.
+\label{eq:ch04:attention}
+\end{equation}
+The row subscript is essential: each query receives its own distribution over keys. Normalizing columns would implement a different operation.
+
+\subsection{Why divide by a square root?}
+A useful scale calculation assumes that query and key coordinates are independent, have mean zero and variance one, and that the coordinate products are independent. Under those assumptions, a sum of $d_k$ products has variance $d_k$. Dividing by $\sqrt{d_k}$ produces variance one. This motivates keeping the typical score scale from growing automatically with representation width.
+
+These assumptions are an explanatory approximation, not a theorem that trained coordinates remain independent or standardized. The point is that large score gaps can make softmax highly concentrated and its derivatives small in many directions. Scaling controls one source of such growth. Learned parameter scales, normalization, and other design choices also matter.
+
+\begin{example}[Dimensions before arithmetic]
+Let $Q$ have shape $4\times2$, $K$ have shape $6\times2$, and $V$ have shape $6\times3$. Then $QK^\mathsf T$ is $4\times6$, row-wise softmax keeps that shape, and multiplying by $V$ gives $4\times3$. The scale is $\sqrt2$, because query and key dimension is two. Neither the number of keys nor the value dimension determines this scale in the stated formula.
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\input{book/figures/tikz/ch04-attention-shapes}
+\caption{Shapes in Equation~\eqref{eq:ch04:attention} for the example \emph{Dimensions before arithmetic}: $Q$ is $4\times2$, $K$ is $6\times2$, and $V$ is $6\times3$. Each query row of $A$ is a distribution over the six keys. No mask is applied, and the weight shading is illustrative.}
+\label{fig:ch04:shapes}
+\end{figure}
+
+Figure~\ref{fig:ch04:shapes} draws the same shapes. Reading it from left to right gives a quick dimension check: the inner sizes of each product must match, and the number of rows of the output equals the number of queries.
+
+\subsection{A complete small self-attention calculation}
+We use four two-dimensional token states and set all three projections to the identity for this example:
+\begin{equation}
+H=Q=K=V=
+\begin{bmatrix}1&0\\0&1\\1&1\\1&-1\end{bmatrix}.
+\label{eq:ch04:toy-H}
+\end{equation}
+These are synthetic vectors chosen for arithmetic. They do not encode measured linguistic properties. Their unscaled score matrix is
+\[
+HH^\mathsf T=
+\begin{bmatrix}
+1&0&1&1\\
+0&1&1&-1\\
+1&1&2&0\\
+1&-1&0&2
+\end{bmatrix}.
+\]
+Divide every entry by $\sqrt2$. For a causal sequence, row $i$ will be allowed to use only columns $j\le i$. We examine the mask formally in the next section; here it means that future columns receive zero weight.
+
+For row two, the permitted scores are $(0,1/\sqrt2)$. Their exponentials are $1$ and $e^{1/\sqrt2}\approx2.0281$, so the normalized weights are approximately $(1,2.0281)/3.0281=(0.330238,0.669762)$. Multiplying those weights by the first two value vectors gives $(0.330238,0.669762)$. Row three has permitted scores $(1/\sqrt2,1/\sqrt2,\sqrt2)$, producing weights approximately $(0.248255,0.248255,0.503490)$.
+
+The complete causal weight matrix is
+\[
+A\approx\begin{bmatrix}
+1&0&0&0\\
+0.330238&0.669762&0&0\\
+0.248255&0.248255&0.503490&0\\
+0.265654&0.064585&0.130985&0.538776
+\end{bmatrix}.
+\]
+Every row sums to one before rounding. The output $O=AV$ is
+\begin{equation}
+O\approx\begin{bmatrix}
+1&0\\
+0.330238&0.669762\\
+0.751745&0.751745\\
+0.935415&-0.343206
+\end{bmatrix}.
+\label{eq:ch04:toy-output}
+\end{equation}
+For row four, the first output coordinate adds weights from value rows one, three, and four. Its second coordinate is the weight on row two plus the weight on row three minus the weight on row four. A negative output coordinate is entirely compatible with nonnegative attention weights because values themselves may be negative.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.7\textwidth]{book/figures/ch04-attention.pdf}
+\caption{Causal attention weights for the four-vector numerical example. Hatched cells are masked and receive weight zero.}
+\label{fig:ch04:attention}
+\end{figure}
+
+Figure~\ref{fig:ch04:attention} displays the same computed matrix. The masked upper triangle, whose weights are exactly zero, comes from a structural mask, not from learned reluctance to use future tokens. The large lower-right entry follows from this example's dot products. It should not be interpreted as a general rule that a token mostly attends to itself.
+
+\subsection{What the weights do and do not reveal}
+Attention weights describe a particular weighted combination at a particular head and layer. They are useful for inspecting whether masking is correct and whether a computation behaves as expected. They are not a complete explanation of the final prediction. Values, output projections, residual paths, other heads, nonlinear layers, and later blocks all affect the result.
+
+A large weight on a token with a nearly zero value contribution may matter less than a smaller weight on another token. Changing one input token can change several query, key, and value vectors simultaneously, so the effect cannot be read from one fixed heatmap alone. Causal claims about a model's behavior require controlled interventions and careful interpretation.
+
+For engineering, begin with exact questions that the heatmap can answer. Are future positions excluded? Are padding keys excluded? Do rows sum to one over permitted keys? Does a known change in scores produce the expected change in weights? These checks establish mechanics without overclaiming interpretability.

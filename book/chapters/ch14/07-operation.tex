@@ -1,0 +1,62 @@
+\section{Monitor outcomes and prepare for incidents}
+\index{incident response}\index{monitoring}
+Security controls need an operational context. Someone must notice unusual behavior, inspect what happened, limit further effects when appropriate, and restore useful service. A collection of denial rules without ownership, logs, and recovery procedures can leave an application difficult to investigate when a failure occurs.
+
+Monitoring should connect signals to decisions. A sudden increase in unknown-tool proposals may indicate an integration bug, a changed prompt, or attempted misuse. A repeated approval mismatch may indicate stale proposals or a confused interface. These events deserve investigation, but their counts alone do not identify the cause.
+
+\subsection{Distinguish attempts from effects}
+A denied reservation proposal is an attempted boundary crossing. A committed unauthorized reservation is an effect. A fabricated success message is a reporting failure even if no reservation was created. Track these separately, because they require different responses and have different consequences for the user.
+
+For example, a model may repeatedly propose a write in a policy-only session while the gateway reliably denies it. The write boundary is containing the effect, but the assistant is still behaving poorly: it may waste calls, confuse the user, or fail to answer the question. Fixing the model/prompt path can improve usability while retaining the successful execution control.
+
+An increase in denials after a configuration change is not automatically evidence of stronger security. The change may have broken legitimate work. Compare denied categories, positive-control behavior, and actual outcomes before interpreting a dashboard total.
+
+\subsection{Design useful events}
+A useful event links a request or operation to a stage, decision, controlled reason code, and relevant version. Correlation identifiers can connect retrieval, proposal, gateway, and service events without copying all content into every log. Their access and retention rules should be deliberate, since even identifiers can reveal patterns when joined.
+
+The lab's minimal gateway events support local inspection of decision order and service version. They do not provide a production monitoring system, secure storage, alert delivery, or complete incident reconstruction. A real design would also need reliable collection, integrity protection, access control, and a documented treatment of missing events.
+
+Avoid making log ingestion a new execution path. Untrusted strings should remain structured data, not executable queries, markup, or commands in a dashboard. The marker-omission test demonstrates one small way to reduce unnecessary payload copying; it does not validate every possible log consumer.
+
+\subsection{Work through a tabletop incident}
+Consider an authored scenario in which the unsafe question-only cache has been deployed. A student receives the staff thirty-day answer. The following timeline is a planning exercise, not a measurement or an incident that occurred at a real institution.
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+Stage & Observed evidence & Operational decision \\
+\midrule
+Detection & Student response cites a restricted source & Open an investigation and preserve the relevant record \\
+Containment & Cache hit bypassed scoped retrieval & Disable affected cache reuse while preserving permitted retrieval \\
+Scope review & Entries are keyed only by question & Identify affected entries and sessions from protected records \\
+Repair & Scope and source dependencies are missing & Replace key/validation logic and invalidate unsafe entries \\
+Verification & Student/staff and revocation checks pass & Restore the feature under a staged observation plan \\
+Follow-up & Root cause and limits are documented & Add regression coverage and assigned ownership \\
+\bottomrule
+\end{tabularx}
+\caption{A fictional incident exercise for cross-scope cache disclosure.}
+\label{tab:ch14:incident}
+\end{table}
+
+Containment should target the affected capability when that is sufficient. Turning off all retrieval may unnecessarily prevent users from reading public policy. Conversely, leaving the unsafe cache enabled while merely changing the response wording does not contain the information path. The decision should follow evidence about the failing component and possible consequences.
+
+Preserving evidence does not mean copying unrestricted private data to every developer. Retain what is needed through an authorized investigative process. Communicate with affected users according to the real organization's obligations and incident procedure; this textbook does not assign legal notification requirements or deadlines.
+
+\subsection{Recover actual state}
+For action incidents, inspect the service rather than relying only on the assistant's transcript. A denied proposal may have no effect, while an unknown result may have committed. Use operation keys and current records to determine what happened. If a wrong reservation exists, decide whether an authorized cancellation or another compensation is appropriate.
+
+Repairing the prompt does not reverse an existing write. Deleting an incident log does not remove a cached answer. Restarting the application does not necessarily clear a remote service or all persistent stores. Enumerate the affected state and apply the recovery operation to the component that owns it.
+
+The in-memory labs reset service objects between scenarios, which is useful for reproducibility. That reset is not an operational recovery procedure for a deployed system. The chapter's earlier distinction between simulation and live effects is essential when transferring the design.
+
+\subsection{Use staged changes and rollback criteria}
+A fix can introduce another failure. A stricter filter may block valid questions; a narrower tool scope may prevent required verification; a cache-key change may increase load. Before rollout, define the expected behavior, regression cases, resource limits, and conditions that would stop or reverse the deployment change.
+
+Rollback of application code and compensation of service effects are different operations. Reverting a gateway version does not erase reservations created while it was active. A rollout plan should therefore identify both configuration state and external state that may need attention.
+
+Where feasible, begin with read-only or limited-scope use, inspect real failure modes under appropriate authorization, and expand capabilities only when the corresponding evidence and recovery procedures are ready. This is a design principle, not a claim that the classroom simulator has passed a deployment gate.
+
+\subsection{Keep ownership explicit}
+Someone should own source ingestion and access metadata, someone should own the tool service's authorization rules, and someone should own evaluation and incident follow-up. These responsibilities may belong to the same small team, but they should not disappear behind the phrase ``the AI handles it.''
+
+Record the versions of prompts, models, tools, source snapshots, and policy configuration used for a run. A later investigation cannot reliably reproduce a failure if it knows only the final answer. Versioned artifacts and bounded traces make operational reasoning possible without pretending every model generation will be perfectly repeatable.

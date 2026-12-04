@@ -1,0 +1,28 @@
+{
+  "frozen_before_cases_authored": true,
+  "frozen_utc": "2026-12-03T08:12:20.606081+00:00",
+  "scope": "Authored post-freeze evaluation; separate from development, not representative sampling or independent author review. No application tuning after results.",
+  "files": {
+    "code/campus_rag.py": "1287c03e4df52de66cbcffab46d4cb9124495e4c05e28ba543897585e9dfdbd3",
+    "code/ch01_trace_audit.py": "fef420ebf87e763fd3e7850347dacb96812a1f72c39277ce8dec2ba73f49d252",
+    "code/ch02_softmax_learning.py": "9953b2e965fb7a024f386d5e3aded635955b86c323c00b7e52ffaba6da1e4c43",
+    "code/ch03_tokenization.py": "e6fac3e26c6af72416067de94ccf3e71934e6373b14c23dde2b64f4d4c830873",
+    "code/ch04_transformer.py": "f596172a03997b7f017f2c6f81f2ac0fa6aea793c782a2ae431cbbb8eb14a469",
+    "code/ch05_adaptation.py": "cf3db71e147f7b0beb1ab26340761d1ebcc4fbcb73b8963ca25ebd79d0c62ae2",
+    "code/ch06_decoding.py": "d5baca91c767d3177f8c867bbfcb5d0243dc9fa3adc0958dcac0c8c30dc99ca1",
+    "code/ch07_lexical.py": "560b4ec50df9ac6f8dc5465e3827e421bc1bdfaec86b837e333defbe88387bdc",
+    "code/ch08_dense.py": "05beb66d33166462e25b7b1fdb7e920c1648a3dc7a8cfd97e374917b3b4e814c",
+    "code/ch09_rag.py": "be61ea22f436051559cca8b230e1dbe451b15b9988edc4a8a6ad67a0fc851738",
+    "code/ch10_evidence.py": "a06ad02dc7df53b0da33c7dcf7a5be332c74ca9394885d87263f1b82ec6e67a0",
+    "code/ch11_evaluation.py": "df8ae56d7da4ce18a622161534bbbdc8dbcc1c223c06567cfc8bec57b2b2d89b",
+    "code/ch12_agent_control.py": "a226bf7755afbdfabcfeefe94b77581054c65e3f99f1c84a0628ef96d00249c9",
+    "code/ch13_planning.py": "9bc8056493fde198f5bae23b63698078e0ab3181671bf39a94accfc870abc77e",
+    "code/ch14_security.py": "b1d60a7afdd18bf9d78c5da715f922a93cc84dc6f070c2a0440dc4e806b94c8c",
+    "code/ch15_project.py": "a84230fa7b6aed0e97f3b27e30c0ce0181bc0c41e1eb8eef731f9199dd9f9a1c",
+    "code/model_interface.py": "a29469a425b5189c4ec64bb3b4a23f996eb1c433b1a50f6d9b559e1c4295ef89",
+    "code/northbridge_app.py": "cf1474d8eea1b6a244f0a69fbd342c4194cc8d29b6679c34012f777bf2f69a53",
+    "code/reservation_service.py": "25a8cfa192936f6c745b6e0788132cb389712c6aba9adb3d2c4c822463c8b6db",
+    "code/run_labs.py": "3bb155f7ef9ac37479e28c67e033cc60eeb7c56208948243aee5984c8e49d8bd",
+    "data/campus/documents.json": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2"
+  }
+}

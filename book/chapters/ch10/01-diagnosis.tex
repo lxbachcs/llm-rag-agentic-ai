@@ -1,0 +1,40 @@
+\section{An improvement starts with a specific failure}
+\index{retrieval!diagnosis}
+Suppose a system gives an incomplete answer about Alder. The final response states its capacity but omits the student booking window. Several explanations are possible: the policy was absent, filtered out, ranked too low, excluded by the evidence budget, or ignored by the answerer. ``Use a better model'' does not identify which explanation is true.
+
+Start by naming the missing claim and its required support. For the synthetic current-student question, one source section states Alder's attributes and another states the seven-day advance window. These sections provide a concrete diagnostic target. We can inspect whether both survive each stage before changing the system.
+
+\subsection{Separate candidate coverage from selected coverage}
+Let $G(q)$ be a declared set of required evidence units for request $q$, $R_k(q)$ its retrieved candidates, and $E(q)\subseteq R_k(q)$ the selected context. Define required-unit coverage as
+\begin{equation}
+ \operatorname{coverage}(E,q)=\frac{|G(q)\cap E(q)|}{|G(q)|},
+ \qquad |G(q)|>0.
+ \label{eq:ch10:coverage}
+\end{equation}
+The same formula can measure candidate coverage by replacing $E$ with $R_k$. If a required unit never reaches the candidate list, selection cannot recover it. If it is a candidate but not selected, a deeper retriever alone may not solve the problem.
+
+An evidence unit need not be a whole document. In the lab it is a pair consisting of document ID and section index. Two required sections of one policy count as two units. Multiple overlapping chunks from one section count at most once. This definition matches our short, headed corpus; it would be too coarse if a long section contained several unrelated facts and only an irrelevant fragment was retrieved.
+
+\begin{example}[High coverage can still leave the answer incomplete]
+A question needs three evidence units. The context contains two, so coverage is $2/3$. A response that answers all three subquestions is not thereby justified. We also record whether the full required set is present:
+\[
+ \operatorname{complete}(E,q)=\mathbf{1}\{G(q)\subseteq E(q)\}.
+\]
+Here the complete-evidence indicator is zero. This measure concerns available support; it does not show that a generator used that support correctly.
+\end{example}
+
+The required set is an evaluation judgment, not information available to the retriever during ordinary use. Putting its section IDs into a query would leak the answer location. Our runner computes coverage only after retrieval and selection. A production answerer may estimate which facts are missing, but that estimate is itself a fallible component.
+
+\subsection{Match the intervention to the lost evidence}
+If a useful source uses ``renewal'' while the query says ``postpone returning,'' query expansion may close the vocabulary gap. If two required facts appear in different documents, decomposition can search for each separately. If the candidate list contains both facts but the context repeats only one, diversity or coverage-aware selection may help. If the selected text includes the answer but a model misses it, context order, extraction, or a different answer contract may deserve attention.
+
+These mechanisms are not interchangeable. Compression cannot reconstruct a fact absent from its input. Reranking cannot rescue a document outside its candidate set. A larger context can include more distractors as well as more support. Every change should have a proposed causal path from the observed failure to a better outcome.
+
+A useful diagnostic intervention supplies the known supporting evidence directly to the answerer. If the answer still fails, retrieval is not the only problem. This is sometimes called an oracle-context experiment because an evaluator supplies information unavailable to the normal pipeline. It diagnoses a stage; its result must not be reported as the deployed system's performance.
+
+\subsection{Keep one reproducible baseline}
+A baseline is a fixed configuration against which changes are compared. For our lab it includes the corpus snapshot, eligibility rules, chunking, lexical analyzer, BM25 convention, candidate depth, word budget, maximum selected blocks, and evaluation units. These choices are recorded so that an observed change has a meaning.
+
+Changing several components at once can produce a better final number without explaining why. For instance, an expanded query with twice the candidate depth and twice the context budget may succeed because of any of those changes. An ablation holds most choices fixed while adding or removing one component. We will use small controlled comparisons first, then consider interactions.
+
+The eight new requests are development examples authored to expose mechanisms. Their labels and failures are visible while constructing the lab. Success on them is useful evidence that the implementation behaves as intended, but not an unbiased estimate of generalization. A held-out evaluation requires separate requests chosen independently of the tuning process. Chapter 11 will make that distinction operational.

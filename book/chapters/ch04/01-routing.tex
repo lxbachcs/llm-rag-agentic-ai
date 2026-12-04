@@ -1,0 +1,45 @@
+\section{Content-dependent information routing}
+\label{sec:ch04:routing}
+\index{attention}\index{query!attention}\index{key!attention}\index{value!attention}
+A fixed mean combines all input vectors with equal weight. That is a useful baseline, but different positions may need different information. A token describing a room's capacity should combine with the number assigned to that room, while a token describing its location may need information from a different part of the passage. Attention computes weights from the current representations rather than assigning one fixed weight to every position.
+
+Consider a simplified record with two entries: East room, capacity six; West room, capacity ten. An exact dictionary lookup can retrieve the capacity for an exact key. Neural attention is a softer operation. It compares a query vector to key vectors, turns the comparison scores into weights, and forms a weighted combination of value vectors. The result is a numerical representation, not necessarily an exact selected record.
+
+\begin{definition}[Query, key, and value]
+A \emph{query} specifies, through a learned vector, what a position seeks from other positions. A \emph{key} is a vector used to score how a candidate position matches that query. A \emph{value} is the vector contributed by that candidate if it receives weight. The terms name computational roles; they do not imply that the coordinates have direct human-readable meanings.
+\end{definition}
+
+Keys and values can be derived from the same underlying token state while using different learned projections. The key helps decide how much to read; the value determines what numerical information is read. If we used a single vector for both roles, we would impose an unnecessary constraint on the model's parameterization. In a small worked example we may set them equal to simplify arithmetic, but that is a teaching choice.
+
+\subsection{A weighted sum is the core operation}
+For one query and $S$ candidate positions, let weights be $a_1,\ldots,a_S$, with $a_j\ge0$ and $\sum_j a_j=1$. The attention output is
+\[
+\vect{o}=\sum_{j=1}^{S}a_j\vect{v}_j.
+\]
+The value vectors have a shared dimension. The output lies in their convex hull: it is a nonnegative weighted average. This property applies to this single attention operation before any output projection, residual addition, or subsequent nonlinear transformation.
+
+\begin{example}[Reading two values]
+Let $\vect{v}_1=(6,0)^\mathsf T$ and $\vect{v}_2=(0,10)^\mathsf T$. Weights $(0.8,0.2)$ yield output $(4.8,2)^\mathsf T$. The output is a mixture of the supplied coordinates, not the statement that a room has capacity 4.8 or two. A later computation determines how the representation is used. Interpreting arbitrary hidden coordinates as literal facts would be a mistake.
+\end{example}
+
+Softmax provides one way to obtain normalized weights from compatibility scores. A high score increases a candidate's share relative to other permitted candidates. Adding a new candidate changes the denominator, so attention weights are context-dependent even if the existing pairwise scores stay unchanged. A weight of 0.8 among two candidates is not directly comparable to 0.8 among a very different set.
+
+\subsection{Many queries at once}
+For $T$ query positions and $S$ source positions, store queries as rows of $Q\in\R^{T\times d_k}$ and keys as rows of $K\in\R^{S\times d_k}$. Values form $V\in\R^{S\times d_v}$. Each query compares with every permitted key, producing a $T\times S$ score matrix. After row-wise normalization, multiplying the weight matrix by $V$ gives $T$ output vectors, each of dimension $d_v$.
+
+The query count and source count need not match. In \emph{self-attention}, they typically come from the same sequence. In \emph{cross-attention}, queries can come from one sequence and keys and values from another. A decoder producing an answer can, for example, attend to encoded source tokens. The matrix dimensions make this distinction precise.
+
+For a self-attention layer with input $H\in\R^{T\times d}$, learned linear maps give
+\[
+Q=HW_Q,\qquad K=HW_K,\qquad V=HW_V,
+\]
+where $W_Q,W_K\in\R^{d\times d_k}$ and $W_V\in\R^{d\times d_v}$. Biases may be included in particular implementations; we omit them in the first derivation. All rows use the same projection matrices, so the number of learned projection parameters does not grow with sequence length.
+
+\subsection{Attention and retrieval use related ideas at different levels}
+The words query and key also appear in information retrieval, but an attention head is not automatically a document retrieval system. Attention usually operates over vectors already available inside the model's current computation. A retriever searches an external collection and chooses which documents or passages enter that computation. Their scores, units, and costs differ.
+
+This distinction is especially important for RAG. Retrieving a passage does not guarantee that every token in the passage will meaningfully affect the answer. Attention may combine its tokens with other context, and later layers may transform the result further. Conversely, an attention visualization cannot reveal a document that was never retrieved or inserted into the input.
+
+\begin{checkpoint}
+If values are three-dimensional and there are five keys, what is the shape of the output for two queries? It is $2\times3$. The five source positions determine the number of weights per query, not the output feature dimension.
+\end{checkpoint}

@@ -1,0 +1,52 @@
+\section{Reliable numerical computation}
+\label{sec:ch02:numerics}
+\index{floating-point arithmetic}\index{log-sum-exp}\index{numerical stability}
+Mathematical real numbers have unlimited precision; computer numbers do not. Floating-point arithmetic stores a finite approximation whose range and precision depend on the format. A mathematically valid formula can overflow, underflow, or lose important digits when evaluated naively. Understanding the simplest examples helps diagnose failures in larger models.
+
+An operation overflows when its magnitude exceeds the representable range. Underflow occurs when a nonzero magnitude becomes too small to represent accurately, possibly becoming zero. Cancellation occurs when subtracting nearly equal numbers removes leading significant digits. These effects are properties of the calculation and format, not evidence that the mathematical formula is false.
+
+\subsection{Compute log probabilities directly}
+The softmax log loss (negative log likelihood) of Equation~\ref{eq:ch02:nll} can be computed directly from the logits as
+\[
+\ell=\log\sum_j e^{z_j}-z_y.
+\]
+The \emph{log-sum-exp} expression has the stable form
+\begin{equation}
+\operatorname{LSE}(\vect{z})
+=m+\log\sum_j e^{z_j-m},\qquad m=\max_jz_j.
+\label{eq:ch02:logsumexp}
+\end{equation}
+This follows by factoring out $e^m$ before taking the logarithm. It avoids computing a very large exponential, then taking a logarithm that would have brought it back into a moderate range.
+
+It can also avoid taking the logarithm of a probability that rounded to zero. For logits $(0,-1000)$ and target class two, the exact loss is approximately 1000. Computing softmax first in ordinary precision may produce $(1,0)$, making $-\log0$ infinite. Computing log-sum-exp minus the target logit gives a finite value close to the mathematical result.
+
+\begin{lstlisting}
+def cross_entropy_from_logits(z, labels):
+    m = z.max(axis=1, keepdims=True)
+    shifted = z - m
+    log_denom = np.log(np.exp(shifted).sum(axis=1))
+    target = shifted[np.arange(len(z)), labels]
+    return np.mean(log_denom - target)
+\end{lstlisting}
+The code keeps both terms in shifted coordinates. Adding the maximum back before subtracting the target can lose the small loss through cancellation: equal logits of $10^{16}$ should give loss $\log 2$, not zero. This rearrangement preserves that value, although it cannot recover distinctions already lost when logits were represented in floating point.
+
+The function assumes a two-dimensional finite logit array with at least one row and class, and valid zero-based class indices. It computes a mean over rows. Production implementations should validate those conditions and use a tested numerical library. The explicit code here makes the algebra visible.
+
+\subsection{Do not repair every failure by clipping}
+Replacing every predicted probability below a small threshold with that threshold can prevent a logarithm from returning infinity. It also changes the objective and can hide an incorrect implementation. Clipping may be a deliberate approximation in some settings, but its effect should be stated. Prefer a stable algebraic formulation when one is available.
+
+Likewise, adding a small constant to a zero vector's norm changes the behavior of cosine similarity. It may define a convenient fallback, but it does not give the zero vector a meaningful direction. A retrieval system should decide whether to reject, skip, or specially handle such vectors and document the choice.
+
+\subsection{Tolerance and invariants}
+A numerical test should compare values with tolerances appropriate to their scale and precision. Exact equality between two floating-point computations is often too strict, even when both approximate the same mathematical quantity. At the same time, a very loose tolerance can hide real errors.
+
+Useful invariants include probabilities summing approximately to one, nonnegative finite loss values, gradients having the expected shape, and normalized vectors having norms near one. Test boundary cases as well as typical ones: very large logits, a single class, repeated maximum values, a zero vector, and invalid labels. An invariant test checks a property with independent meaning; it should not simply copy the implementation's formula and declare agreement.
+
+\begin{example}[An informative numerical check]
+Compute softmax for $(2,1,0)$ and for $(1002,1001,1000)$. The results should agree to floating-point tolerance because adding a constant leaves the mathematical distribution unchanged. This test can expose overflow in a naive implementation. It also tests a meaningful invariance rather than a particular hard-coded answer alone.
+\end{example}
+
+\subsection{Precision is a resource choice}
+Large models often use reduced numerical precision to save memory or computation. The effects depend on the operation, value ranges, accumulation precision, and hardware. A format that works well for matrix products may need more careful handling for a reduction or normalization. Our small labs use double precision where convenient so that the calculations are easy to verify.
+
+Do not infer from a successful double-precision lab that a lower-precision production implementation is equivalent in every case. Conversely, small numerical differences need not change the application outcome. Evaluate both numerical properties and task behavior, and record the precision choices when comparing systems.

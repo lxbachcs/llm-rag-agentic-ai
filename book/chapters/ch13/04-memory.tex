@@ -1,0 +1,72 @@
+\section{Memory needs scope, provenance, and expiry}
+\index{memory!agent}\index{memory!provenance}
+An assistant's memory is information retained for later use. This broad description covers several mechanisms with different guarantees. A value in the current controller state, a stored conversation summary, a vector index of past episodes, and a model's learned parameters should not be treated as interchangeable containers.
+
+Working state records what the current run needs: its request, selected room, remaining budget, grant reference, and receipt. Persistent application memory survives beyond a run, perhaps as structured records or retrieved text. Model parameters encode patterns learned through training. Placing a new note in a database changes application state; it does not update the model's weights.
+
+The agent survey discusses memory structures and their relationship to planning and action~\cite{agentsurvey}. We use those categories as architectural ideas, not as evidence that software memory behaves like human memory. In an engineered system, the storage, retrieval rule, access checks, and update procedure should be explicit.
+
+\subsection{Different memories support different claims}
+\begin{table}[htbp]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+Memory kind & Example & Required caution \\
+\midrule
+Working state & Current operation key & Preserve through uncertain retries \\
+Preference & User prefers morning meetings & Check scope and later changes \\
+Policy extract & Seven-day student window & Check source, date, and audience \\
+Episode & A previous booking conflicted & Do not infer permanent unavailability \\
+Procedure & Reconcile before retrying a write & Check applicability to this tool's contract \\
+Summary & Condensed conversation history & Preserve conditions and uncertainty \\
+\bottomrule
+\end{tabularx}
+\caption{Memory categories differ in what reuse can justify.}
+\label{tab:ch13:memory}
+\end{table}
+
+A preference is not authority for every related action. ``I usually like Alder'' may help rank rooms, but it does not override capacity or approve a particular booking under an exact-operation contract. An episode is not a universal rule: a conflict yesterday does not imply that the room is unavailable tomorrow. A successful procedure is not guaranteed to transfer to a tool with different retry semantics.
+
+\subsection{Store the basis of a claim}
+A useful policy memory record includes the claim, source ID, source-content hash, and the context in which it is intended to be used. Its source metadata supplies effective dates and access rules. A private user-scoped memory additionally records its owner. At recall time, the application checks that the source still exists, its content matches, its effective interval covers the requested date, and the current caller may access both source and memory.
+
+The lab's policy memory has the following conceptual structure:
+\begin{lstlisting}[language={}]
+kind: policy_extract
+source_id: room-student-v2
+source_hash: <digest of the source document>
+days: 7
+quote: Students may reserve study rooms up to
+       7 calendar days in advance.
+owner: null or a particular user ID
+\end{lstlisting}
+The placeholder in this explanatory listing denotes a digest field, not missing data in the executable fixture. The actual record contains the computed hash and exact quote. A null owner means the memory itself adds no user restriction; the source's access rule still applies.
+
+A matching hash proves that the compared bytes have not changed under the hashing assumptions. It does not prove that an arbitrary summary correctly represents them. The narrow lab therefore re-extracts the expected day count and quote from the source and requires the entire stored record to match. A memory record with the current source hash but an invented fourteen-day value is rejected.
+
+\begin{example}[A true old fact becomes inapplicable]
+The historical student policy allowed fourteen calendar days until 1 August 2026. A cached extract still says fourteen. On 3 December, a request ten days ahead passes the naive comparison $10\leq14$. Validated recall rejects the historical source for that date. The current source says seven, and $10\leq7$ is false. The old record was not necessarily false when created; it is inapplicable now.
+\end{example}
+
+The exercise uses the existing frozen campus corpus; it does not modify source history to manufacture a failure. Effective intervals are half-open: the old policy applies before 1 August, and the new policy applies beginning on that date. A title that says ``current'' is not enough; the date metadata determines applicability.
+
+\subsection{Recency and validity are different}
+A recently written summary can contain an old rule. An older stored formula can remain valid. Sorting by creation time therefore does not replace source and scope checks. Similarly, a time-to-live is a useful refresh policy but not proof that information remains true until expiry. Availability can change a second after observation even when a five-minute cache is permitted.
+
+For volatile service facts, keep observation time and state version, and recheck at the action boundary. For stable policy facts, keep effective intervals and source versions. For user preferences, keep who supplied the preference, when, and whether a later instruction supersedes it. There is no single freshness field that captures all three cases.
+
+The supplied recall function implements exact policy validation, not a general semantic-memory system. It does not maintain a long-term database, vector index, automatic retention schedule, or availability cache. These are possible extensions, each requiring its own contract and tests.
+
+\subsection{Retrieve memory under the same discipline as RAG}
+If many memory records are available, retrieval can rank a small subset for the current task. Chapters~\ref{chap:ch07}--\ref{chap:ch10} provide the basic tools. Access and applicability should be enforced before exposing records to a model. Similarity can then help select relevant records within the eligible set. High embedding similarity does not establish authority, correctness, or current applicability.
+
+For example, a staff booking episode may be highly similar to a student's request but use a thirty-day window. A memory system that retrieves it without audience constraints can transfer the wrong rule. The task may benefit from learning that account type matters, while still requiring the correct student source for the actual decision.
+
+Record provenance should survive summarization and retrieval. If a memory contains an observation, distinguish it from a hypothesis or an instruction. A sentence such as ``Alder was unavailable in this attempt'' should retain its interval and observation context. Stripping those fields to save tokens can turn a local event into a misleading general claim.
+
+\subsection{Summaries are lossy transformations}
+Suppose a conversation says, ``Use an accessible room for six, prefer Alder if available, and do not change the time.'' A summary saying ``Book Alder tomorrow'' loses accessibility, capacity, the conditional preference, and the fixed-interval constraint. The shorter sentence is fluent but no longer represents the same task.
+
+An inspectable summary can separate required constraints, optional preferences, unresolved questions, and completed effects. It should retain links to original evidence when needed. Test summaries with downstream consequences: would the summarized state permit an action that the original request forbids, or block an action it permits? This semantic preservation question is more useful than checking only whether the summary is grammatical.
+
+Persistent memory also needs deletion and update rules. A user may change a preference, and a source may be withdrawn. Removing a record from storage is different from removing it from already-built prompts, caches, or logs. The security chapter will examine access and retention more closely. Here the lesson is that remembering more information creates additional maintenance obligations, not automatic intelligence.

@@ -1,0 +1,97 @@
+{
+  "setting": "character-initialized BPE on synthetic words; not a production tokenizer",
+  "corpus": {
+    "book": 4,
+    "booking": 3,
+    "booked": 2,
+    "room": 3
+  },
+  "merge_history": [
+    {
+      "pair": [
+        "o",
+        "o"
+      ],
+      "weighted_adjacent_count": 12,
+      "weighted_token_count": 49
+    },
+    {
+      "pair": [
+        "b",
+        "oo"
+      ],
+      "weighted_adjacent_count": 9,
+      "weighted_token_count": 40
+    },
+    {
+      "pair": [
+        "boo",
+        "k"
+      ],
+      "weighted_adjacent_count": 9,
+      "weighted_token_count": 31
+    },
+    {
+      "pair": [
+        "book",
+        "i"
+      ],
+      "weighted_adjacent_count": 3,
+      "weighted_token_count": 28
+    },
+    {
+      "pair": [
+        "booki",
+        "n"
+      ],
+      "weighted_adjacent_count": 3,
+      "weighted_token_count": 25
+    },
+    {
+      "pair": [
+        "bookin",
+        "g"
+      ],
+      "weighted_adjacent_count": 3,
+      "weighted_token_count": 22
+    }
+  ],
+  "initial_weighted_tokens": 61,
+  "final_weighted_tokens": 22,
+  "rebooking": [
+    "r",
+    "e",
+    "booking"
+  ],
+  "bookroom": [
+    "book",
+    "r",
+    "oo",
+    "m"
+  ],
+  "unicode": {
+    "precomposed_codepoints": 4,
+    "decomposed_codepoints": 5,
+    "precomposed_utf8_bytes": 5,
+    "decomposed_utf8_bytes": 6,
+    "NFC_equal": true
+  },
+  "lookup": [
+    [
+      1.0,
+      0.0
+    ],
+    [
+      1.0,
+      1.0
+    ],
+    [
+      0.0,
+      1.0
+    ]
+  ],
+  "masked_mean": [
+    0.6666666666666666,
+    0.6666666666666666
+  ]
+}

@@ -1,0 +1,53 @@
+\section{Compare changes with controlled ablations}
+\index{ablation}
+An ablation adds, removes, or replaces a component while holding other choices fixed. It tests the proposed explanation for an improvement: a complex pipeline can succeed for reasons different from its designer's expectations.
+
+Our comparison uses the same source snapshot, eligibility rules, chunks, analyzer, BM25 settings, candidate depth of eight, evidence budget of 150 whitespace words, and maximum of two selected blocks. Four variants differ in query expansion and selection: the original query with rank selection; expanded query with rank selection; expanded query with MMR; and expanded query with a one-chunk-per-document cap.
+
+The word budget includes source labels. MMR uses maximum-normalized BM25, body-token Jaccard similarity, $\lambda=0.5$, and chunk-ID tie-breaking. These choices define the reproducible comparison.
+
+\subsection{The actual development-fixture results}
+Run
+\begin{lstlisting}[language={}]
+.venv/bin/python code/ch10_evidence.py
+\end{lstlisting}
+The eight requests are in \path{data/campus/improvement_queries.json}, and the full result is written to \path{audit/ch10-evidence.json}. Seven requests have declared required sections. The eighth uses words absent from the index and checks empty retrieval; it has no positive evidence requirement and is excluded from coverage averages.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Variant & Complete evidence & Mean coverage\\
+\midrule
+Baseline & $5/7$ & $0.7857$\\
+Expansion & $6/7$ & $0.9286$\\
+Expansion + MMR & $7/7$ & $1.0000$\\
+Expansion + parent cap & $5/7$ & $0.8571$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Mean coverage averages required-section recall equally across the seven scored requests. Complete evidence counts fully covered requirements. These development fixtures demonstrate evidence selection, not answer accuracy or held-out generalization.
+
+The differences have traceable causes. Expansion recovers the renewal paragraph for the borrowed-book paraphrase. MMR adds the missing booking section for Alder's room-and-rule question. The parent cap loses one of two required sections in the same student policy. It therefore has the same complete-case count as the baseline but a different mean coverage. Aggregate equality does not imply identical behavior.
+
+\subsection{Inspect what the metric does not reward or penalize}
+For the projector question, expansion retains the required equipment section but also adds a library passage. Coverage stays perfect, so the table does not penalize that distraction. For the exact-course-code question, every variant selects both ENG-101 and ENG-110, although only the first is required. A generator could still confuse them.
+
+Required-section recall is therefore one diagnostic metric. It should be complemented by irrelevant-context measures, source applicability, answer correctness, attribution, and abstention when a real answerer is connected. A perfect evidence-coverage score is not a correctness certificate.
+
+The invented-word request checks empty retrieval. Real unanswerable questions often retrieve plausible but insufficient material, as Chapter~\ref{chap:ch09}'s missing-room case shows.
+
+\subsection{Control interactions, not just individual switches}
+Expansion and diversity can interact. Expansion changes the candidate pool and score normalization; MMR then operates on that changed pool. The difference between expansion and expansion-plus-MMR isolates the selector under expanded queries. It does not directly establish what MMR would do on the original baseline pool.
+
+A fuller comparison would add original-query MMR, then vary candidate depth or word budget separately. Choose comparisons from a failure hypothesis and retain cases where the intervention hurts.
+
+If a setting is selected because it performs best on these visible fixtures, evaluate it again on separate requests. Repeatedly choosing settings against the same labels turns that set into development data even if it was initially called a test set. Names do not prevent leakage; workflow does.
+
+\subsection{Trace the bounded follow-up demonstration}
+The lab also executes the three-call authored plan described earlier. Each call uses the same student access scope and the date 24 December 2026, and selects at most one block. Duplicate normalized query strings do not consume calls. The union retains chunk IDs and source metadata, and the report records its total word cost separately: 169 words for the three selected blocks.
+
+This separate demonstration checks controller limits. Its three-search budget differs from the table's two-block comparison, so its outcomes must not be merged into that ablation.
+
+Inspect the selected blocks and state exactly what they support. Alder's attributes, student duration/identity conditions, and the holiday hours are available. Personal eligibility, real-time availability, and a successful reservation are not. A final assistant should preserve those unresolved boundaries rather than turn three policy passages into a claim that every condition has been satisfied.

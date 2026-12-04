@@ -1,0 +1,64 @@
+\section{Define the corpus before indexing it}
+\index{corpus!ingestion}
+A document collection is not automatically a usable knowledge base. A folder may contain drafts, duplicate downloads, old editions, private records, and material outside the application's remit. Indexing everything first and asking the generator to sort it out later makes all these distinctions harder to enforce.
+
+Begin by stating the answerable domain. Our campus assistant answers questions about the supplied synthetic policies and directory. It has no student's live printing balance, no real university account, and no live room-availability feed. The twenty documents are teaching fixtures authored for this book. They are separate from the research references used to write the book.
+
+\subsection{From a file to a source record}
+An ingestion process reads a source, extracts its text and structure, and produces a record suitable for later retrieval. The record needs both content and provenance. A title alone is not enough to distinguish two editions; a filename alone may not survive a move.
+
+The campus record contains a stable document identifier, a policy-family identifier, a version, a title, an effective interval, permitted access groups, an authority category, a source URI, and headed sections. The family groups versions of the same rule. The document identifier names one particular version. The source URI identifies the synthetic source rather than pretending to be a live university URL.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Field & Role in the pipeline\\
+\midrule
+Document ID and family & Distinguish a version from the continuing policy it belongs to.\\
+Effective interval & Determine which rule applies to the requested date.\\
+Access groups & Restrict which source records may enter the evidence path.\\
+Authority & Identify the records admitted by this application's source policy.\\
+Headed sections & Preserve local context before creating chunks.\\
+Source URI and hash & Identify and verify the source snapshot used for an answer.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Metadata must come from an appropriate ingestion or authorization process. A community page that labels itself ``official'' in its body does not become official metadata. A user who writes ``groups: staff'' in a question does not become a member of that access group. In the lab, these distinctions are declared inputs supplied by a trusted test harness. A deployed application would need an authenticated source for them.
+
+Parsing can damage evidence even when the source is correct. A two-column PDF may yield interleaved sentences. A table cell can lose its row heading. A repeated page footer can become a frequent retrieval term. Before indexing extracted text, inspect representative paragraphs, tables, lists, and headings against the original. A model cannot reliably reconstruct a relation that ingestion has already erased.
+
+Our canonical corpus is JSON with short headed sections, so this lab avoids PDF layout extraction. That choice isolates later pipeline behavior. It does not demonstrate that an arbitrary PDF importer works. When moving to real documents, parsing and source-quality tests become part of the system's evidence.
+
+\subsection{Time belongs in the question}
+\index{versioning!effective dates}
+An effective interval $[b,e)$ includes its beginning $b$ and excludes its end $e$. With no end, the record remains effective after its beginning until changed. Eligibility for requested date $t$ requires
+\begin{equation}
+ b\le t \quad\text{and}\quad (e\text{ absent or }t<e).
+ \label{eq:ch09:interval}
+\end{equation}
+The half-open convention gives adjacent versions a clean boundary. The old student room policy has end date 1 August 2026, which it excludes, and the new version begins on that date. The old version is therefore ineligible on 1 August; the new one is eligible.
+
+\begin{example}[One wording, two legitimate answers]
+For a student question about 1 June 2026, the applicable rule permits reservations up to fourteen calendar days in advance. For the same wording about 1 September 2026, it permits seven. The query text has not changed. The requested date changes the eligible corpus, which changes the supported answer.
+\end{example}
+
+The source's validity date and the date on which the source became available are different concepts. A future policy may be published before it takes effect. A correction may be published later but apply retrospectively. Our corpus models effective intervals, not publication history. It can answer ``which supplied rule applies to this date?'' It cannot establish ``what could a person have known on that date?'' without additional availability metadata.
+
+A date-specific exception also need not replace an entire policy family. The library's ordinary opening-hours policy and its 24 December notice are separate records. Both may be eligible on that date. Determining how a specific exception overrides a general rule requires an explicit interpretation policy and sufficient evidence. A generic ``choose the newest document'' rule would mishandle many such cases.
+
+\subsection{Eligibility precedes ranking}
+\index{access control!retrieval}
+For this application, a document is eligible when it is official, effective on the requested date, and either public or visible to one of the request's trusted groups. We apply these conditions before constructing the retrieval candidates. The baseline rebuilds a small lexical index from eligible chunks on every request. This is easy to inspect for twenty documents; it is not a proposed large-corpus implementation.
+
+Consider a student asking about the staff reservation horizon. A semantically excellent staff document is still outside that student's evidence set under our declared access policy. It should not reach the prompt, answer, or user-visible trace. Removing the citation after generation would be too late because the generator would already have received the restricted text.
+
+The audience of a question and the user's permissions are separate. A student can ask about staff rules without possessing staff access. In our fixture, the requested audience is staff while the trusted group remains student, and the answerer abstains. Changing the word ``student'' to ``staff'' in the question does not alter authorization.
+
+Authority and access also differ. A community page can be publicly readable yet excluded from official policy answering. Our corpus includes such a page, with an outdated rule and an instruction telling an assistant to claim a reservation succeeded. The text is deliberately adversarial teaching data. The official-source filter excludes it from this baseline, but a system that intentionally searches community material would need to treat that material as untrusted evidence, not as control instructions.
+
+\subsection{Validate relationships, not just fields}
+The loader rejects duplicate document identifiers and overlapping effective intervals within a policy family. Two records can each have valid dates while contradicting the intended family history. Checking each record independently would miss that relationship.
+
+These validations do not prove that the corpus is complete or that its claims are true. They establish specific structural properties. A missing policy is still missing after every JSON schema check passes. An incorrect date can still have valid syntax. Maintain a separate record of who supplied the source, what it covers, and what uncertainties remain. The point of ingestion is to preserve what we know about evidence, not to manufacture certainty from a successful parse.

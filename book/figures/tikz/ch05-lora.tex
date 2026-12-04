@@ -1,0 +1,40 @@
+% LoRA: frozen base matrix plus a trainable low-rank path.
+\begin{tikzpicture}[x=1cm,y=1cm]
+% input h (1 x d_in): drawn as a row vector
+\fill[figBlueL] (0,0.15) rectangle (1.9,-0.15);\draw[figBlue,line width=0.8pt,rounded corners=0.5pt] (0,0.15) rectangle (1.9,-0.15);
+\node[font=\small,above=2pt] at (0.95,0.15) {$h$};
+\node[font=\scriptsize,text=figMuted,below=2pt] at (0.95,-0.15) {$1\times d_{\mathrm{in}}$};
+\coordinate (split) at (2.45,0);\fill[figInk!80] (split) circle (1.5pt);
+\draw[line width=0.75pt,draw=figInk!80] (1.9,0)--(split);
+% frozen W0
+\fill[figGrayL] (3.4,2.85) rectangle (5.4,0.85);
+\draw[figGray,line width=0.9pt,rounded corners=0.6pt] (3.4,2.85) rectangle (5.4,0.85);
+\node[font=\normalsize] at (4.4,1.95) {$W_0$};
+\node[font=\scriptsize,text=figMuted] at (4.4,1.45) {frozen};
+\node[font=\scriptsize,text=figMuted,above=1pt] at (4.4,2.85) {$d_{\mathrm{in}}\times d_{\mathrm{out}}$};
+% low-rank path: B (d_in x r) tall thin, A (r x d_out) short wide
+\fill[figPlumL] (3.4,-0.6) rectangle (3.75,-2.6);\draw[figPlum,line width=0.9pt,rounded corners=0.5pt] (3.4,-0.6) rectangle (3.75,-2.6);
+\node[font=\normalsize,above=2pt] at (3.575,-0.6) {$B$};
+\node[font=\scriptsize,text=figMuted,below=1pt] at (3.575,-2.6) {$d_{\mathrm{in}}\times r$};
+\fill[figPlumL] (4.6,-1.42) rectangle (6.6,-1.78);\draw[figPlum,line width=0.9pt,rounded corners=0.5pt] (4.6,-1.42) rectangle (6.6,-1.78);
+\node[font=\normalsize,above=2pt] at (5.6,-1.42) {$A$};
+\node[font=\scriptsize,text=figMuted,below=2pt] at (5.6,-1.78) {$r\times d_{\mathrm{out}}$};
+\draw[flow,draw=figPlum] (3.75,-1.6)--node[font=\scriptsize,text=figPlum,above=1pt]{$r$}(4.6,-1.6);
+\node[font=\scriptsize,text=figPlum,align=center] at (5.6,-2.75) {trainable, rank $\le r$};
+% sum
+\node[circle,draw=figInk!80,fill=white,line width=0.8pt,inner sep=1.5pt,font=\large] (add) at (8.1,0) {$+$};
+\draw[flow] (split)|-(3.4,1.85);
+\draw[flow] (5.4,1.85)-|node[lbl,pos=0.25,above=1pt]{$hW_0$}(add.north);
+\draw[flow,draw=figPlum] (split)|-(3.4,-1.6);
+\draw[flow,draw=figPlum] (6.6,-1.6)-|node[lbl,pos=0.25,below=1pt,text=figPlum]{$s\,(hB)A$}(add.south);
+% output
+\fill[figGrayL] (9.0,0.15) rectangle (10.9,-0.15);\draw[figInk!80,line width=0.8pt,rounded corners=0.5pt] (9.0,0.15) rectangle (10.9,-0.15);
+\draw[flow] (add)--(9.0,0);
+\node[font=\small,above=2pt] at (9.95,0.15) {$hW$};
+\node[font=\scriptsize,text=figMuted,below=2pt] at (9.95,-0.15) {$1\times d_{\mathrm{out}}$};
+% parameter note
+\node[box,font=\scriptsize,align=left,anchor=north west,text width=3.9cm] at (8.55,-0.95) {%
+full update: $d_{\mathrm{in}}d_{\mathrm{out}}$ entries\\
+factors: $r(d_{\mathrm{in}}+d_{\mathrm{out}})$ entries\\[2pt]
+\textcolor{figMuted}{$1024\times1024$, $r=8$: $64\times$ fewer}};
+\end{tikzpicture}

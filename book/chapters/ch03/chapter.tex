@@ -1,0 +1,18 @@
+\chapter{Text, Tokens, and Representations}
+\label{chap:ch03}
+\chapterquote{The limits of my language mean the limits of my world.}{Ludwig Wittgenstein, \emph{Tractatus Logico-Philosophicus} (1922), 5.6}
+\begin{learning}
+You will distinguish bytes, code points, tokens, and words; trace a small byte-pair merge procedure; explain vocabulary and embedding lookup; and compare static, contextual, and sentence representations. You will also identify when normalization or similarity can destroy a distinction needed by the application.
+\end{learning}
+A request arrives as text, but a neural model operates on numbers. The path from one to the other contains choices: how to decode the bytes, normalize the text, divide it into units, assign identifiers, and construct vectors. Each choice affects what the model can represent and what the application can recover afterward.
+
+The Northbridge assistant must handle ordinary prose, course codes, room identifiers, dates, and occasional text in more than one language. A normalization that helps match everyday words can damage an exact identifier. A tokenizer that compresses familiar English phrases can use many tokens for an unfamiliar script. This chapter makes those choices visible before we build a Transformer or a retriever.
+\input{book/chapters/ch03/01-text}
+\input{book/chapters/ch03/02-segmentation}
+\input{book/chapters/ch03/03-bpe}
+\input{book/chapters/ch03/04-vocabulary}
+\input{book/chapters/ch03/05-embeddings}
+\input{book/chapters/ch03/06-context}
+\input{book/chapters/ch03/07-learning}
+\input{book/chapters/ch03/08-domain}
+\input{book/chapters/ch03/09-lab-exercises}

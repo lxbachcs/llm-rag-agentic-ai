@@ -1,0 +1,46 @@
+\section{Measure resource use and outcomes on the same workload}
+\index{latency!evaluation}
+A more accurate system may take longer, require more searches, or produce more expensive outputs. A faster system may succeed by answering fewer requests. Resource measurements belong beside task outcomes so that an apparent improvement does not hide a change in workload or behavior.
+
+Measure the complete request path: input processing, retrieval, reranking, context assembly, model calls, validation, retries, and tool execution where relevant. Component timings help diagnosis, while end-to-end latency describes what the user experiences. The two are not always sums of one another because stages can overlap.
+
+\subsection{A mean does not describe a tail}
+Consider ten hypothetical latencies in milliseconds:
+\[
+ 10,20,30,40,50,60,70,80,90,200.
+\]
+Their mean is 65 and median is 55. The slowest case is 200. A single average hides the long final delay.
+
+A percentile needs a convention for finite samples. Under linear interpolation at zero-based position $h=(n-1)p$, the 95th percentile has $h=9(0.95)=8.55$. Interpolating between the ninth and tenth sorted values gives
+\[
+ 90+0.55(200-90)=150.5.
+\]
+A nearest-rank convention instead selects the tenth value, 200. Neither number is a transcription error; they use different estimators. State the method, especially for small samples.
+
+The lab uses NumPy's declared linear quantile method. Its synthetic A latencies have mean 182.5 milliseconds, median 181.5, and 95th percentile approximately 289.7. B's corresponding values are approximately 245.83, 245, and 378.25. These numbers were assigned to teaching fixtures; they are not measured execution times of the code or a model service.
+
+\subsection{Do not drop failures from the denominator}
+Suppose a slow request times out. Reporting latency only for successful responses can make an unreliable system look fast. Include the timeout rate, deadline, and how timed-out requests enter outcome metrics. If the true completion time is unknown, do not invent one from the timeout threshold.
+
+Distinguish time to first token from time to a complete validated answer. Streaming text can appear quickly while validation, retrieval, or a later tool call is still pending. For an action task, the relevant completion event may be a confirmed state change rather than the first generated sentence.
+
+Retries also belong in the request cost. A model call that succeeds after two repairs consumed three attempts. Reporting only the final successful call understates work and can conceal a failure-prone interface. Record retry counts and reasons with the final outcome.
+
+\subsection{Record the conditions of a timing measurement}
+Hardware, concurrency, warm caches, input lengths, batching, network conditions, and source/index size can affect latency. A comparison should use the intended deployment conditions or state how its laboratory conditions differ. A single-user local run is not evidence about a saturated multi-user service.
+
+Use the same request set when comparing systems, and inspect category-specific resource use. An adaptive system may be cheap on straightforward facts but expensive on missing evidence. Its average depends on how often each category occurs. The workload distribution links performance and cost evaluation.
+
+A benchmark should also separate cold-start and warm behavior when both matter. Index loading or model initialization can dominate the first request but not later ones. Amortizing preparation work over many requests answers a different question from measuring a user who waits for that preparation synchronously.
+
+\subsection{Count resources in units that can be checked}
+Useful resource counts include model input/output tokens, retrieval calls, tool calls, stored vectors, peak memory, and energy or monetary cost when measured appropriately. Actual tokenization matters; Chapter~\ref{chap:ch09}'s whitespace-word budget is not an API token bill.
+
+A cost model might multiply measured usage by a stated price schedule, but that schedule needs a date and scope. The textbook's lab avoids current provider pricing and reports only synthetic timing arithmetic. In a real study, record which charges are included, such as retries, cached input, storage, or external tools.
+
+Efficiency should not reward unsupported shortcuts. A system that skips source checks or always abstains can be fast while failing the task. Compare a resource--quality frontier: which configurations offer better outcomes at a given cost, or lower cost at an acceptable outcome level? The acceptable level comes from the task, not from the most attractive plot.
+
+\subsection{Publish enough detail to reproduce the measurement}
+A useful result bundle contains the configuration, dataset/source versions, raw outputs, judgments, scripts, random seeds, environment information, and resource logs. State exclusions and failures rather than silently omitting them. If external services prevent exact replay, preserve the observations and explain the limitation.
+
+Reproducibility is not the same as validity. A script can reproduce a biased dataset, leaked answers, or a flawed metric perfectly. Conversely, a sound experimental design may have unavoidable service variability. Report both how the computation can be checked and why the experiment supports the intended conclusion.

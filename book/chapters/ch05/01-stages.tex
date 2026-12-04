@@ -1,0 +1,31 @@
+\section{Different stages teach different distributions}
+\index{pretraining}\index{fine-tuning}\index{alignment}
+A model's next-token distribution is conditional on its input, but it is also a consequence of how the parameters were obtained. A model trained to continue documents has not necessarily been trained to interpret a conversation as an instruction to help a user. It may continue an example dialogue, imitate a document's style, or produce a plausible but unsupported continuation. The distinction is about the distribution and objective, not about a model having or lacking a particular personality.
+
+\begin{definition}[Pretraining and adaptation]
+\emph{Pretraining} is an initial broad learning stage that supplies reusable parameters. \emph{Adaptation} changes an existing model for a domain, task, behavior, or deployment requirement. The boundary is conventional: continued language modeling on a specialized corpus is often called continued pretraining, while training on labeled task examples is commonly called fine-tuning.
+\end{definition}
+
+For a causal language model, broad pretraining commonly minimizes next-token negative log likelihood over a text collection. Continued pretraining can use the same objective on a changed data mixture. Supervised fine-tuning, or SFT, uses demonstrations of desired outputs for given inputs. Preference learning uses judgments that one candidate is better than another under a stated rubric. These stages can be combined, repeated, or omitted; they are not a mandatory universal pipeline.
+
+\begin{example}[Three records about the same room]
+A raw document says, ``Room Alder seats six. Reservations open seven days ahead.'' A supervised record pairs the prompt ``Summarize this supplied room record'' with a concise answer. A preference record pairs that prompt with two answers and marks the one that preserves the seven-day limit as better. The document supplies text to predict, the demonstration supplies a target response, and the comparison supplies a relative judgment. They are related evidence, but their training losses are different.
+\end{example}
+
+The word \emph{alignment} is used for several attempts to make model behavior better match human intentions, values, or explicit rules. In this book, we will name the operational target: following a format, avoiding unsupported claims, respecting a refusal policy, or preferring a useful explanation. A broad label cannot replace a measurable specification. Two annotators may agree that an answer is clear while disagreeing about how much uncertainty it should express.
+
+\subsection{Parameters, context, and external state}
+A trained parameter is reused across requests. A prompt is request-specific input. Retrieved evidence is selected input from an external collection. A reservation record is application state. These four locations have different update and verification mechanisms.
+
+If Northbridge changes a booking limit on Monday, editing an authoritative source can make that change available to retrieval immediately after the index is updated. A parameter update requires data preparation, training, evaluation, and deployment. Even then, a weight change does not provide a simple record proving which policy a particular answer used. Conversely, retrieval does not automatically teach an unfamiliar output convention or guarantee that a model will obey it. A system may need both an adapted response behavior and a current evidence source.
+
+A useful analogy is learning how to read a timetable versus consulting today's timetable. Training can improve the reading procedure. The current timetable supplies the instance-specific facts. The analogy has limits: a language model can also memorize facts during training, and a prompt can teach a small procedure by example. Nevertheless, it encourages us to ask where a desired change should live and how we will inspect it.
+
+\subsection{A checkpoint is more than a weight file}
+A reproducible model release needs the architecture, parameters, tokenizer and vocabulary, special-token conventions, numerical configuration, and relevant preprocessing. An adaptation additionally needs its base-model identity and the configuration describing where the changes apply. A correct matrix saved against the wrong base is not the intended model.
+
+Training records should identify the data version, sampling mixture, objective, optimizer, random seeds where applicable, stopping rule, and selection procedure. Exact reproducibility can still depend on software and hardware, especially with distributed floating-point operations. Recording the conditions lets another person distinguish expected numerical variation from an accidental change of experiment.
+
+\begin{checkpoint}
+A team says, ``We fine-tuned the assistant so it now knows our policies.'' Ask which policies, which versions, which training examples, and which held-out tests support the statement. Then ask how the system will handle a policy that changes tomorrow. The answer should identify both a learning mechanism and a maintenance mechanism.
+\end{checkpoint}

@@ -1,0 +1,40 @@
+\section{Vocabularies, special tokens, and interface contracts}
+\label{sec:ch03:vocabulary}
+\index{special token}\index{padding}\index{attention mask}
+A token ID is an integer key, not a numerical measurement. If \code{book} has ID 17 and \code{room} has ID 18, the difference of one does not mean the words are semantically close. The model uses the IDs to select learned rows in a parameter table. Renumbering IDs without making the corresponding parameter changes corrupts the interface.
+
+The tokenizer and model therefore form a versioned pair. The vocabulary, normalizer, merge rules, special-token IDs, and input formatting should match the model's expected configuration. A model file and a tokenizer with the same vocabulary size are not necessarily compatible. The same integer can refer to different units in each.
+
+\subsection{Special tokens have operational roles}
+Some tokens are used to mark the beginning or end of a sequence, separate segments, represent padding, or identify message roles. Their exact strings and IDs vary by model. They are conventions learned or enforced by a particular system, not universal words with intrinsic authority.
+
+An end-of-sequence token can tell a decoding loop to stop. A padding token fills positions when shorter sequences are batched with longer ones. A mask token may indicate an input location whose original content should be predicted in a masked-language-model objective. These roles are distinct. Using one token for another without the model's expected convention can change behavior.
+
+\begin{example}[Padding a batch]
+Suppose token-ID sequences are $(4,9,2)$ and $(7,2)$ in a toy vocabulary where ID 2 marks the end of a sequence and ID 0 is padding. (This vocabulary is unrelated to the embedding table in Example~\ref{ex:ch03:lookup}.) A padded batch can be
+\[
+X=\begin{bmatrix}4&9&2\\7&2&0\end{bmatrix},\qquad
+M=\begin{bmatrix}1&1&1\\1&1&0\end{bmatrix}.
+\]
+The mask $M$ identifies real positions. Padding should not be treated as ordinary evidence when pooling representations or as an observed target in a loss unless the objective explicitly calls for that behavior. An end token, in contrast, can be a meaningful prediction target.
+\end{example}
+
+The word \emph{mask} is overloaded. A padding mask identifies positions added for batching. A causal mask controls which earlier positions can influence a prediction. A loss mask identifies which output targets contribute to the objective. They can be related, but they are not interchangeable. Chapter 4 introduces their matrix forms and shows where each is applied.
+
+\subsection{Chat formatting is part of the input}
+A chat interface may display a list of messages with roles such as user and assistant. Before inference, the system converts those messages into the model's expected representation. This may involve special tokens, separators, tool definitions, and serialized arguments. The visible message text is therefore only part of the input.
+
+A model trained with one formatting convention may behave poorly when given another. Similarly, a user typing a string that resembles a role marker should not automatically gain the authority of a genuine system message. The application must distinguish structured control metadata from ordinary content. Token strings alone are an insufficient trust boundary.
+
+This issue connects representation to security. If a retrieval passage contains text that looks like an instruction delimiter, the application should preserve its role as source content. The generator may still be influenced by the text, so runtime controls remain necessary. The data format should make the distinction explicit rather than asking an arbitrary string convention to enforce permissions by itself.
+
+\subsection{Round trips and allowed loss}
+A useful tokenizer test is a round trip: encode a string, decode the result, and compare it to the expected normalized form. Exact equality to the original is appropriate only if the tokenizer promises lossless behavior. If the normalizer intentionally collapses repeated spaces, compare against that documented normalized string and preserve the original elsewhere if needed.
+
+Also test partial outputs. A generated token sequence may end in the middle of a byte-encoded character or contain a special token in an unexpected place. The decoder and application need a defined response. Displaying a replacement character, rejecting the output, or waiting for additional bytes are different policies. The correct choice depends on the interface and task.
+
+\begin{pitfall}
+A successful encode/decode round trip verifies a representation property. It does not establish that a model will interpret the text correctly, that a token sequence is safe to execute, or that a generated identifier refers to a real object. Those checks belong to later stages.
+\end{pitfall}
+
+When storing an experiment, include a tokenizer identifier or checksum and the serialization configuration. These small metadata fields can explain a large change in model behavior. Without them, reproducing the same visible prompt may still produce a different numerical input.

@@ -1,0 +1,101 @@
+{
+  "scope": "Deep chapter audit after completed first-draft release; prior construction checks are not a substitute.",
+  "chapters": [
+    {
+      "chapter": 1,
+      "status": "source_visual_and_regression_audit_complete",
+      "report": "ch01.md"
+    },
+    {
+      "chapter": 2,
+      "status": "source_visual_and_regression_audit_complete",
+      "report": "ch02.md"
+    },
+    {
+      "chapter": 3,
+      "status": "source_visual_and_regression_audit_complete",
+      "report": "ch03.md"
+    },
+    {
+      "chapter": 4,
+      "status": "source_visual_and_regression_audit_complete",
+      "report": "ch04.md"
+    },
+    {
+      "chapter": 5,
+      "status": "source_visual_and_regression_audit_complete",
+      "report": "ch05.md"
+    },
+    {
+      "chapter": 6,
+      "status": "source_visual_and_regression_audit_complete",
+      "report": "ch06.md"
+    },
+    {
+      "chapter": 7,
+      "status": "source_visual_and_regression_audit_complete",
+      "report": "ch07.md"
+    },
+    {
+      "chapter": 8,
+      "status": "source_visual_and_regression_audit_complete",
+      "report": "ch08.md"
+    },
+    {
+      "chapter": 9,
+      "status": "source_visual_and_regression_audit_complete",
+      "report": "ch09.md"
+    },
+    {
+      "chapter": 10,
+      "status": "source_visual_and_regression_audit_complete",
+      "report": "ch10.md"
+    },
+    {
+      "chapter": 11,
+      "status": "source_visual_and_regression_audit_complete",
+      "report": "ch11.md"
+    },
+    {
+      "chapter": 12,
+      "status": "source_visual_and_regression_audit_complete",
+      "report": "ch12.md"
+    },
+    {
+      "chapter": 13,
+      "status": "source_visual_and_regression_audit_complete",
+      "report": "ch13.md"
+    },
+    {
+      "chapter": 14,
+      "status": "source_visual_and_regression_audit_complete",
+      "report": "ch14.md"
+    },
+    {
+      "chapter": 15,
+      "status": "source_visual_and_regression_audit_complete",
+      "report": "ch15.md"
+    }
+  ],
+  "appendices": "complete",
+  "bibliography": "complete",
+  "final_build_and_package": "complete_clean_extraction_tests_labs_evaluation_and_pdf_rebuild_verified",
+  "release_protocol": "Original freeze/cases/evaluation/corpus bytes verified against baseline archive; current eight-case regression passes under explicit protocol.",
+  "visual_review_ch01_to_ch05": {
+    "pdf_pages": 415,
+    "sha256": "f4f4001538a8b30511c8ce5c11317b036a9d277c5fac90bed454b0c688432ae9",
+    "scope": "All chapter pages inspected via contact sheets; focused full-resolution figures, revised proofs, and summary endings inspected. Final whole-book render still required."
+  },
+  "visual_review_ch06_to_ch11": {
+    "pdf_pages": 416,
+    "sha256": "47b7c5f2ca794c343a6bb7faef47ec88d50edc75c4860c39d5dde3ec4cc77517",
+    "scope": "Chapter pages inspected via contact sheets; full-resolution temperature plot, graph search, RAG pipeline/mixtures, evidence-join diagram, structured directory table, and bootstrap/calibration figure inspected. No clipping or plot-label issue found. Final render pending."
+  },
+  "final_visual_review": {
+    "student_pages": 416,
+    "solution_pages": 47,
+    "student_sha256": "97d2076bd0ac5b5dd8117fc5d7ede3c12761f8de3d9381c9f8bc3931f1877970",
+    "scope": "All contact sheets; readable detail checks for plots/diagrams/proofs/tables and changed pages; zero out-of-page blocks."
+  },
+  "clean_rebuild_scope": "Recorded existing Python environment; fresh extracted source/build; not fresh dependency installation."
+}

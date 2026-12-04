@@ -1,0 +1,20 @@
+\chapter{Planning, Memory, and Multi-Agent Systems}
+\label{chap:ch13}
+\chapterquote{Plans are worthless, but planning is everything.}{Dwight D. Eisenhower, speech to the National Defense Executive Reserve Conference (1957)}
+\begin{learning}
+You will represent task dependencies, identify work that can proceed independently, and repair a plan after an observation invalidates one of its assumptions. You will distinguish working state, persistent memory, retrieved evidence, and learned parameters. You will evaluate reflection against external feedback and explain when multiple agents provide useful decomposition, when they repeat correlated errors, and how to compare architectures under explicit resource budgets.
+\end{learning}
+A student asks the campus assistant to prepare a study event. The assistant must check the booking window, preserve the requested interval and group size, find an appropriate room, obtain authority for the concrete choice, reserve it, and prepare a verified brief. These activities are connected, but they are not all the same kind of work. Some produce facts, some make choices, and one changes the reservation service.
+
+Suppose Alder becomes unavailable after the user approves it. Starting everything again would waste the still-valid policy and requirements work. Continuing with the old approval would be wrong if the assistant now selects Cedar. The useful response is a selective repair: identify what depended on the invalidated availability, refresh that work, and preserve what remains justified.
+
+Longer tasks also create a memory problem. Last month's answer may be useful context, but it may no longer be an applicable rule. A previous agent's summary can help another component, but it can also spread an unsupported assumption. Planning, memory, and coordination therefore share one central question: which conclusions and actions are justified by the information currently available?
+\input{book/chapters/ch13/01-plans}
+\input{book/chapters/ch13/02-search}
+\input{book/chapters/ch13/03-repair}
+\input{book/chapters/ch13/04-memory}
+\input{book/chapters/ch13/05-reflection}
+\input{book/chapters/ch13/06-coordination}
+\input{book/chapters/ch13/07-correlation}
+\input{book/chapters/ch13/08-budgets}
+\input{book/chapters/ch13/09-lab-exercises}

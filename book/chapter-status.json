@@ -1,0 +1,77 @@
+[
+  {
+    "number": 1,
+    "title": "Language Models as Engineered Systems",
+    "status": "First draft, 20 exercises/solutions, lab, initial technical/layout pass"
+  },
+  {
+    "number": 2,
+    "title": "Mathematical and Learning Foundations",
+    "status": "First draft, 20 exercises/solutions, lab, numerical and initial layout pass"
+  },
+  {
+    "number": 3,
+    "title": "Text, Tokens, and Representations",
+    "status": "First draft, 20 exercises/solutions, lab, numerical and initial layout pass"
+  },
+  {
+    "number": 4,
+    "title": "Attention and Transformer Language Models",
+    "status": "First draft, 20 exercises/solutions, lab, causal/cache and initial layout pass"
+  },
+  {
+    "number": 5,
+    "title": "Training, Adaptation, and Alignment",
+    "status": "First draft, 20 exercises/solutions, lab, gradient/preference and initial layout pass"
+  },
+  {
+    "number": 6,
+    "title": "Prompting, Decoding, and Reliable Interfaces",
+    "status": "First draft, 20 exercises/solutions, sampler/validator lab, interface and layout pass"
+  },
+  {
+    "number": 7,
+    "title": "Information Retrieval from First Principles",
+    "status": "First draft, 20 exercises/solutions, lexical retrieval lab, numerical and layout pass"
+  },
+  {
+    "number": 8,
+    "title": "Dense Retrieval and Vector Search",
+    "status": "First draft, 20 exercises/solutions, vector/hybrid lab, numerical and layout pass"
+  },
+  {
+    "number": 9,
+    "title": "Building a Retrieval-Augmented System",
+    "status": "First draft, 20 exercises/solutions, campus extraction lab, provenance and layout pass"
+  },
+  {
+    "number": 10,
+    "title": "Improving Retrieval and Evidence Use",
+    "status": "First draft, 20 exercises/solutions, expansion/diversity lab, ablation and layout pass"
+  },
+  {
+    "number": 11,
+    "title": "Evaluating Language and Retrieval Systems",
+    "status": "First draft, 20 exercises/solutions, evaluation/bootstrap lab, numerical and layout pass"
+  },
+  {
+    "number": 12,
+    "title": "Tools, State, and Agent Control",
+    "status": "First draft, 20 exercises/solutions, reservation/control lab, fault and layout pass"
+  },
+  {
+    "number": 13,
+    "title": "Planning, Memory, and Multi-Agent Systems",
+    "status": "First draft, 20 exercises/solutions, DAG/memory lab, repair and layout pass"
+  },
+  {
+    "number": 14,
+    "title": "Security, Privacy, and Responsible Operation",
+    "status": "First draft, 20 exercises/solutions, security-boundary lab, adverse/benign and layout pass"
+  },
+  {
+    "number": 15,
+    "title": "An Integrated Knowledge-Assistant Project",
+    "status": "First draft, 20 exercises/solutions, integrated offline project, acceptance and layout pass"
+  }
+]

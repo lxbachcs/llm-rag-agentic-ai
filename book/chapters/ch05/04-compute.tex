@@ -1,0 +1,42 @@
+\section{Training budgets and scaling}
+\index{scaling laws}\index{training compute}
+A training budget limits more than the number of parameters. It constrains how much data can be processed, how many experiments can be compared, which sequence lengths fit memory, and how long the project can wait. A larger model trained on fewer examples may not be the best use of a fixed budget. Conversely, a small model can reach a capacity limit even when more data is available.
+
+\subsection{A first-order work estimate}
+For a conventional dense Transformer, a commonly used rough training estimate~\cite{chinchilla} is
+\begin{equation}
+C\approx6ND,
+\label{eq:ch05:compute}
+\end{equation}
+where $N$ is the parameter count (not the vocabulary size of Chapter~\ref{chap:ch04}) and $D$ the number of training tokens processed. The approximation counts a forward and backward computation under simplifying assumptions. It is useful for orders of magnitude, not a universal law. Attention costs at long sequences, vocabulary operations, activation recomputation, sparsity, and architectural details can change the accounting.
+
+\begin{example}[An idealized training budget]
+Take $N=10^9$ and $D=20\times10^9$. Equation~\ref{eq:ch05:compute} gives $C\approx1.2\times10^{20}$ floating-point operations. At an assumed sustained rate of $10^{14}$ operations per second, this corresponds to $1.2\times10^6$ seconds, or about 13.9 days. The rate is a hypothetical effective rate for the calculation, not a product specification. Data loading, checkpoints, failed runs, and validation can add time.
+\end{example}
+
+Peak advertised arithmetic throughput is different from sustained throughput for the actual workload. Small batches, communication, memory transfers, unsupported numerical formats, and unbalanced devices can prevent a training job from reaching a peak figure. When planning an experiment, measure a representative short run if possible and report the assumptions behind any extrapolation.
+
+\subsection{Tokens, steps, and epochs are different units}
+Suppose one optimizer update uses 256 sequences of 512 selected tokens each, with no padding or excluded targets. Then it processes $131{,}072$ training targets. Ten thousand updates process $1{,}310{,}720{,}000$ targets. If some positions are masked, the effective target count is smaller even though the same-sized arrays are processed.
+
+An \emph{epoch} is usually one pass through a defined finite dataset. Mixture sampling with replacement, streaming data, and dynamically packed examples can make that notion less clear. Report processed tokens or examples together with the sampling procedure. Repeating a billion-token corpus twenty times processes twenty billion tokens but does not provide twenty billion unique tokens.
+
+\subsection{What a scaling study can establish}
+Scaling studies fit relationships among model size, data, compute, and measured loss over a range of experiments. The compute-optimal study commonly known as Chinchilla emphasized allocating a fixed training budget jointly to model size and data~\cite{chinchilla}. Its findings concern its experimental families and objective. They are not a timeless prescription that every model should use one fixed token-to-parameter ratio.
+
+The intuition can be understood without fitting a power law. A very large model with too few updates may be undertrained. A small model with a huge data budget may be unable to exploit the available patterns fully. At a fixed cost, increasing one resource can require reducing another. Empirical measurements help locate a useful balance for a specified setting.
+
+Training loss is also not the only deployment objective. A system that will answer many requests may justify extra training of a smaller model to reduce inference cost. A research prototype used for a few demonstrations may have a different balance. Long contexts, required latency, supported languages, and maintenance constraints all affect the choice. Distinguish training-compute optimality from total-lifecycle cost or task quality.
+
+\subsection{Memory has several contributors}
+Training memory can include parameters, gradients, optimizer state, stored activations, temporary buffers, and distributed communication storage. Under one simplified full-precision accounting, a parameter uses four bytes, its gradient four, and two optimizer moment estimates eight, totaling sixteen bytes per parameter before activations and overhead. Mixed-precision implementations may keep additional master copies or use different storage, so this count is a stated example rather than a general measurement.
+
+\begin{example}[A partial memory estimate]
+One billion parameters at sixteen bytes each occupy sixteen billion bytes, approximately 14.9 GiB. This estimate does not say that a complete training job fits in that memory: activations, attention intermediates, buffers, and other allocations remain. The corresponding inference weight storage can be much smaller because gradients and optimizer moments are not needed for an ordinary forward pass.
+\end{example}
+
+Activation checkpointing saves selected intermediate states and recomputes others during the backward pass, trading extra work for reduced stored activations. Distributing optimizer state or parameters across devices changes per-device storage and communication. These techniques address different terms in the memory budget. A small number of trainable parameters can reduce gradient and optimizer storage while leaving substantial activation costs.
+
+\begin{checkpoint}
+Before saying that a training method is ``ten times cheaper,'' specify the denominator: trainable parameters, peak memory, arithmetic operations, wall time, or money under a defined price schedule. A reduction in one quantity does not automatically produce the same reduction in all the others.
+\end{checkpoint}

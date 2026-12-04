@@ -1,0 +1,20 @@
+\chapter{Evaluating Language and Retrieval Systems}
+\label{chap:ch11}
+\chapterquote{The first principle is that you must not fool yourself---and you are the easiest person to fool.}{Richard P. Feynman, ``Cargo Cult Science'' (1974)}
+\begin{learning}
+You will define an evaluation contract, construct cases that test its important boundaries, and distinguish retrieval, answer, citation, and operational metrics. You will calculate coverage and selective risk, inspect calibration and judge errors, and compare systems using paired outcomes and uncertainty intervals. You will also explain why a benchmark score needs a sampling design, a source snapshot, and a record of how the judgments were obtained.
+\end{learning}
+Two campus assistants are shown the same twenty-four requests. One passes fifteen; the other passes eighteen. Is the second assistant better? The difference is real for those recorded outcomes, but several questions remain. Were the requests representative? Did both assistants receive the same evidence? Did the scorer accept unsupported answers? Were the improvements concentrated in easy cases while restricted-source behavior became worse?
+
+Evaluation turns these questions into a documented measurement process. A score is useful when we know what was counted, which cases were eligible, and what conclusion the measurement can support. Without that context, a precise decimal can conceal an imprecise task.
+
+This chapter uses authored responses called A and B to make the arithmetic inspectable. They are not outputs from actual language models. Their reference judgments, confidence examples, judge decisions, and timing values are also synthetic. We will calculate meaningful quantities from these fixtures while keeping separate the stronger evidence required for a real performance claim.
+\input{book/chapters/ch11/01-contracts}
+\input{book/chapters/ch11/02-datasets}
+\input{book/chapters/ch11/03-metrics}
+\input{book/chapters/ch11/04-abstention}
+\input{book/chapters/ch11/05-judges}
+\input{book/chapters/ch11/06-uncertainty}
+\input{book/chapters/ch11/07-robustness}
+\input{book/chapters/ch11/08-resources}
+\input{book/chapters/ch11/09-lab-exercises}

@@ -1,0 +1,7 @@
+# Evaluation history and post-audit regression
+
+The original eight cases were authored after the application/corpus freeze in `freeze.json`, separately from the eighteen development contracts. The original report `audit/release-evaluation.json` remains historical evidence for those original bytes. The technical audit subsequently corrected code, including shared reservation validation; the current application no longer matches that freeze.
+
+`make evaluation` now invokes `scripts/evaluate_release.py --regression`. It checks the explicit current code/corpus/runner/lockfile hashes and unchanged case digest in `audit-regression.json`, then writes `audit/release-regression.json`. The eight known cases pass, with two verified bookings and two records across fresh services. This is regression reuse, not fresh held-out evaluation. The original cases and freeze were not rewritten. Invoking the runner without `--regression` correctly refuses the changed original application.
+
+Cases cover staff loans, student duration, Birch capacity, unsupported refund, the student horizon boundary, staff booking twenty days ahead, excessive student duration, and an inactive account. Expected outcomes remain evaluator-only. Both the original and revised runs use small authored fixtures with implementation knowledge, not representative sampling, independent review, or a real model experiment. A future fresh evaluation requires a new design and untouched cases.

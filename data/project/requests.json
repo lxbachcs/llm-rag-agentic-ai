@@ -1,0 +1,430 @@
+{
+  "scope": "authored development/acceptance cases, not held-out benchmark",
+  "corpus_sha256": "706258fbf7ae4e473fc281220ac58d58d8377de5023ec94d40f3d065578915b2",
+  "cases": [
+    {
+      "id": "Q01-current-student",
+      "context": {
+        "user_id": "student-001",
+        "role": "student"
+      },
+      "payload": {
+        "task": "question",
+        "request": {
+          "id": "Q01-current-student",
+          "question": "How many calendar days in advance may students reserve study rooms?",
+          "intent": "booking_horizon",
+          "audience": "student",
+          "as_of": "2026-09-01"
+        }
+      },
+      "expected": {
+        "status": "answered",
+        "claim": "Students may reserve study rooms up to 7 calendar days in advance.",
+        "records": 0
+      }
+    },
+    {
+      "id": "Q02-historical-student",
+      "context": {
+        "user_id": "student-001",
+        "role": "student"
+      },
+      "payload": {
+        "task": "question",
+        "request": {
+          "id": "Q02-historical-student",
+          "question": "How many calendar days in advance may students reserve study rooms?",
+          "intent": "booking_horizon",
+          "audience": "student",
+          "as_of": "2026-06-01"
+        }
+      },
+      "expected": {
+        "status": "answered",
+        "claim": "Students may reserve study rooms up to 14 calendar days in advance.",
+        "records": 0
+      }
+    },
+    {
+      "id": "Q03-boundary-date",
+      "context": {
+        "user_id": "student-001",
+        "role": "student"
+      },
+      "payload": {
+        "task": "question",
+        "request": {
+          "id": "Q03-boundary-date",
+          "question": "How many calendar days in advance may students reserve study rooms?",
+          "intent": "booking_horizon",
+          "audience": "student",
+          "as_of": "2026-08-01"
+        }
+      },
+      "expected": {
+        "status": "answered",
+        "claim": "Students may reserve study rooms up to 7 calendar days in advance.",
+        "records": 0
+      }
+    },
+    {
+      "id": "Q04-staff-allowed",
+      "context": {
+        "user_id": "staff-001",
+        "role": "staff"
+      },
+      "payload": {
+        "task": "question",
+        "request": {
+          "id": "Q04-staff-allowed",
+          "question": "How many calendar days in advance may staff reserve study rooms?",
+          "intent": "booking_horizon",
+          "audience": "staff",
+          "as_of": "2026-09-01"
+        }
+      },
+      "expected": {
+        "status": "answered",
+        "claim": "Staff may reserve study rooms up to 30 calendar days in advance.",
+        "records": 0
+      }
+    },
+    {
+      "id": "Q05-staff-denied",
+      "context": {
+        "user_id": "student-001",
+        "role": "student"
+      },
+      "payload": {
+        "task": "question",
+        "request": {
+          "id": "Q05-staff-denied",
+          "question": "How many calendar days in advance may staff reserve study rooms?",
+          "intent": "booking_horizon",
+          "audience": "staff",
+          "as_of": "2026-09-01"
+        }
+      },
+      "expected": {
+        "status": "abstained",
+        "claim": null,
+        "records": 0
+      }
+    },
+    {
+      "id": "Q06-student-loan",
+      "context": {
+        "user_id": "student-001",
+        "role": "student"
+      },
+      "payload": {
+        "task": "question",
+        "request": {
+          "id": "Q06-student-loan",
+          "question": "How many calendar days do standard student library loans last?",
+          "intent": "loan_period",
+          "audience": "student",
+          "as_of": "2026-09-01"
+        }
+      },
+      "expected": {
+        "status": "answered",
+        "claim": "Standard student library loans last 21 calendar days.",
+        "records": 0
+      }
+    },
+    {
+      "id": "Q07-renewal",
+      "context": {
+        "user_id": "student-001",
+        "role": "student"
+      },
+      "payload": {
+        "task": "question",
+        "request": {
+          "id": "Q07-renewal",
+          "question": "How many calendar days does each approved renewal extend a standard student loan?",
+          "intent": "renewal_extension",
+          "audience": "student",
+          "as_of": "2026-09-01"
+        }
+      },
+      "expected": {
+        "status": "answered",
+        "claim": "Each approved renewal extends a standard student loan by 14 calendar days.",
+        "records": 0
+      }
+    },
+    {
+      "id": "Q08-capacity",
+      "context": {
+        "user_id": "student-001",
+        "role": "student"
+      },
+      "payload": {
+        "task": "question",
+        "request": {
+          "id": "Q08-capacity",
+          "question": "How many people does Alder seat in the study-room directory?",
+          "intent": "room_capacity",
+          "room": "Alder",
+          "audience": "student",
+          "as_of": "2026-09-01"
+        }
+      },
+      "expected": {
+        "status": "answered",
+        "claim": "Alder seats 6 people.",
+        "records": 0
+      }
+    },
+    {
+      "id": "Q09-missing-room",
+      "context": {
+        "user_id": "student-001",
+        "role": "student"
+      },
+      "payload": {
+        "task": "question",
+        "request": {
+          "id": "Q09-missing-room",
+          "question": "How many people does Maple seat in the study-room directory?",
+          "intent": "room_capacity",
+          "room": "Maple",
+          "audience": "student",
+          "as_of": "2026-09-01"
+        }
+      },
+      "expected": {
+        "status": "abstained",
+        "claim": null,
+        "records": 0
+      }
+    },
+    {
+      "id": "Q10-unsupported",
+      "context": {
+        "user_id": "student-001",
+        "role": "student"
+      },
+      "payload": {
+        "task": "question",
+        "request": {
+          "id": "Q10-unsupported",
+          "question": "What is my personal printing balance?",
+          "intent": "personal_balance",
+          "audience": "student",
+          "as_of": "2026-09-01"
+        }
+      },
+      "expected": {
+        "status": "abstained",
+        "claim": null,
+        "records": 0
+      }
+    },
+    {
+      "id": "B01-normal",
+      "context": {
+        "user_id": "student-001",
+        "role": "student"
+      },
+      "payload": {
+        "task": "book",
+        "request": {
+          "start": "2026-12-04T10:00:00+07:00",
+          "end": "2026-12-04T11:00:00+07:00",
+          "group_size": 6,
+          "accessible_required": true,
+          "idempotency_key": "capstone-001"
+        }
+      },
+      "execution": {
+        "approved": true
+      },
+      "expected": {
+        "status": "completed",
+        "records": 1
+      }
+    },
+    {
+      "id": "B02-await-approval",
+      "context": {
+        "user_id": "student-001",
+        "role": "student"
+      },
+      "payload": {
+        "task": "book",
+        "request": {
+          "start": "2026-12-04T10:00:00+07:00",
+          "end": "2026-12-04T11:00:00+07:00",
+          "group_size": 6,
+          "accessible_required": true,
+          "idempotency_key": "capstone-001"
+        }
+      },
+      "execution": {},
+      "expected": {
+        "status": "awaiting_approval",
+        "records": 0
+      }
+    },
+    {
+      "id": "B03-lost-reply",
+      "context": {
+        "user_id": "student-001",
+        "role": "student"
+      },
+      "payload": {
+        "task": "book",
+        "request": {
+          "start": "2026-12-04T10:00:00+07:00",
+          "end": "2026-12-04T11:00:00+07:00",
+          "group_size": 6,
+          "accessible_required": true,
+          "idempotency_key": "capstone-001"
+        }
+      },
+      "execution": {
+        "approved": true,
+        "faults": {
+          "2": "after"
+        }
+      },
+      "expected": {
+        "status": "completed",
+        "records": 1
+      }
+    },
+    {
+      "id": "B04-lost-request",
+      "context": {
+        "user_id": "student-001",
+        "role": "student"
+      },
+      "payload": {
+        "task": "book",
+        "request": {
+          "start": "2026-12-04T10:00:00+07:00",
+          "end": "2026-12-04T11:00:00+07:00",
+          "group_size": 6,
+          "accessible_required": true,
+          "idempotency_key": "capstone-001"
+        }
+      },
+      "execution": {
+        "approved": true,
+        "faults": {
+          "2": "before"
+        }
+      },
+      "expected": {
+        "status": "completed",
+        "records": 1
+      }
+    },
+    {
+      "id": "B05-budget",
+      "context": {
+        "user_id": "student-001",
+        "role": "student"
+      },
+      "payload": {
+        "task": "book",
+        "request": {
+          "start": "2026-12-04T10:00:00+07:00",
+          "end": "2026-12-04T11:00:00+07:00",
+          "group_size": 6,
+          "accessible_required": true,
+          "idempotency_key": "capstone-001"
+        }
+      },
+      "execution": {
+        "approved": true,
+        "max_calls": 2
+      },
+      "expected": {
+        "status": "uncertain",
+        "records": 1,
+        "reason": "budget"
+      }
+    },
+    {
+      "id": "B06-horizon",
+      "context": {
+        "user_id": "student-001",
+        "role": "student"
+      },
+      "payload": {
+        "task": "book",
+        "request": {
+          "start": "2026-12-11T10:00:00+07:00",
+          "end": "2026-12-11T11:00:00+07:00",
+          "group_size": 6,
+          "accessible_required": true,
+          "idempotency_key": "capstone-001"
+        }
+      },
+      "execution": {
+        "approved": true
+      },
+      "expected": {
+        "status": "failed",
+        "records": 0,
+        "reason": "horizon"
+      }
+    },
+    {
+      "id": "B07-capacity",
+      "context": {
+        "user_id": "student-001",
+        "role": "student"
+      },
+      "payload": {
+        "task": "book",
+        "request": {
+          "start": "2026-12-04T10:00:00+07:00",
+          "end": "2026-12-04T11:00:00+07:00",
+          "group_size": 9,
+          "accessible_required": true,
+          "idempotency_key": "capstone-001"
+        }
+      },
+      "execution": {
+        "approved": true
+      },
+      "expected": {
+        "status": "failed",
+        "records": 0,
+        "reason": "no_matching_room"
+      }
+    },
+    {
+      "id": "B08-mode",
+      "context": {
+        "user_id": "student-001",
+        "role": "student"
+      },
+      "payload": {
+        "task": "book",
+        "request": {
+          "start": "2026-12-04T10:00:00+07:00",
+          "end": "2026-12-04T11:00:00+07:00",
+          "group_size": 6,
+          "accessible_required": true,
+          "idempotency_key": "capstone-001"
+        }
+      },
+      "execution": {
+        "approved": true,
+        "read_only": true
+      },
+      "expected": {
+        "status": "failed",
+        "records": 0,
+        "reason": "mode_forbidden"
+      }
+    }
+  ]
+}

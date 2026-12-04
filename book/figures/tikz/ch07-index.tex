@@ -1,0 +1,38 @@
+% Inverted index for the six-document teaching corpus.
+\begin{tikzpicture}[x=1cm,y=1cm,
+  did/.style={font=\scriptsize\bfseries,text=figBlue,anchor=east},
+  w/.style={font=\ttfamily\footnotesize,text=figInk,inner sep=1.4pt},
+  hl/.style={w,fill=figOchreL,draw=figOchre,line width=0.5pt,rounded corners=1pt},
+  term/.style={font=\ttfamily\footnotesize\bfseries,text=figInk,anchor=east},
+  post/.style={draw=figBlue,fill=figBlueL,rounded corners=1.5pt,line width=0.5pt,font=\ttfamily\scriptsize,inner sep=2.2pt,text=figInk},
+  posl/.style={font=\tiny,text=figMuted,above=0pt}]
+\node[anchor=west,font=\small\bfseries,text=figInk] at (-0.55,0.8) {Documents \normalfont\scriptsize\textcolor{figMuted}{analyzed tokens}};
+% D1 with positions
+\node[did] at (-0.1,0) {D1};
+\node[hl,anchor=west] (a0) at (0,0) {room};\node[w,right=2pt of a0] (a1) {booking};\node[w,right=2pt of a1] (a2) {student};\node[hl,right=2pt of a2] (a3) {room};
+\foreach \p in {0,...,3}{\node[posl] at (a\p.north) {\p};}
+\foreach \d/\y/\txt in {
+ D2/-0.55/{\node[hl,anchor=west] (a) at (0,-0.55) {room};\node[w,right=2pt of a] (b) {booking};\node[w,right=2pt of b] {staff};},
+ D3/-1.05/{\node[w,anchor=west] (a) at (0,-1.05) {library};\node[w,right=2pt of a] (b) {loan};\node[w,right=2pt of b] {renewal};},
+ D4/-1.55/{\node[w,anchor=west] (a) at (0,-1.55) {accessible};\node[hl,right=2pt of a] (b) {room};\node[w,right=2pt of b] {capacity};},
+ D5/-2.05/{\node[w,anchor=west] (a) at (0,-2.05) {student};\node[w,right=2pt of a] (b) {booking};\node[w,right=2pt of b] {deadline};},
+ D6/-2.55/{\node[w,anchor=west] (a) at (0,-2.55) {library};\node[w,right=2pt of a] (b) {opening};\node[w,right=2pt of b] {hours};}}{
+  \node[did] at (-0.1,\y) {\d};\txt}
+% invert arrow
+\draw[flow,line width=1pt] (4.3,-1.25)--node[lbl,above=3pt]{invert}(5.4,-1.25);
+% postings
+\node[anchor=west,font=\small\bfseries,text=figInk] at (5.55,0.8) {Postings \normalfont\scriptsize\textcolor{figMuted}{document:[positions]}};
+\node[font=\scriptsize\bfseries,text=figMuted] at (11.2,0.8) {df};
+\foreach \t/\y/\list/\n in {room/0/{{D1:[0,3]},{D2:[0]},{D4:[1]}}/3,
+  booking/-0.85/{{D1:[1]},{D2:[1]},{D5:[1]}}/3,
+  student/-1.7/{{D1:[2]},{D5:[0]}}/2,
+  library/-2.55/{{D3:[0]},{D6:[0]}}/2}{
+  \node[term] at (7.05,\y) {\t};
+  \begin{scope}[start chain=going right,node distance=3pt]
+  \foreach \e [count=\k] in \list{%
+    \ifnum\k=1 \node[post,on chain,anchor=west] at (7.2,\y) {\e};\else\node[post,on chain] {\e};\fi}
+  \end{scope}
+  \node[font=\scriptsize,text=figInk] at (11.2,\y) {\n};}
+\draw[figOchre,line width=0.9pt,rounded corners=3pt] (5.9,0.33) rectangle (11.5,-0.33);
+\node[font=\scriptsize,text=figOchre,anchor=north west,align=left] at (5.9,-2.95) {\texttt{room}: 4 occurrences in 3 documents;\enspace$f(\texttt{room},\mathrm{D1})=2$, $\operatorname{df}=3$};
+\end{tikzpicture}

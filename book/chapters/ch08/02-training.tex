@@ -1,0 +1,62 @@
+\section{Train representations with positives and negatives}
+\index{contrastive loss}\index{hard negative}\index{in-batch negatives}
+A retrieval encoder needs a learning signal connecting queries with useful passages. A positive pair contains a passage judged relevant to a query. Negative candidates provide alternatives that the model should score lower. The construction of these sets shapes what distinctions the encoder learns.
+
+\subsection{A softmax over candidate passages}
+For one query, let $p^+$ be the positive passage and $p_1^-,\ldots,p_m^-$ the negative candidates. Using the scores $s(q,\cdot)$ from the encoders and a temperature $\tau>0$, a common contrastive loss is
+\begin{equation}
+L=-\log\frac{\exp(s(q,p^+)/\tau)}
+{\exp(s(q,p^+)/\tau)+\sum_{j=1}^{m}\exp(s(q,p_j^-)/\tau)}.
+\label{eq:ch08:contrastive}
+\end{equation}
+The loss rewards assigning probability mass to the positive within the sampled candidate set. It does not directly compute a calibrated probability of relevance over the entire corpus. Changing the negative set changes the denominator and the training task.
+
+\begin{example}[One positive among three candidates]
+Suppose the positive score is two and the negative scores are one and zero, with temperature one. The candidate probabilities are approximately
+\[
+(0.66524,0.24473,0.09003),
+\]
+so the loss is $-\log0.66524\approx0.407606$. The score gradients are approximately $(-0.33476,0.24473,0.09003)$. Gradient descent pushes the positive score upward and the negative scores downward, with the harder negative receiving the larger pressure in this example.
+\end{example}
+
+More generally, index all $m+1$ candidates, positive included, by $j$. If $s_j$ is candidate $j$'s score, $a_j$ its softmax probability, and $y_j$ equals one for the positive candidate and zero otherwise, then
+\[
+\frac{\partial L}{\partial s_j}=\frac{a_j-y_j}{\tau}.
+\]
+The encoder parameters receive these gradients through their score computations. Temperature changes both the probabilities and the gradient scale. It is a training choice, distinct from the generation temperature used to sample language tokens in Chapter~\ref{chap:ch06}.
+
+For numerical evaluation, subtract the largest score before dividing by temperature and exponentiating. A common score shift leaves the probabilities unchanged; applying the shift first also avoids overflowing a large common offset during temperature scaling. As in Chapter~\ref{chap:ch02}, compute the loss from shifted log scores rather than taking the logarithm of a probability that may have rounded to zero.
+
+\subsection{Random negatives and hard negatives}
+A random negative might be an unrelated library-hours passage for a room-booking query. It helps teach broad topic separation but may quickly become easy. A hard negative resembles the query or receives a high current score while failing the relevance criterion. A staff booking rule can be a hard negative for a student booking question.
+
+The DPR work investigates several negative sources, including lexical retrieval and other positive passages from the same minibatch~\cite{dpr}. The general lesson is that negative selection is part of the learning problem. A model trained only to distinguish rooms from unrelated weather reports may never learn to distinguish current student rules from obsolete staff rules.
+
+\begin{example}[Hardness without a valid label]
+A passage about extending borrowing periods is retrieved as a negative for ``renew my loan'' because it lacks the literal answer string chosen by a heuristic. It may actually be relevant. Pushing it away trains the wrong distinction. Hard-negative mining needs checks for false negatives, especially when multiple passages can answer the same query.
+\end{example}
+
+A passage can be relevant to one query and irrelevant to another. Negative labels belong to pairs and their context, not permanently to a document. A policy for staff is not intrinsically a bad document; it is unsuitable for a particular student's question under a specified task.
+
+\subsection{In-batch negatives reuse computation}
+For a batch of $B$ query--positive-passage pairs, collect query vectors as rows of $Q\in\R^{B\times d}$ and passage vectors as rows of $P\in\R^{B\times d}$. The matrix
+\[
+S=QP^\mathsf T\in\R^{B\times B}
+\]
+contains all pairwise scores in the batch. Under the simple diagonal-label assumption, $S_{ii}$ is the positive-pair score for query $i$ and the other entries in row $i$ are negatives. This supplies $B-1$ alternatives per query without encoding a new passage for every pair.
+
+With four pairs, there are sixteen scores, four diagonal positives, and twelve off-diagonal candidates. The computational reuse is attractive, but the labels can be wrong when two queries share a valid answer or two passages are near duplicates. Group related examples or use multi-positive labels when the task requires them.
+
+\subsection{Multiple positives require an explicit objective}
+One possible multi-positive loss places the sum of positive exponentials in the numerator. It rewards total probability mass on the positive set. That objective does not necessarily distribute mass evenly across all relevant passages; concentrating on one positive can already reduce the loss. Other objectives treat each positive separately or use graded relevance. Choose the formulation that fits the desired behavior and report it.
+
+A retrieval system for a multi-hop question may need several distinct pieces of evidence, not merely one of several interchangeable answers. Labeling every individually related passage positive does not by itself teach that all required pieces must be retrieved together. The evaluation should reflect evidence coverage and later composition.
+
+\subsection{Evaluate beyond the training pairs}
+Keep query families, document families, and policy versions separated where the generalization question requires it. A model can memorize repeated pairs or exploit a source-specific style. A high held-out score on lightly paraphrased training questions may not demonstrate transfer to a new department or future policy version.
+
+Compare the trained retriever with a lexical baseline under the same corpus and filters. Inspect exact-code questions, paraphrases, negation, and version-sensitive requests separately. Better semantic matching can coexist with worse identifier matching. The BEIR study provides a primary example of evaluating retrieval across diverse tasks rather than assuming one favorable setting is representative~\cite{beir}.
+
+\begin{checkpoint}
+Before training, explain how positives were established, where negatives came from, how false negatives are handled, and which split tests the intended generalization. The loss equation alone does not specify a retrieval experiment.
+\end{checkpoint}

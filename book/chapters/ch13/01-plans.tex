@@ -1,0 +1,46 @@
+\section{Represent the work before executing it}
+\index{planning}\index{task graph}
+A plan is a representation of intended work. It may specify a sequence, a set of dependencies, or conditional branches. It is not evidence that the work has occurred. ``Reserve Alder, then write the event brief'' describes an intention; a service receipt and a verified record establish what actually happened.
+
+For a short task, a list can be sufficient. For a longer task, a dependency graph makes an important distinction visible: some ordering is necessary, while some is merely convenient. We must choose a room before approving that exact room. We need not inspect the booking policy before recording a group size that the user already supplied. A list imposes an order on both pairs; a graph can express the different relationships.
+
+\subsection{A directed acyclic graph of tasks}
+Let $G=(V,E)$ be a directed graph. Each node $v\in V$ is a task with a declared output. An edge $(u,v)\in E$ means that $v$ requires a result from $u$. A \emph{directed acyclic graph}, or DAG, contains no directed cycle. It admits a topological order in which every prerequisite appears before the task that depends on it.
+
+Our event workflow uses eight nodes. The policy node reads the current student booking window from the synthetic corpus. The requirements node records the structured request. Availability uses the requested interval, group size, and accessibility requirement. Selection chooses a room. Approval binds the exact proposal. Reservation writes to the service. Verification checks current status. The brief combines the verified record and policy provenance.
+
+\begin{figure}[htbp]
+\centering
+\input{book/figures/tikz/ch13-dag}
+\caption{The dependency graph of the event workflow. Solid arrows form the main path; dashed arrows show the additional inputs: selection also uses requirements, and the brief also uses policy and requirements. Every edge points from a prerequisite to the task that needs it.}
+\label{fig:ch13:dag}
+\end{figure}
+
+The figure draws all ten prerequisite edges of the executable dependency map, which remains the authoritative specification. The dashed edges are easy to overlook but matter: selection depends on both availability and requirements, and the brief depends on policy, requirements, and verification. A visually tidy diagram should not silently remove a real prerequisite.
+
+\subsection{Readiness and success are different states}
+Let $D(v)$ be the direct prerequisites of node $v$, and let $S$ be the set of nodes whose accepted outputs are currently available. A pending node is ready when
+\[
+ D(v)\subseteq S.
+\]
+Readiness says that its prerequisites are available. It does not say the task will succeed, that its arguments are correct, or that a write is authorized. Those conditions remain the task's responsibility. After success, the executor stores its output and adds it to $S$. After failure, dependent nodes remain blocked until an explicit recovery rule applies.
+
+In our implementation, graph construction rejects unknown dependencies and cycles. The executor chooses the first ready node in a stable topological order. This is a deterministic scheduling rule, not an LLM planner. It executes one node at a time, even where the graph permits parallel execution. The distinction lets us reason about possible parallelism without pretending that the lab measured concurrent agents.
+
+\begin{example}[What a dependency prevents]
+The brief requires verification. If the reservation node returns a receipt but verification has not run, the brief is not ready. The executor cannot produce the verified brief merely because the planned action looked reasonable. A budget stop after reservation leaves an environmental effect and an incomplete graph, preserving the distinction from Chapter~\ref{chap:ch12}.
+\end{example}
+
+\subsection{Declare outputs with enough structure}
+Useful task outputs are inspectable objects rather than vague statements such as ``done.'' Policy returns a source ID, source hash, exact quoted claim, and extracted day count. Selection returns an exact room proposal. Approval returns a record of which proposal digest was approved. Reservation returns a service receipt. Verification returns the current matching record.
+
+Selection validates the full proposal and normalizes its timestamps before approval. The recorded approval digest therefore identifies the same normalized operation as the service's grant, even when the input used another UTC offset. A digest of the original spelling would identify different bytes despite referring to the same instants.
+
+This structure makes dependencies testable. A downstream node can require a reservation ID rather than searching a paragraph for a number. It also helps reviewers distinguish which component introduced a value. If a wrong start time appears in selection, compare it with the requirements output; if it appears only after a write, inspect the service arguments and record.
+
+The graph is not a complete security model. A malicious executor could ignore its dependencies, and a faulty node could label an unsupported result successful. The trusted service still validates writes. The graph organizes computation; the service enforces operations at its boundary. These layers complement one another without making the same claim.
+
+\subsection{Do not confuse prerequisites with preferences}
+A task may prefer earlier information without strictly requiring it. For example, learning a projector preference early can improve room selection. If that preference is essential to the user's goal, it must become a required input and a checked selection constraint. If it is merely optional, the system should state how it chooses when the preference is absent. The lab accepts no projector requirement, so it cannot claim to satisfy one.
+
+Likewise, a policy check can explain eligibility, but the service rechecks its own current conditions. The graph's policy node validates the sourced advance-window requirement for the fixed student scenario. It does not replace the service's identity, duration, capacity, quota, availability, or approval checks. A plan is strongest when each task has a precise responsibility and the dependencies reflect those responsibilities.

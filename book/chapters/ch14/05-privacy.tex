@@ -1,0 +1,45 @@
+\section{Minimize information across its lifecycle}
+\index{privacy}\index{data minimization}
+Privacy concerns extend beyond whether a model reveals a secret in its final answer. Information can enter prompts, retrieval indexes, caches, traces, analytics, exports, and backups. A useful design follows the data through these locations and asks which fields are necessary, who can access them, and how long they remain useful.
+
+The campus examples use invented identities and records. That makes detailed local traces appropriate for teaching, but it does not remove the design lesson. A real room request might reveal a person's schedule, association with a group, or accessibility need. A system can often complete a booking without storing an open-ended personal explanation for those requirements.
+
+\subsection{Collect the operational requirement}
+If a user needs an accessible room, the scheduler needs the accessibility constraint. It need not ask for a medical history to set a Boolean filter. If six people will attend, the capacity check needs the count; it may not need all participants' names. Start from the operation's required inputs rather than collecting every potentially interesting detail.
+
+\begin{example}[Less data, same booking check]
+The request contains group size six, an interval, and accessibility required. These fields are sufficient for the simulator's room-selection checks. Adding a paragraph about why accessibility is needed would not improve that code path, but would create additional text to protect in prompts and logs. Minimization removes unnecessary exposure without weakening the stated operation.
+\end{example}
+
+Sometimes an application needs more information for another legitimate purpose. Separate that purpose and its access rules instead of silently expanding the booking record. A user-facing explanation should make required and optional fields distinguishable, and should not imply that unrelated sensitive information is required when it is not.
+
+\subsection{Logs should be designed, not copied wholesale}
+The security gateway logs only a sequence number, a recognized tool name or null, an allowed/denied decision, a controlled code, and the service version. It omits raw proposal text, arguments, identity, and approval tokens. This is enough to demonstrate that a particular kind of operation was denied and whether the service version changed.
+
+The log test in \path{tests/test_security.py} inserts a synthetic private marker into malformed or unknown-tool payloads and into a supplied grant argument. The serialized event log must not contain the marker. Unknown tool text is not copied as a log field; the tool field stays null when parsing fails. This also prevents arbitrary newline-filled proposal text from masquerading as additional log records in this small structured logger.
+
+The test supports a narrow claim about these event fields. It does not inspect operating-system logs, exception trackers, network middleware, or all possible debug output in a deployment. It also does not claim that omitting every identity is always appropriate. A real audit trail may need a protected actor reference for accountability, with access and retention matched to that need.
+
+\subsection{Redaction and pseudonymization have limits}
+Redaction removes selected information from a view or record. Pseudonymization replaces an identifier with another identifier that can still support linking. Neither automatically makes the remaining data anonymous. A rare room, exact time, and recurring pattern can identify a person even when their name is absent.
+
+A plain hash of a predictable identifier may be guessable by hashing likely candidates. A keyed transformation can better control that mapping, but the transformed records can still be linkable and the key needs protection. The gateway avoids this issue in its tiny event example by not storing an actor field at all; the complete service still has an owner because ownership is part of its contract.
+
+Evaluate privacy at the level of the combined information available to a recipient. Separately harmless fields can become identifying when joined. A report intended for public teaching should not include the same detail as an authorized operational investigation. In this book, all such records are synthetic, and that status is explicit.
+
+\subsection{Retention follows purpose and dependencies}
+A retention period should be justified by the information's purpose and applicable obligations, rather than copied from an unrelated example. The campus corpus's ninety-day internal trace rule is a fictional course fixture. It is not a recommendation for real institutions or a legal compliance requirement.
+
+Different records can need different lifetimes. An operation receipt may be required for retry reconciliation; keeping it too briefly can weaken duplicate protection. A raw prompt may contain sensitive content unnecessary for that purpose. A derived aggregate may support monitoring without retaining the full request. The design should distinguish these records instead of assigning one lifetime to everything.
+
+Deleting an original document does not automatically delete its chunks, embeddings, cached answers, summaries, exported traces, or backups. Track these derivatives and define what deletion or access withdrawal means for each. An index tombstone that stops future retrieval is useful, but it is not proof that every stored copy has been erased.
+
+\subsection{Model and service boundaries affect data handling}
+An application using a remote model may transmit request text and selected evidence outside its own process. A local model changes that data path but does not eliminate risks from local logs, shared storage, or compromised accounts. The choice should be documented in the actual architecture rather than inferred from the user interface.
+
+The default labs send no prompts to an external model. The provider-independent interface from Chapter~\ref{chap:ch06} is a connection point, not a claim about any provider's data policy. Before a real integration, inspect the relevant service configuration, contractual terms, access settings, and retention behavior. Those conditions are specific and can change; a textbook should not substitute a generic promise for them.
+
+\subsection{Privacy and useful debugging can coexist}
+Investigations need evidence, but more raw data is not always better evidence. A controlled error code, source version, operation ID, and state transition can explain many failures without a full private conversation. For cases requiring more context, define a restricted diagnostic path rather than exposing all traces to every reader.
+
+Document what each event field means and what it omits. A minimal log may establish that a write was rejected but not why a model proposed it. A separate, authorized experiment might retain the raw proposal to diagnose that question. Keeping the purposes distinct helps reviewers understand both the available evidence and the remaining uncertainty.

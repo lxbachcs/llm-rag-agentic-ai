@@ -1,0 +1,42 @@
+% Shapes in scaled dot-product attention for the 4x2, 6x2, 6x3 example.
+\begin{tikzpicture}[x=0.36cm,y=0.36cm,
+  mlab/.style={font=\small,text=figInk},
+  dimlab/.style={font=\scriptsize,text=figMuted},
+  op/.style={font=\large,text=figInk}]
+\newcommand{\mat}[6]{% x, y(top), rows, cols, draw, fill
+  \fill[#6] (#1,#2) rectangle ++(#4,-#3);
+  \draw[#5,line width=0.35pt,opacity=0.55] (#1,#2) grid[step=1] ++(#4,-#3);
+  \draw[#5,line width=0.8pt,rounded corners=0.6pt] (#1,#2) rectangle ++(#4,-#3);}
+% Q (4x2)
+\mat{0}{0}{4}{2}{figBlue}{figBlueL}
+\node[mlab,above] at (1,0.1) {$Q$};\node[dimlab,below] at (1,-4.1) {$4\times2$};
+\node[op] at (3.1,-2) {$\cdot$};
+% K^T (2x6)
+\mat{4.2}{-1}{2}{6}{figBlue}{figBlueL}
+\node[mlab,above] at (7.2,-0.9) {$K^{\mathsf T}$};\node[dimlab,below] at (7.2,-3.1) {$2\times6$};
+\node[op] at (11.4,-2) {$\rightarrow$};
+% scores (4x6), scaled by sqrt(d_k)
+\mat{12.6}{0}{4}{6}{figPlum}{figPlumL}
+\node[mlab,above] at (15.6,0.1) {$QK^{\mathsf T}/\sqrt{d_k}$};\node[dimlab,below] at (15.6,-4.1) {$4\times6$\enspace scores};
+\node[op,align=center] at (20.7,-2) {$\rightarrow$};
+\node[dimlab,above] at (20.7,-1.4) {row};\node[dimlab,below] at (20.7,-2.4) {softmax};
+% weights A (4x6): each row sums to one
+\fill[figTealL] (22.2,0) rectangle ++(6,-4);
+\foreach \r/\a/\b/\c/\d/\e/\f in {0/50/10/15/5/15/5,1/10/45/5/25/5/10,2/5/10/60/10/5/10,3/20/20/10/10/30/10}{
+  \foreach \v [count=\j from 0] in {\a,\b,\c,\d,\e,\f}{\pgfmathsetmacro{\shade}{\v*1.5}
+    \fill[figTeal!\shade!figTealL] (22.2+\j,-\r) rectangle ++(1,-1);}}
+\draw[figTeal,line width=0.35pt,opacity=0.55] (22.2,0) grid ++(6,-4);
+\draw[figTeal,line width=0.8pt,rounded corners=0.6pt] (22.2,0) rectangle ++(6,-4);
+\node[mlab,above] at (25.2,0.1) {$A$};\node[dimlab,below] at (25.2,-4.1) {$4\times6$\enspace rows sum to 1};
+\node[op] at (29.3,-2) {$\cdot$};
+% V (6x3)
+\mat{30.4}{1}{6}{3}{figOchre}{figOchreL}
+\node[mlab,above] at (31.9,1.1) {$V$};\node[dimlab,below] at (31.9,-5.1) {$6\times3$};
+\node[op] at (34.7,-2) {$=$};
+% output (4x3)
+\mat{35.9}{0}{4}{3}{figInk!70}{figGrayL}
+\node[mlab,above] at (37.4,0.1) {output};\node[dimlab,below] at (37.4,-4.1) {$4\times3$};
+% brace: scale uses d_k only
+\draw[decorate,decoration={brace,amplitude=4pt,mirror},figMuted,line width=0.6pt] (0,-5.9)--(10.2,-5.9)
+  node[midway,below=5pt,dimlab,text=figInk,align=center] {query/key width $d_k=2$\\sets the scale $\sqrt2$};
+\end{tikzpicture}

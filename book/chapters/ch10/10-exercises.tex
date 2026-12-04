@@ -1,0 +1,71 @@
+\section{Exercises}
+Treat the campus examples as synthetic. Distinguish evidence availability from answer correctness, and development-fixture outcomes from held-out evaluation.
+
+\begin{exercise}[Diagnosis: choose the intervention]\label{ex:ch10:e01}
+For each failure, propose a targeted change and a diagnostic check: a source is absent from the corpus; the source is a candidate but excluded from context; the selected paragraph is correct but the answer omits its exception. Explain why one generic ``better retriever'' fix cannot resolve all three.
+\end{exercise}
+\begin{exercise}[Calculation: coverage denominators]\label{ex:ch10:e02}
+One request needs one evidence unit and retrieves it. Another needs three and retrieves one. Calculate macro-average required-unit coverage, pooled coverage across all required units, and the fraction of requests with complete evidence. Explain why these are different summaries.
+\end{exercise}
+\begin{exercise}[Diagnosis: rewrite drift]\label{ex:ch10:e03}
+Rewrite ``Which ENG-101 orientation applies before August, and which rooms have no fixed projector?'' into two search queries without losing the course code, temporal relation, or negation. What missing year or date detail might need clarification before a definitive policy answer?
+\end{exercise}
+\begin{exercise}[Trace: explicit expansion]\label{ex:ch10:e04}
+Apply the lab's dictionary to ``ENG-101 step-free borrowing.'' List the added terms. Which exact identifier must remain unchanged? Give a reason the borrowing expansion may introduce an irrelevant source, and explain why duplicate query terms do not add weight in this BM25 implementation.
+\end{exercise}
+\begin{exercise}[Calculation: multi-query work]\label{ex:ch10:e05}
+A rewrite stage costs twenty milliseconds and produces two variants in addition to the original query. Each search costs thirty milliseconds, and reranking costs fifty. Compute serial latency and ideal latency with all three searches parallel after rewriting. Compare total work under these assumptions and name an omitted overhead.
+\end{exercise}
+\begin{exercise}[Application: independent and dependent searches]\label{ex:ch10:e06}
+Contrast searching for room capacity and library hours with first finding the office responsible for an exception and then finding that office's contact details. What evidence must be retained for the bridge in the dependent case? Give a failure that a valid second citation would not repair.
+\end{exercise}
+\begin{exercise}[Calculation: MMR selection]\label{ex:ch10:e07}
+Use relevance values A=0.90, B=0.85, C=0.65, with A already selected and similarities $s(A,B)=0.95$, $s(A,C)=0.10$. Calculate B and C scores for $\lambda=0.6$ and $0.9$, and identify each next selection. Interpret the tradeoff without claiming either selection is always better.
+\end{exercise}
+\begin{exercise}[Derivation: a switching weight]\label{ex:ch10:e08}
+For the previous exercise, derive the value of $\lambda$ at which B and C tie. Which candidate wins above that value? Why would changing the scale of relevance without changing similarity alter the threshold?
+\end{exercise}
+\begin{exercise}[Calculation: lexical redundancy]\label{ex:ch10:e09}
+Calculate Jaccard similarity between token sets $A=\{\text{room, student, booking}\}$, $B=\{\text{room, staff, booking}\}$, and $C=\{\text{library, loan}\}$ for pairs A--B and A--C. Explain why high overlap can conceal a crucial audience difference.
+\end{exercise}
+\begin{exercise}[Bound: selection cannot create candidates]\label{ex:ch10:e10}
+A question requires four evidence units, but the candidate set contains only three. What is the maximum required-unit coverage any selector restricted to those candidates can obtain? Can adjusting an MMR weight remove this bound? Name a pipeline change that could.
+\end{exercise}
+\begin{exercise}[Diagnosis: parent diversity]\label{ex:ch10:e11}
+A policy's first section states an advance-booking window and its second states duration and identity conditions. Explain why a one-chunk-per-parent cap can reduce complete-evidence coverage. Give the opposite failure: distinct parent documents that do not provide independent information.
+\end{exercise}
+\begin{exercise}[Calculation: compression accounting]\label{ex:ch10:e12}
+An eighty-word source is compressed to a twelve-word rule sentence and a twenty-word condition sentence. Labels cost eight words in both versions. Calculate compressed/full ratios with and without labels. Why is keeping only the rule sentence not necessarily an acceptable improvement?
+\end{exercise}
+\begin{exercise}[Application: exceptions and dates]\label{ex:ch10:e13}
+The weekly schedule gives Thursday hours of 08:00--20:00; the applicable 24 December notice gives 10:00--14:00 and explicitly overrides that schedule. State the supported hours for that date. Explain why neither averaging closing times nor choosing the first-ranked source is an appropriate general resolution rule.
+\end{exercise}
+\begin{exercise}[Trace: bounded follow-up]\label{ex:ch10:e14}
+Trace four queries: alpha; a space-padded uppercase ALPHA; beta; and gamma. Use the lab's normalization and a two-call budget. List executed calls and the stop reason. Why does a call-count bound alone not guarantee a wall-time deadline for an external service?
+\end{exercise}
+\begin{exercise}[Calculation: adaptive cost]\label{ex:ch10:e15}
+Every request performs one sixty-millisecond search; one-quarter perform exactly one more. Calculate mean search time and search time for the two-call cases under a serial equal-cost assumption. What measurements are needed if hard requests have systematically slower searches?
+\end{exercise}
+\begin{exercise}[Application: unknown is not false]\label{ex:ch10:e16}
+The directory explicitly says Alder has no fixed projector and Cedar has one, but does not establish Birch's projector status. Represent these facts, then answer which rooms are confirmed to have a projector and which are confirmed not to. Why should Birch appear in neither confirmed set?
+\end{exercise}
+\begin{exercise}[Calculation: amortized retrieval cost]\label{ex:ch10:e17}
+An index build costs 2,400 milliseconds and is reused for $N$ requests. Per request, query preparation, search, reranking, and generation cost 5, 10, 20, and 300 milliseconds. A full-context baseline costs 500 milliseconds. Compare costs for $N=100$ and $N=10$, and find the smallest integer $N$ for which retrieval is cheaper under this serial amortized model.
+\end{exercise}
+\begin{exercise}[Design: ordering experiment]\label{ex:ch10:e18}
+Design an experiment that changes evidence position while holding content fixed. Distinguish it from an experiment that adds distractors. State which model/configuration details and repeated-run outcomes should be recorded, and why the exact extractor does not measure a model's position sensitivity.
+\end{exercise}
+\begin{exercise}[Diagnosis: interpreting the lab table]\label{ex:ch10:e19}
+The baseline and parent-cap variants each complete five of seven cases, but their mean coverage differs. Explain how that can happen. Why do seven complete cases for expansion plus MMR not prove general superiority, correct generation, or resistance to misleading sources?
+\end{exercise}
+\begin{exercise}[Challenge: a controlled improvement study]\label{ex:ch10:e20}
+Propose a held-out comparison of baseline retrieval, expansion, MMR, and full eligible context for an actual generator. Specify fixed information access, development versus test requests, evidence and answer metrics, abstention cases, source-version checks, latency/cost accounting, and one ablation that isolates an interaction. Include a plausible case where your preferred method loses.
+\end{exercise}
+
+\section{Reading notes}
+Consult the RAG survey~\cite{ragsurvey} for design alternatives, MMR~\cite{mmr} for its selection criterion, Lost in the Middle~\cite{lostmiddle} for position experiments, Self-RAG~\cite{selfrag} for learned retrieval/critique, and FiD~\cite{fid} for multi-passage reading. Their assumptions and experiments differ from our original fixtures.
+
+\section{Summary}
+Improve the stage where evidence is lost or misused. Expansion can bridge vocabulary while drifting in meaning; decomposition can expose missing relations; diversity can recover a neglected fact while suppressing a necessary related passage. Compression and long contexts both require support checks, and adaptive search needs explicit limits.
+
+The next chapter develops evaluation with representative cases, explicit metrics, and uncertainty.

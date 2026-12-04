@@ -1,0 +1,21 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[inbox,text width=2.2cm] (q) at (0,0) {Student\\request};
+\node[checkbox,text width=3.1cm,minimum height=1.5cm,font=\small\bfseries] (app) at (4.4,0) {Application\\[-1pt]\normalfont\footnotesize state, rules, checks};
+\node[modelbox,text width=2.4cm] (m) at (8.9,0) {Language\\model};
+\node[databox,text width=2.6cm] (docs) at (2.4,-2.7) {Documents and\\retrieval};
+\node[databox,text width=2.6cm] (tools) at (6.4,-2.7) {Tools and\\external state};
+% request / response
+\draw[flow] ([yshift=6pt]q.east)--node[lbl,above=1pt]{request}([yshift=6pt]q.east-|app.west);
+\draw[flow] ([yshift=-6pt]q.east-|app.west)--node[lbl,below=1pt]{response}([yshift=-6pt]q.east);
+% model
+\draw[flow] ([yshift=6pt]app.east)--node[lbl,above=1pt]{prompt}([yshift=6pt]app.east-|m.west);
+\draw[flow] ([yshift=-6pt]app.east-|m.west)--node[lbl,below=1pt]{proposal}([yshift=-6pt]app.east);
+% evidence
+\draw[flow] (3.15,0|-app.south)--(3.15,0|-docs.north);
+\draw[flow] (3.5,0|-docs.north)--(3.5,0|-app.south);
+\node[lbl,align=right,anchor=east] at (3.0,-1.55) {query $\downarrow$\\evidence $\uparrow$};
+% actions
+\draw[flow] (5.3,0|-app.south)--(5.3,0|-tools.north);
+\draw[flow] (5.65,0|-tools.north)--(5.65,0|-app.south);
+\node[lbl,align=left,anchor=west] at (5.8,-1.55) {validated call $\downarrow$\\observation $\uparrow$};
+\end{tikzpicture}

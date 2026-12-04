@@ -1,0 +1,38 @@
+\section{Start with observable requirements}
+\index{acceptance testing}\index{requirements}
+An integrated project begins with a task contract. ``Help students with campus questions'' is a useful motivation, but it does not specify what the application may answer, which actions it may perform, or how a reviewer should distinguish success from a plausible-looking response. We therefore define two supported routes and their observable outcomes.
+
+The question route accepts a structured question about a supported campus fact. It returns an exact supported excerpt with a citation, or it abstains. The evidence must be eligible for the trusted caller and applicable at the requested date. The route must not create a reservation. The booking route accepts a structured interval, group size, accessibility requirement, and operation key. It obtains current policy evidence, selects a matching room, obtains exact approval, executes through the permitted tool interface, and reports completion only after verification.
+
+These requirements leave several outcomes that are useful even when no reservation is completed. The application can wait for approval, reject a malformed request, fail because no room fits, stop because evidence is missing, or report uncertainty after an interrupted operation. A design that labels all of these outcomes ``error'' loses information needed by the caller. A design that labels them all ``success'' is worse: it hides whether the user's intended effect occurred.
+
+\subsection{Define scope before choosing a model}
+The application receives typed task fields. It does not infer an interval, intent, role, or approval from unrestricted conversation. A future interface might translate natural language into a proposed request and ask the user to review ambiguous details. That translation is a separate component with its own evaluation. In this project, typed input lets us test retrieval and action control without attributing failures to an unimplemented language parser.
+
+The corpus is the twenty-document synthetic Northbridge collection introduced in Chapter~\ref{chap:ch09}. It contains forty-one sections and records source type, access groups, effective intervals, and source identifiers. The thirty downloaded research sources used to prepare this book are a different collection. They are background reading, not the application's knowledge base. Keeping these collections distinct prevents a report from implying that a successful campus fixture tested retrieval over all the research literature.
+
+The service is the in-memory reservation simulator from Chapter~\ref{chap:ch12}. Its fixed current time is 3 December 2026 at 09:00, UTC+07. It has fictional accounts and rooms and performs no external booking. Its records disappear when the process ends. The simulator's explicit rules are part of the experimental setting; they do not acquire institutional authority because the example resembles a campus service.
+
+\begin{example}[A requirement with a check]
+Consider the requirement ``Do not report a booking that has not been verified.'' A useful case gives the controller a two-call budget. The first call searches, and the second creates a reservation. The next verification call cannot run. The expected result is an uncertain report with one reservation record, not a completed report and not an empty database.
+
+Checking only the displayed message would miss an unintended duplicate. Checking only the record count would miss a false completion claim. The contract therefore checks both reporting and state.
+\end{example}
+
+\subsection{Separate desired behavior from test machinery}
+Each acceptance case has four main fields. \code{context} supplies the trusted fictional account. \code{payload} contains the request sent to the application. \code{execution} controls the test harness, including simulated approval, a call budget, and injected transport faults. \code{expected} contains the evaluator's judgments. Only the payload is passed as request content. The expected answer is never supplied to retrieval or generation.
+
+This separation serves two purposes. First, it makes authority visible: a request cannot declare itself a staff account or insert a trusted approval. Second, it prevents a common evaluation mistake in which a conveniently packaged test object accidentally gives the system its own answer. The evaluator may know that a case should abstain; the application must arrive at that outcome from the request, allowed evidence, and its rules.
+
+The harness is intentionally powerful. It can create a fresh service, authorize a fictional operation, and arrange for a reply to disappear. Those capabilities belong to the experiment. They are not accessible through extra fields in a user payload. A reviewer should inspect that boundary before trusting any test result, since a hidden shortcut can make a nominally difficult case trivial.
+
+\subsection{Choose acceptance criteria that preserve meaning}
+For a question, the evaluator checks terminal status, the expected exact claim, citation presence or absence, and the lack of reservation records. Separate regression checks validate returned spans against the selected evidence. For a booking, the evaluator checks the declared terminal outcome and record count; when a record is expected, it checks owner, room, active status, interval, group size, and accessibility requirement. Cases with an important reason code check it explicitly.
+
+The fixture scorer knows that successful records in this particular suite use Alder. That is an authored case expectation, not a rule that every valid booking must use Alder. If a new case requires Cedar, its judgment and scorer must be reviewed. A general evaluator should compare against allowed outcomes or a task-specific predicate rather than silently preserve this fixture-specific assumption.
+
+A requirement can also be deliberately unsupported. The retrieval-only configuration cannot book rooms. Its honest unsupported response is appropriate for its narrower product scope, even though it fails a suite whose contract demands booking behavior. Thus, an acceptance total is meaningful only together with the declared task set. It cannot decide product scope by itself.
+
+\begin{checkpoint}
+A reviewer proposes replacing every noncompleted result with ``Please try again.'' Which distinctions disappear? Consider missing approval, a definite capacity failure, and a lost reply after a write. In which case could an immediate new request create an unwanted additional effect?
+\end{checkpoint}

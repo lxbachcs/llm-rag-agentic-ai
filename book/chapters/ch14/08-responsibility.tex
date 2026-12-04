@@ -1,0 +1,47 @@
+\section{Responsible operation includes usefulness and accessibility}
+\index{responsible AI}\index{accessibility}\index{fairness}
+A system can enforce access correctly and still serve users poorly. It may misunderstand common language, make confirmation screens inaccessible, repeatedly fail requests with accessibility constraints, or provide no route to correct a mistaken record. Responsible operation includes these outcomes alongside security and privacy.
+
+The NIST Generative AI Profile presents a voluntary resource for considering risks across the AI lifecycle, with activities organized around governing, mapping, measuring, and managing risk~\cite{nistgenai}. We use it as a reminder to connect technical tests with people, context, and operational responsibilities. It is not a certification earned by passing this book's fixtures, and citing it does not establish compliance with any particular law.
+
+\subsection{Preserve meaningful user control}
+A user should be able to understand the concrete action being proposed: room, interval, group size, relevant conditions, and expected effect. A confirmation that displays only ``Continue?'' may not expose a mistaken interpretation. An accessible exact-operation review helps both task correctness and authorization.
+
+The lab's grant callback is a placeholder for this trusted interaction, not a tested user interface. A real interface should support the intended users' access needs, avoid relying only on color or visual placement, and clearly distinguish pending, completed, rejected, and uncertain outcomes. Those requirements need actual interface evaluation beyond the Python service tests.
+
+Existing authority should also be represented clearly. Repeatedly asking a user to approve the same unchanged action can create fatigue and obscure what a new prompt means. Conversely, a changed room or interval may fall outside the existing exact grant. Good interaction design makes the scope visible rather than asking generic confirmations indiscriminately.
+
+\subsection{Distinguish uncertainty from refusal}
+The assistant may lack evidence, lack access, encounter a policy restriction, or be unable to verify a write. These are different reasons for not reporting success. The user needs an explanation appropriate to the cause and a useful next step where one exists.
+
+For instance, missing access to a staff document should not be described as proof that no staff policy exists. No matching accessible room should not be explained as the user making an invalid request merely because the current inventory is limited. An unknown write outcome should not be presented as a definite failure that encourages a duplicate submission.
+
+Error messages should remain understandable without exposing restricted information or sensitive internal details. A concise explanation can identify the boundary and the available continuation: revise a field, inspect a known reservation, use an authorized service channel, or wait for a defined status check. The application should not invent a resolution it cannot perform.
+
+\subsection{Aggregate success can conceal uneven outcomes}
+Suppose an authored evaluation has two slices. Requests without an accessibility constraint succeed in 95 of 100 cases; requests with that constraint succeed in 5 of 10. The aggregate is $100/110\approx0.9091$, or about 90.9\%. The slice rates are 95\% and 50\%. Reporting only the aggregate hides a large difference in this chosen set.
+
+\begin{example}[A gap is a starting point for diagnosis]
+The difference might arise from limited accessible inventory, a retrieval bug, a lost Boolean constraint, an inaccessible approval interface, or a biased interpretation model. The counts alone do not identify the cause. Inspect matched requests, intermediate constraints, available rooms, and failure reasons. A real comparison also needs adequate sample sizes and a justified sampling design.
+\end{example}
+
+These numbers are synthetic arithmetic, not a study of people or a fairness claim about an actual system. The small second slice also has substantial statistical uncertainty under a sampling interpretation. Chapter~\ref{chap:ch11}'s principles apply: define denominators, inspect case mix, and avoid treating a convenient test set as a representative population.
+
+\subsection{Choose slices that illuminate mechanisms}
+Useful slices can include language, request ambiguity, assistive-technology use, accessibility constraints, account type, source availability, and task difficulty. The choice should follow the application and the potential harms. Collecting sensitive demographic data merely because a dashboard can display it may create privacy burdens without answering the relevant engineering question.
+
+Counterfactual or paired tests can hold a task's meaning fixed while changing surface wording, or change one legitimate requirement and verify the expected response. For example, adding accessibility required should change room filtering while preserving the interval and group size. A paraphrase should not turn that requirement off. These tests diagnose specific behavior without claiming to settle every fairness question.
+
+Some differences are justified by explicit policy or resources; others indicate avoidable barriers. A staff account and student account may have different permitted booking windows in the fictional policy. That fact does not justify arbitrary differences in answer clarity, latency, or respectful treatment. Separate policy-defined distinctions from unintended implementation effects.
+
+\subsection{Make limitations actionable}
+A limitation statement should tell the reader what the system can do and what evidence is missing. ``This assistant may make mistakes'' is broad but offers little guidance. More useful statements identify supported task types, source dates, completion criteria, tool boundaries, and known unsupported cases.
+
+For the campus project, the default answer path extracts a small set of exact policy claims. The reservation service is a local simulation with fixed policy assumptions. The security lab checks authored boundary cases and has no language model or real authentication provider. These concrete limits help a student decide which extension requires a new component and which requires a new evaluation.
+
+Transparency should not overwhelm the main task with internal implementation details. A user booking a room needs the exact proposal and result, not a dump of every parser decision. Developers and reviewers need a more detailed diagnostic view. Present the right level of evidence to each audience while preserving access controls.
+
+\subsection{Define a release decision before measuring}
+Before deploying a consequential capability, specify what evidence would justify it: functional completion, access enforcement, adversarial and benign behavior, resource limits, monitoring, recovery procedures, and usability. Assign an owner to unresolved issues and state which ones block the capability. Do not invent acceptance thresholds after seeing favorable results.
+
+A classroom release decision is narrower. We can release a reproducible local exercise when its code, claims, expected outputs, and limitations are checked. That does not authorize a real campus booking service or establish production security. The next chapter combines the pieces into an integrated offline project and uses explicit acceptance criteria for that educational scope.

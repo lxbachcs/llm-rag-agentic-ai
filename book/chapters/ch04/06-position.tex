@@ -1,0 +1,54 @@
+\section{Representing position and order}
+\label{sec:ch04:position}
+\index{positional embedding}\index{rotary position embedding}\index{permutation equivariance}
+The same token can occur at several positions, and order changes meaning. The input embedding table alone does not distinguish the first occurrence of a token from the fifth. We therefore need to examine what positional information enters the computation and how it affects attention.
+
+An unmasked self-attention operation without positional information is permutation equivariant. If a permutation matrix $P$ reorders the input rows, queries, keys, and values are reordered together. Writing the original score matrix as $Z$, the reordered score matrix is $P Z P^\mathsf T$, row-wise softmax is reordered in the same way, and the output becomes $P O$. The operation follows the rearrangement rather than assigning intrinsic significance to the original positions.
+
+This statement concerns the specified unmasked operation. A causal mask already introduces an order-dependent availability pattern, so it breaks that unrestricted permutation symmetry. Explicit position representations can still provide information about absolute or relative locations that is useful beyond knowing which positions are permitted. Do not confuse these two sources of order information.
+
+\subsection{Learned absolute positions}
+One straightforward approach stores a position table $P_{\mathrm{pos}}\in\R^{T_{\max}\times d}$. At position $t$, add its row to the token embedding:
+\[
+\vect{h}_t^{(0)}=\vect{e}_{x_t}+\vect{p}_t.
+\]
+The model can learn different position vectors during training. The table defines which position indices are available. A request beyond that range needs a documented adaptation; simply indexing past the table is not a meaningful extrapolation method.
+
+\begin{example}[Separating token and position]
+Suppose a token embedding is $(1,0)$ and position vectors are $(0,0.1)$ and $(0,0.3)$. The same token begins as $(1,0.1)$ at the first position and $(1,0.3)$ at the second. The shared token row preserves identity, while the added vectors distinguish positions. These coordinates are synthetic and illustrate the addition rather than a trained semantic decomposition.
+\end{example}
+
+Our lab uses a learned-style position table initialized to fixed random values. No training is performed, so the table is not learned from language in that experiment. Its purpose is to make position indexing, prefix computation, and cache offsets explicit. The configured maximum length is 32, and longer inputs are rejected.
+
+\subsection{Sinusoidal positions}
+The original Transformer described fixed sinusoidal position encodings~\cite{attention}. For even width $d$, position $t$, and coordinate pair indexed by $i=0,\ldots,d/2-1$, a common form is
+\[
+\operatorname{PE}(t,2i)=\sin\!\left(\frac{t}{10000^{2i/d}}\right),\qquad
+\operatorname{PE}(t,2i+1)=\cos\!\left(\frac{t}{10000^{2i/d}}\right).
+\]
+Different coordinate pairs vary at different frequencies. A fixed offset corresponds to a rotation within each sine/cosine pair, giving a structured way to express relative displacement. The formula can be evaluated at positions not seen in training, but evaluability does not guarantee that a trained model performs well at those positions.
+
+A fixed encoding introduces no learned table entries of its own. It still interacts with learned token representations and projection matrices. A model trained with one position scheme cannot generally switch to another at inference without changing its behavior. The position convention is part of the checkpoint's architecture.
+
+\subsection{Rotary positions: an optional geometric view}
+Rotary position embeddings rotate pairs of query and key coordinates before their dot products~\cite{rope}. In two dimensions, let
+\[
+R(\alpha)=\begin{bmatrix}\cos\alpha&-\sin\alpha\\\sin\alpha&\cos\alpha\end{bmatrix}.
+\]
+Using $R(m\theta)\vect q$ and $R(n\theta)\vect k$ gives
+\[
+(R(m\theta)\vect q)^\mathsf T(R(n\theta)\vect k)
+=\vect q^\mathsf T R((n-m)\theta)\vect k.
+\]
+The dot product depends on relative displacement through $n-m$. Higher-dimensional constructions use multiple coordinate pairs and frequencies. This is a mechanism for position-sensitive scores, not a guarantee of unlimited context length.
+
+\begin{example}[A rotation calculation]
+Take $\vect q=\vect k=(1,0)^\mathsf T$ and $\theta=\pi/2$. Equal positions produce dot product one. Positions separated by one step produce dot product zero; a separation of two produces minus one. Rotating both vectors by the same additional angle leaves their dot product unchanged. The example follows directly from the cosine of the relative angle.
+\end{example}
+
+\subsection{Position bookkeeping during generation}
+When a decoder processes an existing prefix and then generates a new token, the new token's position must continue the sequence. Resetting its position to zero while reusing cached keys and values changes the model's computation. The cache and position counter therefore form a coordinated state.
+
+Padding, truncation, and sliding windows can complicate that state. If a context window discards old tokens, an implementation must specify whether positions retain global indices or are remapped under a compatible scheme. Reusing old cached vectors after changing their positional interpretation is generally invalid. The correct rule depends on the trained model and inference implementation.
+
+For our bounded lab, the policy is simple: positions start at zero, increase by one, and must equal the cached prefix length. The code rejects a mismatch. This does not implement every long-context technique, but it provides a clear invariant on which the cache-equivalence check depends.

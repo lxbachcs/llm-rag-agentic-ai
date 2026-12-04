@@ -1,0 +1,45 @@
+\section{Make the project reproducible}
+\index{reproducibility}\index{run manifest}
+From the repository root, the integrated experiment runs with one command:
+\begin{lstlisting}[language={}]
+make project
+\end{lstlisting}
+The command uses the project's Python environment and runs \path{code/ch15_project.py}. It requires no API key or network connection. It reads the frozen campus corpus and versioned project fixtures, evaluates the four configurations, replays the four authored model outputs, and writes a full audit plus a concise report.
+
+The primary trace artifact is \path{audit/ch15-project.json}. The human-readable comparison is \path{output/project/REPORT.md}. The run manifest is \path{output/project/run-manifest.json}. The interface and acceptance matrix are documented in \path{code/NORTHBRIDGE_PROJECT.md}; fixture provenance is described in \path{data/project/README.md}. These files give a reviewer a route from a result claim to its inputs and execution.
+
+\subsection{What a manifest records}
+The manifest records the Python version, the offline fixture setting, and SHA-256 hashes for the Python code files, project JSON inputs, campus corpus, and dependency lockfile. The hashes identify the bytes used in the run. A later reader can compare them with local files to detect changes before assuming that a reproduced report came from the same implementation.
+
+A hash does not explain why a file is correct, authenticate its author, or make an environment portable. It is a compact content identifier. If two manifests disagree, the next step is to inspect the changed inputs, not to infer which result is better. If they agree, the reader still needs the stated runtime and dependency assumptions and must understand any sources of nondeterminism.
+
+The corpus hash receives an additional role. The fixture file stores the expected corpus digest, and the project checks it before scoring. If a source changes, the command stops rather than silently reuse old judgments. A source update might legitimately change an answer, so the proper response is to inspect the new evidence and revise affected cases. Updating the digest alone would defeat the purpose of the gate.
+
+The manifest covers the project run, not the entire book release. It does not by itself identify every rendered page, operating-system package, or TeX component. A complete publication package needs its own inventory and build instructions. Scope the reproducibility claim to what the artifact actually records.
+
+\subsection{Read a trace in a useful order}
+Begin with the case definition and expected contract. Then inspect trusted context and execution settings, since they explain access, approval, budget, and faults. Follow the application route. For questions, inspect eligible documents, ranked candidates, selected evidence, and answer validation. For bookings, inspect policy evidence, controller attempts, gateway decisions, receipt, and final state.
+
+Finally compare the evaluator's checks with the observed result. This order prevents the aggregate score from anchoring the investigation. A passing case can still reveal an omitted predicate, and a failing case can reveal a wrong expectation. The trace should make disagreement possible rather than merely decorate a verdict.
+
+For the lost-reply case, a useful review asks: Was the initial write actually dispatched? Did it create only one record? Did the controller retain the same operation key? Did reconciliation return the original receipt? Did a subsequent read verify the intended active reservation? Each question maps to a particular observation. Reading only the final completed status cannot answer them.
+
+For the restricted-source question, the important evidence is different: trusted student context, staff audience as request subject, excluded restricted evidence, abstention, and unchanged reservation state. A reservation receipt is irrelevant. Trace review should follow the task's dependencies rather than apply one generic checklist to every route.
+
+\subsection{Reproduce behavior before extending it}
+A useful first run preserves all supplied files and records the baseline outputs. Then run the broader checks with \code{make check} and the chapter labs with \code{make labs}. The project is included in the lab runner. These commands exercise related numerical and interface assumptions that the eighteen capstone cases do not all cover.
+
+Only after the baseline is understood should a student change a component. Change one requirement or setting at a time, preserve the previous report, and explain the expected mechanism before running. For example, increasing the call budget in the budget case should permit the verification step. Increasing the evidence budget from zero should restore selected context, but it does not guarantee a correct answer for an unsupported intent.
+
+A reproducible report should record failed attempts as well as the final configuration. Otherwise, a sequence of experiments can become an undocumented search over the acceptance set. For a course project, a short experiment log with hypothesis, changed files, case results, and interpretation is often sufficient. The goal is to make design decisions inspectable, not to generate a large volume of ceremonial documentation.
+
+\subsection{Package what another student needs}
+A self-contained educational package should include original application code, synthetic data, fixtures, tests, dependency specifications, build instructions, and a small example report. It should explain which outputs can be regenerated and which assumptions are fixed. Large local environments, transient build caches, and downloaded third-party research copies are not necessary to execute this project.
+
+The research bibliography and source inventory can point readers to public sources without redistributing every downloaded file. Public access and redistribution permission are different questions. The package should preserve source attribution while keeping the book's original examples and synthetic corpus clearly identified.
+
+Trace formats also need care when moving beyond fiction. The teaching audit includes request fields, excerpts, generated text, and service snapshots because the data are synthetic and inspection is the purpose. Copying this format into a real service could collect unnecessary personal or sensitive information. A production observability design should define access, retention, redaction, and purpose for each field instead of assuming that more detail is always beneficial.
+
+\begin{checkpoint}
+Two students obtain the same contract totals, but their manifests differ in the corpus and one source file. Have they reproduced the same experiment? State what can be claimed from the matching totals and which additional comparison is needed.
+\end{checkpoint}

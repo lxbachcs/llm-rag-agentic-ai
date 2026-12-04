@@ -1,0 +1,88 @@
+\section{Lab: reserve, lose a response, and recover}
+Run the local workflow:
+\begin{lstlisting}[language={}]
+.venv/bin/python code/ch12_agent_control.py
+\end{lstlisting}
+The service implementation is \path{code/reservation_service.py}, its contract is summarized in \path{code/RESERVATION_SIMULATOR.md}, and the generated trace report is \path{audit/ch12-agent-control.json}. Everything runs in memory with synthetic identities and fixed timestamps. No external service is contacted and no actual room is reserved.
+
+In the ordinary trace, locate the version-zero search, exact approval proposal, version-one receipt, and verification record. Explain the selection of Alder and the three-call count. The trusted approval callback is outside that count.
+
+Compare the two fault cases, both affecting call two. Explain why one operation lookup finds a receipt while the other finds nothing. Compare write attempts with actual reservation records; these are different quantities.
+
+Inspect the receipt and uncertain status in the two-call-budget case. As an extension, require enough remaining calls for a normal write and verification before writing. Document the changed behavior and test whether unexpected faults can still leave uncertainty.
+
+The test suite can be run with
+\begin{lstlisting}[language={}]
+.venv/bin/python -m pytest tests/test_agent_control.py -q
+\end{lstlisting}
+Read the assertions as executable contracts. For an extension such as a projector requirement, durable restart, or alternative-room replanning, identify changes to inputs, state, authority, and expected traces before editing the controller.
+
+\section{Exercises}
+Treat the campus service as a fictional local simulator. Distinguish a proposed production design from behavior actually implemented in the lab.
+
+\begin{exercise}[Explanation: three forms of evidence]\label{ex:ch12:e01}
+Distinguish a booking-policy passage, an availability observation, and a reservation receipt. Which claim can each support? Why does none alone guarantee that a meeting will take place?
+\end{exercise}
+\begin{exercise}[Trace: state and observation]\label{ex:ch12:e02}
+A write commits but its response is lost. Describe the difference between environment state and controller state at that moment. What additional observation can recover the operation's receipt?
+\end{exercise}
+\begin{exercise}[Diagnosis: workflow or agent]\label{ex:ch12:e03}
+A system follows fixed search--approve--write--verify stages, but an LLM extracts dates from the initial request. Under this chapter's vocabulary, is the execution structure a workflow? Explain why the presence of an LLM does not settle the classification.
+\end{exercise}
+\begin{exercise}[Application: schema boundaries]\label{ex:ch12:e04}
+Explain why the lab rejects \code{group\_size=True}, an extra \code{owner} field, and duplicate \code{room\_id} keys. Which failure is related to Python's type hierarchy, and which fields must come from trusted context?
+\end{exercise}
+\begin{exercise}[Calculation: normalized time]\label{ex:ch12:e05}
+Convert 4 December 2026 at 03:00 UTC to the campus's UTC+7 time. Explain why normalization should precede approval hashing and local-date interval validation. What is missing from a timestamp with no offset?
+\end{exercise}
+\begin{exercise}[Application: window semantics]\label{ex:ch12:e06}
+The service clock is 3 December at 09:00. A student requests 10 December at 20:00 for one hour. Does the calendar-date horizon check pass? Would a strict 168-hour rule give the same answer? State what other checks would still be needed.
+\end{exercise}
+\begin{exercise}[Diagnosis: changed approval scope]\label{ex:ch12:e07}
+A grant authorizes Alder from 10:00 to 11:00 for six people under key \code{k1}. Explain what happens if the room changes to Cedar, the caller changes, or the key changes to \code{k2}. Why is a hash not itself authentication?
+\end{exercise}
+\begin{exercise}[Trace: ordinary completion]\label{ex:ch12:e08}
+List the three tool calls in the successful fixture and the evidence obtained from each. Identify when the service version changes and which fields the final verification compares.
+\end{exercise}
+\begin{exercise}[Calculation: interval conflicts]\label{ex:ch12:e09}
+For an existing active 10:00--11:00 reservation, classify 09:00--10:00, 09:30--10:30, 10:30--11:30, and 11:00--12:00 using the half-open overlap condition. How would a required fifteen-minute room-reset gap change the contract?
+\end{exercise}
+\begin{exercise}[Diagnosis: check then write]\label{ex:ch12:e10}
+Two callers both observe a free room. A faulty service checks availability outside its lock, then locks only to append each booking. Give an interleaving that creates a conflict. What must share the protected boundary?
+\end{exercise}
+\begin{exercise}[Explanation: idempotency scope]\label{ex:ch12:e11}
+Explain why the operation table uses both trusted user and key, why a matching retry preserves its key, and why a changed payload under the same key is rejected. Does a new key automatically grant authority for a new write?
+\end{exercise}
+\begin{exercise}[Trace: two fault locations]\label{ex:ch12:e12}
+Write the call sequence for a response lost after commit and for a request lost before dispatch. Derive the four-call and five-call totals and explain why both end with one reservation.
+\end{exercise}
+\begin{exercise}[Interpretation: receipt versus status]\label{ex:ch12:e13}
+A booking is committed, then cancelled. A replay of the original booking key returns a reserved receipt. Is the service contradicting its current cancelled record? What should a controller check before reporting active completion?
+\end{exercise}
+\begin{exercise}[Trace: budget exhaustion]\label{ex:ch12:e14}
+For budgets zero, one, and two with normal transport and an approving callback, describe the number of calls, reservation effects, and terminal reporting behavior. Why is ``nothing was booked'' incorrect for one of these cases?
+\end{exercise}
+\begin{exercise}[Reasoning: bounded execution]\label{ex:ch12:e15}
+Show that the call counter prevents more than $B$ dispatches. State the assumption needed for this to imply termination of the whole run. Explain why a per-call timeout does not necessarily cancel a remote write.
+\end{exercise}
+\begin{exercise}[Design: concurrency test]\label{ex:ch12:e16}
+Design a test for two authorized callers competing for one room interval. State which outputs and state fields must be checked, and why the test should not require a particular caller to win.
+\end{exercise}
+\begin{exercise}[Diagnosis: an inadequate oracle]\label{ex:ch12:e17}
+A test accepts any run whose final text says ``verified.'' Another checks only that the reservation count increased by one. Give a failure each oracle can miss and propose a stronger combined oracle.
+\end{exercise}
+\begin{exercise}[Design: recovery retention]\label{ex:ch12:e18}
+Suppose a deployed service deletes operation records after one hour but clients may retry for two hours. Explain a duplicate-effect risk and propose a compatible retention/retry contract. What additional difficulty arises if mutation and receipt storage are not atomic?
+\end{exercise}
+\begin{exercise}[Design: a model-backed extension]\label{ex:ch12:e19}
+Replace the deterministic proposal selection with an LLM without moving authority into the prompt. Identify which interfaces remain fixed, what new outputs require validation, and which evaluation cases would measure interpretation rather than service correctness.
+\end{exercise}
+\begin{exercise}[Challenge: a resumable controller]\label{ex:ch12:e20}
+Design a durable checkpoint after an unknown write outcome: retained fields, access, resume steps, budget, and expired approval handling. Why must resuming preserve operation identity and distinguish the old receipt from current status?
+\end{exercise}
+
+\section{Reading notes}
+ReAct~\cite{react} interleaves reasoning and action; Toolformer~\cite{toolformer} learns tool use. Anthropic's living guide~\cite{effectiveagents} distinguishes workflows from agents. We use its architectural discussion, dated originally December 2024, rather than changing framework advice. The service, controller, and traces here are original teaching implementations.
+
+\section{Summary}
+Typed proposals need trusted authority and current service checks. Atomic writes handle stale availability; operation keys and receipts support recovery. Verify current state before claiming completion, and report uncertainty when a budget leaves an unverified effect. These principles extend to plans and memory.

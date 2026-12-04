@@ -1,0 +1,75 @@
+\section{From scores to probabilities}
+\label{sec:ch02:softmax}
+\index{softmax}\index{logit}\index{sigmoid}
+A neural model often produces a vector of real-valued scores, called \emph{logits}, one per possible outcome. Logits can be positive or negative and need not sum to one. A transformation such as softmax converts them into a probability distribution.
+
+\begin{definition}[Softmax]
+For $\vect{z}\in\R^K$, the softmax distribution has entries
+\begin{equation}
+p_j=\softmax(\vect{z})_j
+=\frac{e^{z_j}}{\sum_{r=1}^{K}e^{z_r}},\qquad j=1,\ldots,K.
+\label{eq:ch02:softmax}
+\end{equation}
+Each entry is positive and the entries sum to one. The exponential $e^z$ uses the natural base $e\approx2.71828$.
+\end{definition}
+
+The exponential preserves order: a larger logit produces a larger probability. The denominator couples all outcomes. Increasing one logit changes its probability and the probabilities of other classes. This coupling will appear directly in the loss gradient.
+
+\begin{example}[A three-token predictor]
+\label{ex:ch02:softmax}
+Let the candidate tokens be ``six'', ``eight'', and ``noon'', with logits $(2,1,0)$. Their exponentials are approximately $(7.3891,2.7183,1)$, which sum to $11.1074$. The probabilities are
+\[
+\vect{p}\approx(0.665241,0.244728,0.090031).
+\]
+The first token is the greedy choice. The model still assigns positive probability to the other two. These values describe the toy predictor; they do not verify a library schedule.
+\end{example}
+
+\subsection{Only relative logits matter}
+Adding the same constant $c$ to every logit leaves softmax unchanged:
+\[
+\frac{e^{z_j+c}}{\sum_r e^{z_r+c}}
+=\frac{e^ce^{z_j}}{e^c\sum_r e^{z_r}}
+=\frac{e^{z_j}}{\sum_r e^{z_r}}.
+\]
+Thus logits $(2,1,0)$, $(102,101,100)$, and $(0,-1,-2)$ all describe the same softmax distribution in exact arithmetic. The absolute level of the scores is not identifiable from the distribution alone.
+
+The difference between two logits has a direct interpretation:
+\[
+\frac{p_i}{p_j}=e^{z_i-z_j},\qquad
+\log\frac{p_i}{p_j}=z_i-z_j.
+\]
+The common normalizing denominator cancels. A logit difference of one means a probability ratio of $e$, not a probability difference of one. This distinction helps explain why arbitrary score offsets are harmless while changes in relative differences matter.
+
+Multiplying every logit by a positive constant is different from adding one. It changes the gaps and therefore the distribution's concentration. Dividing logits by temperature $\tau>0$ gives $\softmax(\vect{z}/\tau)$. Larger temperatures flatten differences; smaller temperatures concentrate probability on larger logits. The greedy ordering remains the same for positive temperature, apart from ties and numerical effects, but sampling behavior changes.
+
+\subsection{Stable computation}
+Directly computing $e^{1000}$ in ordinary floating-point arithmetic overflows, even though softmax of $(1000,999,998)$ is perfectly well defined. Use the offset invariance with $m=\max_j z_j$:
+\begin{equation}
+p_j=\frac{e^{z_j-m}}{\sum_r e^{z_r-m}}.
+\label{eq:ch02:stable-softmax}
+\end{equation}
+All shifted logits are nonpositive, so their exponentials do not exceed one. At least one exponential is one, so the denominator is at least one for a finite nonempty vector. Very negative shifted values may underflow to zero, but the catastrophic overflow is avoided.
+
+\begin{lstlisting}
+def softmax(z):
+    shifted = z - z.max(axis=-1, keepdims=True)
+    weights = np.exp(shifted)
+    return weights / weights.sum(axis=-1, keepdims=True)
+\end{lstlisting}
+The final axis represents classes in this implementation. Keeping the reduced dimension ensures that broadcasting subtracts one maximum per row. If the input contains invalid values or all choices are masked out, this function's assumptions are violated. A production interface should check those cases explicitly.
+
+\subsection{The binary case and sigmoid}
+For two classes, let their logits be $z_0$ and $z_1$. The probability of class one is
+\[
+p_1=\frac{e^{z_1}}{e^{z_0}+e^{z_1}}
+=\frac{1}{1+e^{-(z_1-z_0)}}.
+\]
+The function $\sigma(a)=1/(1+e^{-a})$ is called the \emph{sigmoid}. It maps any finite real score to a number between zero and one. A score of zero gives probability $0.5$, positive scores favor class one, and negative scores favor class zero.
+
+For a binary linear predictor, set $a=\vect{w}^\mathsf T\vect{x}+b$ and $p=\sigma(a)$. This is logistic regression when its parameters are fitted with the usual log-loss objective. The name regression is historical; here the model supplies a probability for a binary outcome. A decision rule may classify as one when $p$ exceeds a threshold, but the threshold is a separate choice from the probability model.
+
+\begin{example}[Probability and decision threshold]
+Suppose a toy classifier assigns probability $0.6$ to the event that a request concerns a booking. A threshold of $0.5$ routes it to the booking workflow; a threshold of $0.8$ does not. Neither threshold changes the model probability. The appropriate routing threshold depends on the consequences of a missed booking request and an incorrect routing decision, which should be assessed on development data.
+\end{example}
+
+Softmax and sigmoid ensure valid numerical ranges under their assumptions. They do not ensure calibration. A model can repeatedly assign 0.9 to events that occur much less often. Calibration is an empirical relationship between predicted probabilities and observed frequencies, examined later in the book. Normalization and calibration solve different problems.

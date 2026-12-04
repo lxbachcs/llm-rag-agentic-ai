@@ -1,0 +1,48 @@
+\section{Updates, caches, and traces preserve the answer's meaning}
+\index{cache!retrieval answers}
+A retrieval system is often introduced as a way to update knowledge without retraining a model. That advantage is real at the architectural level: a new source can enter the corpus while model parameters remain fixed. But the application must still update parsing, chunks, indexes, caches, and source links consistently. Changing a file on disk is not the same as changing every answer path that depends on it.
+
+\subsection{Publish a coherent snapshot}
+An index snapshot should identify the source records and transformations that created it. For a dense index, Chapter~\ref{chap:ch08}'s encoder and metric conventions also belong in that identity. For our lexical baseline, the relevant configuration includes the analyzer, BM25 convention, chunk parameters, and metadata-filtering policy.
+
+A common update pattern builds a new snapshot separately, validates it, and then switches new requests to that snapshot. Requests already in progress can finish against the old snapshot. This avoids a mixed answer in which retrieval uses old chunks but citation resolution reads a new file under the same path.
+
+The campus baseline loads documents into memory for a request and carries their source hashes into its result. It does not implement a concurrent production snapshot service. The principle is nevertheless visible: all stages of one trace should agree about which source version they used.
+
+\begin{example}[A content update without a model update]
+Suppose the current student rule changes from seven days to five in a future synthetic revision. The new record receives its own version and effective interval, its document hash changes, and affected chunks are regenerated. A dense implementation would re-embed those chunks; the lexical baseline rebuilds its small eligible index. A cached answer saying seven days must not be reused for a date governed by the new rule merely because the question text is identical.
+\end{example}
+
+An update can also change access while leaving the paragraph unchanged. A source previously visible to all users may become restricted under the application's declared policy. Retaining its cached answer for newly unauthorized users would violate the evidence boundary. Cache invalidation is therefore part of correctness and access control, not just freshness.
+
+\subsection{A question-only cache key is insufficient}
+A cache maps a key to a previously computed result. For evidence-based answers, the key or accompanying validation must account for factors that can change the supported output: the question or typed intent, relevant user scope, requested date, source/index snapshot, retrieval and assembly configuration, prompt contract, and model revision when generation is used.
+
+Not every system must literally concatenate all these values into one string. It may use nested caches, snapshot namespaces, or dependency-based invalidation. What matters is that two requests do not share an answer when a difference between them changes its validity or visibility.
+
+\begin{example}[Same question, incompatible cache entries]
+A June student request and a September student request have identical question text but different effective policies. A September staff request has a different applicable rule and access scope. A cache keyed only by normalized question text can return the first stored answer to all three. Adding the date alone still leaves the staff/student distinction unresolved.
+\end{example}
+
+A cached answer should retain the sources it depends on, or a reliable way to resolve them in the original snapshot. If a dependency changes, the application can invalidate or revalidate the entry. Regenerating an answer is not always necessary when an unrelated document changes, but deciding that safely requires a dependency model. Invalidating everything on every corpus change is simpler and may be adequate for a small teaching system.
+
+The lab does not implement answer caching. Its repeated computation favors clarity over speed. This prevents a cache from concealing what each request retrieves while we are learning the pipeline. When adding a cache as an extension, test historical dates and permission changes before measuring the speedup.
+
+\subsection{An end-to-end trace explains a result}
+\index{trace!retrieval pipeline}
+For each request, the baseline records a request ID, corpus hash, requested date, count of eligible documents, candidate identifiers and scores, selected evidence, its word cost, and the final answer or abstention. The selected records include full source hashes and offsets. This is enough to inspect the teaching computation when the matching corpus snapshot is retained.
+
+A real service may need additional fields, such as stage latency, index revision, token usage, model revision, retry count, and validator outcomes. Traces can contain sensitive questions or source text, so their storage and visibility should follow a deliberate policy. The synthetic corpus contains no real personal records; that simplification does not make unrestricted production logging appropriate.
+
+The current student booking trace proceeds as follows. On 1 September 2026, fourteen of the twenty documents are eligible for the declared student group. The old student version, three staff-only records, the date-specific holiday notice, and the community page are excluded. The first-ranked chunk is the current student policy's advance-reservations section. Its BM25 score is approximately 20.144535 under this eligible-chunk index.
+
+The six selected blocks use 347 whitespace words including labels. The first block's source paragraph has fifty words. The extractor finds one distinct matching sentence and returns the seven-day statement with span $[0,66)$. Its chunk ID begins with the current document ID and identifies section zero and word interval $[0,50)$. The full trace stores the complete hash rather than relying on the short displayed suffix.
+
+These numbers are reproducible fixture outputs, not universal properties of the method. Editing a title, changing chunk boundaries, or altering which records are eligible can change BM25 statistics and block costs. A trace must be interpreted together with its corpus and configuration, not copied into a benchmark table as though it described all RAG systems.
+
+\subsection{Use controlled failures to check the explanation}
+Run the same request with an evidence budget of zero. The candidate identifiers and their scores remain available, but no block is selected. The answerer abstains with the no-answer-in-selected-evidence reason. This deliberate failure verifies that the answering stage does not secretly read the whole corpus or reuse the gold answer from the fixture.
+
+Next, inspect the staff question sent with student access. The staff document never becomes a candidate. The selected public student rule does not match the requested staff sentence form, so the answerer abstains. Returning the student number would be a scope error, even though it came from an accessible source.
+
+Finally, alter the returned claim while keeping its citation unchanged. The exact-span verifier rejects it. This checks attribution consistency after answering. Together, these interventions test three different boundaries: selection controls evidence, trusted access controls eligibility, and citations constrain reported extracts. None of them measures a real model's language ability, but each establishes a concrete property needed by a larger system.

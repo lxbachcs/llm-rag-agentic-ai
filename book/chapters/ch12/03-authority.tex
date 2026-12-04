@@ -1,0 +1,43 @@
+\section{Identity, approval, and service authority}
+\index{authorization}\index{approval}
+The request's content and the caller's authority enter through different channels. Model-generated arguments describe what is proposed. Trusted application context identifies who is acting and which account rules apply. If a proposal could choose its own role by including \code{"role": "staff"}, the student booking limit would be optional. The service therefore receives \code{UserContext} separately from tool arguments.
+
+In the simulator, this context contains a user ID, a student or staff role, and an active-account flag. Tests construct it directly because there is no login server. In a deployed system, a trusted authentication layer would supply it. The Python dataclass itself is not an authentication mechanism: anyone with arbitrary access to the process could construct another instance. Our threat boundary is untrusted proposals passing through a trusted application, not arbitrary code running inside the service.
+
+\subsection{Permission and approval answer different questions}
+A service can permit an active student to reserve rooms while still requiring agreement to a particular reservation. Permission concerns which operations the account may perform. Approval concerns whether this concrete operation is authorized under the application's interaction contract. Neither substitutes for current availability. An approved operation can fail because another user has just taken the room.
+
+Our lab uses a deliberately explicit approval contract for writes. The trusted interface displays the exact room, interval, group size, and accessibility requirement. On acceptance it issues a short-lived grant bound to the user and the normalized operation. The service does not accept a model's statement that the user approved it. The \code{approve} method is a harness/UI hook, absent from the registered tool allowlist.
+
+This teaching contract is not a universal demand for a new confirmation on every action. A real application's authorization design may include previously granted scopes or standing instructions. What matters is that the executor can determine whether the proposed action falls within the authority actually granted. Repeatedly asking for approval that already exists can make an application unusable; silently widening a grant can make it incorrect.
+
+\begin{example}[Approval has a concrete scope]
+The user approves Alder from 10:00 to 11:00 for six people. Before execution, the proposal changes to Cedar. Cedar may be a reasonable alternative, but it is a different exact operation. Under the lab's contract the old grant does not authorize it. The controller must present the replacement proposal through the trusted interface. The model cannot repair the mismatch by adding ``equivalent room'' to its explanation.
+\end{example}
+
+\subsection{Binding a grant to an operation}
+Let $u$ be the trusted user, $n$ the tool name, and $x$ the validated, normalized argument object. The service computes a digest
+\[
+ h=H(\operatorname{serialize}(n,x)),
+\]
+where the serialization uses a stable key order. A grant stores $u$, $h$, an expiration time, and whether it has been consumed. At a fresh write, the caller and digest must match, the grant must be unconsumed, and the service clock must be earlier than expiration. The idempotency key is part of $x$, so changing it also changes the approved operation.
+
+The digest binds fields together; it is not a signature and does not authenticate a user. The simulator's grant names, such as \code{approval-0001}, are predictable identifiers into trusted in-memory storage. They are convenient for teaching traces and are not secure bearer-token designs. A production implementation would need a corresponding secure trust boundary, protected grant storage or appropriately authenticated tokens, and a documented lifecycle.
+
+In the default fixture, grants expire after fifteen minutes of the simulated service clock. The controller does not wait fifteen real minutes. Tests can advance the clock to the boundary and check that equality with the expiration time is already too late. A rejected write does not consume the grant. A successful fresh write consumes it atomically with recording the operation. Replaying a previously committed operation is handled separately because it does not perform a fresh write.
+
+\subsection{Authority does not validate business rules}
+Approval should not override capacity, horizon, duration, or conflicts. The trusted interface can approve a syntactically valid proposal that the service then rejects. This separation prevents a misleading UI or a stale preview from weakening the service. It also clarifies a useful invariant:
+\[
+ \text{fresh write accepted}
+ \Longrightarrow
+ \text{valid identity, scope, approval, and current preconditions}.
+\]
+The implication depends on the implementation and its trust assumptions. It is a requirement to test, not a theorem about all tool-using agents.
+
+For cancellation, the operation identifies a reservation owned by the caller. The simulator requires at least one hour before the start of an active reservation. This is an additional hard rule of the teaching service: the fictional source text's advice to cancel at least one hour ahead does not by itself establish that a real service must reject later cancellations. We state the distinction so executable policy is not mistaken for a quotation of source policy.
+
+\subsection{Keep authority out of retrieved text}
+A source can explain booking rules, but it cannot authenticate the current caller. A room description can mention a department, but it cannot grant that department's privileges. Likewise, an observation containing ``approved'' as ordinary text is not the trusted grant. The controller should keep these categories distinct in its data structures: evidence content, proposed arguments, trusted identity, and authorization state.
+
+This separation is useful even without an adversary. A model may infer that a staff member's example applies to the current student, or carry an old approval into a changed request. Explicit scope checks turn those misunderstandings into rejected proposals instead of unintended writes. Later security controls build on this boundary; they do not replace it.

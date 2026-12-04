@@ -1,0 +1,38 @@
+\section{Evaluate prompt changes as system changes}
+\index{prompt evaluation}\index{paired comparison}\index{abstention}
+Prompt development is an experiment. A new instruction, demonstration, or ordering rule can improve one class of cases and harm another. Evaluate against a fixed task contract, using cases that represent both ordinary requests and important boundaries.
+
+\subsection{Define outcomes before comparing variants}
+For the search-proposal task, useful outcomes include parse success, schema validity, preservation of capacity and accessibility constraints, appropriate clarification, and absence of unintended operations. These metrics should not be collapsed prematurely. A prompt that produces valid JSON more often but changes the requested group size more often is not an unqualified improvement.
+
+Separate coverage from correctness. A system can increase its apparent accuracy by refusing difficult cases. That may be appropriate when evidence is missing, but the refusal rate and the kinds of cases refused must be reported. Conversely, a high answer rate can hide unsupported guesses. Later evaluation chapters formalize these tradeoffs.
+
+\begin{example}[Two rates tell different stories]
+On 100 hypothetical requests, a system returns 80 proposals, of which 76 preserve all checked constraints. Its checked accuracy among proposals is $76/80=0.95$, while its proposal coverage is $80/100=0.80$. If the remaining twenty cases include answerable requests, the system may be overly cautious. If they lack required information, clarification may be the correct behavior. The labels determine the interpretation.
+\end{example}
+
+\subsection{Use paired cases and inspect disagreements}
+Run both prompt variants on the same cases under comparable model and decoding conditions. A paired table records which cases each variant passes. This helps distinguish a broad gain from a tradeoff among subgroups.
+
+Suppose, on twenty hypothetical cases, both variants pass twelve, only the new variant passes four, only the old variant passes one, and both fail three. The old variant passes thirteen and the new one sixteen. The net difference is three cases, or fifteen percentage points. The five disagreement cases are especially informative: inspect whether the new instruction fixed the intended failure and what caused its regression.
+
+A small paired improvement is not automatically a stable population effect. Sampling variability, model randomness, and adaptive prompt selection remain. Chapter~\ref{chap:ch05} already distinguished development from final assessment. Apply that distinction to prompts too: a test set repeatedly used to select wording becomes development evidence.
+
+\subsection{Hold the right variables fixed}
+When testing a prompt change, keep the model revision, examples, evidence, decoding settings, and scoring rule fixed unless one of them is the intended intervention. If the prompt becomes shorter, token savings are a legitimate outcome, but also check whether removed information changes the task.
+
+With stochastic generation, use repeated runs when variation could change the conclusion. A fixed seed can help reproduce a particular run, but it does not represent all random outcomes and may not guarantee identical behavior across implementations. Report the sampling procedure and the number of runs. Avoid selecting only the best output from one variant and the first output from another.
+
+\subsection{Test paraphrases and boundary cases}
+Useful cases for the room-search interface include ordinary requests, missing capacity, conflicting capacities, explicit negation, requirements the schema cannot express, unusually large groups, and instructions embedded in quoted content. Add cases where user text contains punctuation resembling the prompt's delimiters. The goal is to expose how the system handles meaning and boundaries, not merely to count whether a string matches a preferred style.
+
+A test should preserve a clear expected outcome. If a request is ambiguous, label the acceptable clarification behavior rather than forcing an arbitrary numeric answer. If several outputs are equivalent, score their meaning or validated fields instead of exact string equality. Exact matching remains appropriate for fields such as a required identifier or a Boolean whose semantics are fixed.
+
+\subsection{Confidence must be tied to evidence}
+A model's phrase ``I am certain'' is generated language. It is not automatically a calibrated probability of correctness. Token probabilities also concern token choices, not directly the truth of a whole answer. A high-probability familiar phrase can express a false claim.
+
+If an application needs confidence estimates, define the event being predicted and assess calibration on representative labeled data. For example, the event might be ``all required constraints were extracted correctly.'' Such an estimate differs from ``the JSON parsed'' and from ``the requested room exists.'' For many small applications, explicit validation and a clear clarification route are more directly actionable than an untested confidence number.
+
+\begin{checkpoint}
+A prompt change is ready for consideration when you can state what changed, which cases improved, which regressed, what the evaluation actually measured, and which responsibilities remain with the application. ``The answers sound better'' is a useful observation to investigate, not a complete release criterion.
+\end{checkpoint}

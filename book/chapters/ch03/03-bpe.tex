@@ -1,0 +1,86 @@
+\section{A byte-pair merge algorithm by hand}
+\label{sec:ch03:bpe}
+\index{byte-pair encoding}\index{BPE}
+Byte-pair encoding, abbreviated BPE, builds larger units by repeatedly merging frequent adjacent pairs. In language tokenization, variants may begin with characters or bytes and may apply additional normalization and boundary rules. We use a character-initialized teaching version so that every merge can be inspected. The name of the algorithm does not mean that our toy initial symbols are bytes.
+
+Our training input is a dictionary of word types and counts. Each word begins as a tuple of individual characters. We count adjacent symbol pairs within words, weighting each occurrence by the word's frequency. We select a pair with maximum count, break ties by taking the lexicographically smallest pair (compare first symbols, then second symbols), and merge all nonoverlapping occurrences from left to right. We never merge across word boundaries. We repeat for a specified number of merges.
+
+These details make the procedure deterministic. Without a tie rule, two implementations can produce different vocabularies from the same counts. Without a boundary rule, a frequent phrase can be merged across spaces instead of only within words. Neither choice is automatically wrong, but reproducing a tokenizer requires knowing which choice was made.
+
+\begin{example}[A complete six-merge run]
+\label{ex:ch03:bpe}
+The synthetic training vocabulary is:
+\begin{center}
+\begin{tabular}{@{}lrl@{}}
+\toprule
+Word & Count & Initial symbols\\\midrule
+\code{book} & 4 & \code{b o o k}\\
+\code{booking} & 3 & \code{b o o k i n g}\\
+\code{booked} & 2 & \code{b o o k e d}\\
+\code{room} & 3 & \code{r o o m}\\\bottomrule
+\end{tabular}
+\end{center}
+There are $4(4)+3(7)+2(6)+3(4)=61$ weighted character tokens. The pair \code{o o} appears in every word type, giving weighted count $4+3+2+3=12$. The pair \code{b o} appears only in the first three types, giving count nine. Therefore the first merge is \code{o o}, even though the first three words all begin with \code{bo}.
+
+The full run is:
+\begin{center}
+\begin{tabular}{@{}rllrr@{}}
+\toprule
+Step & Pair & New symbol & Pair count & Tokens left\\\midrule
+1 & \code{o + o} & \code{oo} & 12 & 49\\
+2 & \code{b + oo} & \code{boo} & 9 & 40\\
+3 & \code{boo + k} & \code{book} & 9 & 31\\
+4 & \code{book + i} & \code{booki} & 3 & 28\\
+5 & \code{booki + n} & \code{bookin} & 3 & 25\\
+6 & \code{bookin + g} & \code{booking} & 3 & 22\\\bottomrule
+\end{tabular}
+\end{center}
+The final segmentations are \code{book}, \code{booking}, \code{book e d}, and \code{r oo m}. Their weighted lengths are $4+3+2(3)+3(3)=22$.
+\end{example}
+
+\begin{figure}[htbp]
+\centering
+\input{book/figures/tikz/ch03-bpe}
+\caption{The six-merge BPE run from Example~\ref{ex:ch03:bpe}, word by word. The column for \code{book} ($\times4$) is omitted: through merge 3 it matches the first four symbols of \code{booking}, and it ends as the single token \code{book}. Ochre tiles are symbols created by the merge in that row; the right column gives the weighted token count over all four words.}
+\label{fig:ch03:bpe}
+\end{figure}
+
+Figure~\ref{fig:ch03:bpe} shows the same run as segmentations. The first merge changes every word because \code{o o} occurs in all four types. At step 2, \code{b oo} and \code{oo k} tie at nine; the tie rule picks \code{b oo} because \code{b} sorts before \code{oo}. Later merges touch only the \code{book} family, so \code{room} keeps its three symbols.
+
+Several lessons are visible. A pair can be frequent because it appears across otherwise different words. Intermediate symbols such as \code{booki} need not be linguistic units. The final segmentation depends on the number of allowed merges. And a small change in corpus frequencies can change which tied or near-tied pair is chosen next.
+
+\subsection{Counting pairs and replacing them}
+The core operation is short enough to implement directly:
+\begin{lstlisting}
+def merge_pair(symbols, pair):
+    result = []
+    i = 0
+    while i < len(symbols):
+        if (i + 1 < len(symbols)
+                and (symbols[i], symbols[i+1]) == pair):
+            result.append(symbols[i] + symbols[i+1])
+            i += 2
+        else:
+            result.append(symbols[i])
+            i += 1
+    return tuple(result)
+\end{lstlisting}
+When a match is replaced, advancing by two prevents overlapping replacements. For symbols \code{a a a} and selected pair \code{a a}, the result is \code{aa a}, not two overlapping copies of \code{aa}. An adjacent-pair frequency counter may count two overlapping occurrences, while one left-to-right replacement pass reduces the sequence length by only one. Our example has no such selected overlap, so its pair counts equal the token reductions shown in the table.
+
+A practical implementation can update pair statistics incrementally rather than rescanning every word after every merge. The optimized version must preserve the intended semantics, including frequencies, boundaries, and ties. For a teaching corpus, the simpler implementation is easier to audit and fast enough.
+
+\subsection{Training and applying the tokenizer are different}
+Once the merge list has been learned, it is frozen for inference. To encode a new word in our teaching version, begin with its characters and apply the learned merge rules in order. Do not retrain pair counts on the new request. Doing so would make the token IDs depend on the current input and break compatibility with a model trained using the earlier vocabulary.
+
+For \code{rebooking}, the six learned rules produce \code{r e booking}. For \code{bookroom}, they produce \code{book r oo m}. The procedure shares known pieces across unseen combinations. It cannot handle a previously unseen base character under our current alphabet rule; the lab rejects that input explicitly. A production byte-initialized scheme can avoid that particular coverage gap by retaining all byte symbols.
+
+A vocabulary stores initial symbols and merged symbols with stable identifiers. The merge list records how to segment text; the identifier map records how those resulting units correspond to model inputs. Both are needed. Sorting token strings again after training can change their IDs even if the set of strings remains identical.
+
+\subsection{Compression is not the only objective}
+The toy run reduces the weighted token count from 61 to 22, but that is not a complete quality measure. A larger vocabulary needs more embedding rows and output scores. A tokenizer optimized for one corpus can fragment another. A frequent merged token may be poorly estimated if it appears mainly in duplicated data. A rare exact identifier may still require many pieces.
+
+Tokenization also affects evaluation. If we retrain the tokenizer between two language-model experiments, per-token perplexity changes its unit. Comparing the values without accounting for that change can be misleading. Preserve the tokenizer version alongside the model checkpoint, data version, and metric definition.
+
+\begin{checkpoint}
+Why does the first merge in Example~\ref{ex:ch03:bpe} include \code{room}, although the other three words begin with \code{book}? Pair counts are computed across the entire weighted corpus. Looking only at the apparent theme of the first few words misses a shared substring.
+\end{checkpoint}

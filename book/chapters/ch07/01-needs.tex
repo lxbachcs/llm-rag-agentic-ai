@@ -1,0 +1,46 @@
+\section{Information needs, queries, and relevance}
+\index{information retrieval}\index{relevance}\index{query}
+An information need is what a person wants to know or accomplish. A query is the representation submitted to a retrieval system. The two are related but not identical. ``Room booking'' might express a need for the advance-booking deadline, a request to make a reservation, or a search for a cancellation rule. A short query leaves much of the need unstated.
+
+\subsection{The retrieval unit matters}
+A collection can contain whole documents, sections, passages, database records, images, or other items. The retrieval unit determines the meaning of a hit. Returning a 200-page handbook may technically retrieve a document containing the answer while leaving the relevant paragraph difficult to find. Returning a sentence can make the answer visible while dropping the heading that identifies whom the rule applies to.
+
+Choose units according to the task and preserve links to their parent sources. In this chapter, a document is the scoring unit. In the RAG pipeline, passages can become scoring units while retaining document identifiers, section boundaries, dates, and permissions. A passage identifier is not a substitute for those relationships.
+
+\begin{example}[Same words, different usefulness]
+A staff policy and a student policy both contain ``room booking.'' For a student asking about their deadline, the staff policy may be topically related but unusable as the governing rule. Relevance depends on the intended audience and date, not just word overlap. The retriever's score is a model of usefulness, not the definition of usefulness itself.
+\end{example}
+
+\subsection{Binary and graded judgments}
+A binary relevance judgment marks an item relevant or nonrelevant for a stated query and task. A graded judgment can distinguish, for example, directly answering evidence from partial background. The labels should come with a rubric. Without one, a grade of two is just a number whose meaning may differ between annotators.
+
+For an answer-seeking task, a document that directly supplies the current rule may receive a higher grade than one that only defines a related term. For exploratory research, broad background may be valuable. For a navigational query seeking one known page, finding that page may dominate the assessment. The metric should match this use of relevance.
+
+\subsection{The six-document teaching collection}
+We use the following token strings throughout the calculations:
+\begin{center}
+\begin{tabular}{@{}llr@{}}
+\toprule
+ID & Text & Length\\
+\midrule
+D1 & room booking student room & 4\\
+D2 & room booking staff & 3\\
+D3 & library loan renewal & 3\\
+D4 & accessible room capacity & 3\\
+D5 & student booking deadline & 3\\
+D6 & library opening hours & 3\\
+\bottomrule
+\end{tabular}
+\end{center}
+The strings contain nineteen tokens in total, so the average length is $19/6\approx3.1667$. Repetition in D1 is intentional: it lets us distinguish occurrence count from document frequency. The IDs provide a stable tie-breaking order in the lab.
+
+Our main query is \texttt{student room}, representing a teaching need related to student booking rules. For metric calculations, we declare D1 directly relevant with grade three and D5 partially relevant with grade one; the remaining documents have grade zero. These are supplied exercise labels, not judgments about complete policy documents. Their artificial simplicity makes the metric mechanics visible without claiming a realistic benchmark.
+
+\subsection{A score and a judgment are different objects}
+A retrieval score is computed by an algorithm from representations and parameters. A relevance judgment is a label defined by the task and available evidence. A high score can correspond to a nonrelevant item, and a relevant item can receive a low score. Evaluation compares the ranking with the judgments rather than treating the score as its own proof.
+
+Scores are not automatically comparable across queries or collections. A BM25 value of two can have different implications for a one-term query and a ten-term query. Adding documents changes corpus statistics, so scores can change even when a particular document's text does not. A fixed score threshold needs task-specific validation; it is not a universal relevance probability.
+
+\begin{checkpoint}
+For a retrieval experiment, write down the information need, the submitted query, the retrieval unit, the relevance rubric, and the collection version. If any of these changes, the interpretation of the ranking can change too.
+\end{checkpoint}

@@ -1,0 +1,60 @@
+{
+  "setting": "untrained deterministic NumPy decoder; not an LLM capability experiment",
+  "attention_weights": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.3302384506733431,
+      0.6697615493266569,
+      0.0,
+      0.0
+    ],
+    [
+      0.2482550782577231,
+      0.2482550782577231,
+      0.5034898434845538,
+      0.0
+    ],
+    [
+      0.26565361202674675,
+      0.06458483864659637,
+      0.13098547884644676,
+      0.5387760704802101
+    ]
+  ],
+  "attention_outputs": [
+    [
+      1.0,
+      0.0
+    ],
+    [
+      0.3302384506733431,
+      0.6697615493266569
+    ],
+    [
+      0.7517449217422769,
+      0.7517449217422769
+    ],
+    [
+      0.9354151613534036,
+      -0.34320575298716705
+    ]
+  ],
+  "seed": 11,
+  "layers": 2,
+  "width": 8,
+  "heads": 2,
+  "ff_width": 16,
+  "vocabulary": 12,
+  "max_length": 32,
+  "parameter_count": 1472,
+  "prefix_invariance_max_error": 0.0,
+  "cached_vs_full_max_error": 6.661338147750939e-16,
+  "next_token_greedy_id": 1,
+  "cache_stored_numbers": 160,
+  "hypothetical_cache_bytes": 536870912
+}

@@ -1,0 +1,39 @@
+\section{The data pipeline is part of the model}
+\index{data curation}\index{deduplication}\index{contamination}
+Training begins before an optimizer sees a tensor. Documents must be collected, decoded, filtered, partitioned, tokenized, and sampled. Each operation changes the distribution from which the model learns. A clean training loop cannot repair a dataset whose labels contradict the intended task or whose evaluation answers have leaked into training.
+
+\subsection{Provenance and meaningful units}
+For every source, record its origin, version or collection time, intended use, applicable access conditions, and transformation history. Publicly reachable text is not automatically suitable for every training or redistribution purpose. A project should have a defined data-use process and exclude material outside its authorization. For an undergraduate lab, synthetic records or a deliberately licensed teaching corpus keep these decisions inspectable.
+
+A document is not always the right split unit. Ten pages from the same manual can share paragraphs, answer templates, and institution-specific facts. A conversation can contain many turns whose meanings depend on earlier turns. A student can submit several near-identical questions. Splitting such records independently can put close relatives on both sides of the train--test boundary.
+
+\begin{example}[A misleading random split]
+Suppose 100 policy families each have ten lightly edited copies. A row-level split can place nine copies of a family in training and the tenth in testing. Excellent test performance may then measure recognition of a familiar family. If the goal is generalization to unseen policy families, assign each entire family to one partition before creating derived examples. If the goal is a future policy update, use a temporal holdout as well.
+\end{example}
+
+Deduplication reduces exact or near-duplicate content, but the detection rule matters. Exact byte hashes miss a copy with changed spacing. Normalized hashes catch some formatting changes but can erase distinctions that matter. Similarity-based methods can find paraphrases yet may incorrectly merge short documents with legitimately different dates or negations. Keep an audit sample of both accepted and rejected merges.
+
+\subsection{Filtering changes what the model sees}
+Quality filters might remove decoding errors, empty records, repeated boilerplate, or pages dominated by navigation. Other filters encode judgments about style, language, topic, or harmful content. A filter that favors polished standard-language prose may disproportionately remove informal or minority-language writing. A quality score is therefore a design choice to inspect, not a neutral measurement of all possible usefulness.
+
+One practical method is to sample records before and after each major transformation. Count how much data is removed by source and language, inspect representative decisions, and retain enough metadata to reproduce them. Aggregate token counts alone can hide that an entire kind of useful question disappeared.
+
+Sensitive information requires its own handling. A synthetic room policy and a student's private accommodation request should not be pooled merely because both are university text. Access restrictions, retention limits, and deletion procedures belong in the data pipeline. Removing a record from a source collection does not establish that a model trained earlier has forgotten it.
+
+\subsection{Mixtures are explicit sampling policies}
+Let data sources have sampling weights $w_1,\ldots,w_k$, with $w_j\ge0$ and $\sum_j w_j=1$. One training procedure first chooses a source according to these weights and then samples an example within it. The resulting distribution depends on both levels. Equal probability per source differs from equal probability per document, and both differ from equal probability per token.
+
+\begin{example}[A source-balanced mixture]
+A collection has 900 million general-text tokens and 100 million technical-text tokens. Sampling tokens uniformly from the combined pool gives the technical source about 10\% of training tokens. A mixture that assigns it weight 0.4 exposes the model to technical text more frequently, with repeated use if the training budget exceeds the available unique material. The changed weight does not create new independent evidence.
+\end{example}
+
+Mixture choices involve tradeoffs. More domain text may improve the relevant distribution while reducing exposure to other tasks. Repetition can help optimization on a small collection, but excessive repetition can encourage memorization. Track both total tokens processed and approximate unique data coverage; they answer different questions.
+
+\subsection{Separate development from final assessment}
+Use training data to compute updates, development data to choose settings or stopping points, and held-out test data for a defined final assessment. If a test result repeatedly directs changes, it has become part of development even if its filename still contains ``test.'' Keep another untouched assessment or report the adaptive use honestly.
+
+For Northbridge, a useful split may separate policy versions, document families, and question authors. A factual retrieval test should also specify whether answers were available in the indexed corpus at evaluation time. A model's pretraining collection may be incompletely known, so claims of contamination-free evaluation can be stronger than the evidence allows. State what was controlled: the local adaptation split, known duplicate checks, and the timing of newly authored test cases.
+
+\begin{pitfall}
+A benchmark score is difficult to interpret if the benchmark's answers appear in a fine-tuning file. Removing the exact question strings is insufficient when explanations, translated versions, or templated variants remain. The unit of independence should match the generalization claim.
+\end{pitfall}

@@ -1,0 +1,48 @@
+\section{Planning choices, search, and feedback}
+The task graph describes one chosen workflow. A planner may still need to choose among possible rooms, schedules, tools, or decompositions. Those choices can be represented as a search over candidate plans. The important distinction is between exploring a possibility and executing it: considering three rooms need not create three reservations.
+
+\subsection{A small search space can grow quickly}
+Suppose a planning problem offers $b$ alternatives at each of $d$ stages. A full tree through depth $d$ contains
+\[
+ 1+b+b^2+\cdots+b^d
+ =\frac{b^{d+1}-1}{b-1},\qquad b\ne1.
+\]
+For $b=3$ and $d=4$, that is $1+3+9+27+81=121$ nodes. The number is small enough to inspect in a toy problem but grows rapidly with depth. The formula assumes a regular tree; real planning spaces can merge equivalent states, have uneven branching, or contain cycles.
+
+Constraints can remove candidates before expensive work. If a group has six people, Birch's capacity of four rules it out before approval or reservation. A date outside the student window rules out the proposed event interval. These are not weak preferences to be averaged with a fluent plan's score; they are feasibility conditions.
+
+\begin{example}[Filter before ranking]
+For six people requiring accessibility, the directory allows Alder and Cedar. The local policy ranks them by capacity and then ID, selecting Alder. If a required fixed projector were added to an extended interface, Cedar would remain while Alder would fail that constraint. A planner that simply adds a small projector bonus to an otherwise unconstrained score could still choose an invalid room.
+\end{example}
+
+\subsection{Separate hard constraints and objectives}
+Let $\mathcal{P}$ be a set of candidate plans. Let $\mathcal{F}\subseteq\mathcal{P}$ contain plans satisfying the declared hard constraints. A simplified planner chooses
+\[
+ P^*\in\arg\min_{P\in\mathcal{F}} C(P),
+\]
+where $C(P)$ represents a stated objective such as expected resource use or inconvenience. This notation does not make the cost estimates reliable. It clarifies that feasibility is checked before comparing acceptable plans.
+
+For a real assistant, some conditions are unknown rather than true or false. Current availability may require a tool call. A user's preferred room may require clarification. A planner should preserve this uncertainty instead of treating every unobserved condition as satisfied. It can choose an information-gathering action whose result determines which plan branches remain feasible.
+
+This is where feedback changes the plan. ReAct's interleaving of actions and observations~\cite{react} illustrates a general principle: information obtained during execution can alter the next action. A precomputed sequence should therefore include checks at the points where its assumptions may change. In the event workflow, the write itself remains a decisive availability check even after search.
+
+\subsection{Plan only as far as useful}
+An open-loop plan commits to a sequence before receiving intermediate feedback. A closed-loop controller observes outcomes and updates its decisions. Many practical systems combine them: make a short plan, execute a bounded part, inspect the result, and revise. This avoids repeatedly specifying distant details that depend on unresolved near-term choices.
+
+For example, before choosing a room, the assistant can decide that it will produce a brief containing the verified room and interval. It need not invent that room in advance. An unfilled field in a plan is more honest than a guessed value copied into later steps. Once verification succeeds, the field can be filled from the actual record.
+
+The supplied DAG is fixed and repairs one known failure class. It does not synthesize arbitrary plans or search natural-language decompositions. The search discussion explains how a model-directed extension could choose alternatives while retaining the executor's boundaries. Such an extension would need evaluation of plan validity, missing dependencies, irrelevant steps, and the quality of its stopping decisions.
+
+\subsection{Cycles need explicit bounds}
+A DAG excludes directed cycles, but useful workflows may include ``revise and test again.'' Represent that behavior with an outer bounded controller or an explicitly modeled loop. Do not hide it by repeatedly appending tasks with new names until the budget is exhausted. The resource accounting should recognize each attempt and its relation to the original task.
+
+Our repair loop reuses the same eight-node graph with a generation number. One allowed repair can repeat the affected nodes after a definite reservation conflict. The loop has both a step budget and a repair budget. A task graph can therefore be acyclic within a generation while the overall execution contains repeated attempts across generations.
+
+\begin{checkpoint}
+A planner writes ``search until a room is found.'' What is missing? At least a search scope, a resource limit, a condition for no acceptable room, and a rule about whether changing the interval or room requirements needs new user input. Repetition is not a complete recovery policy.
+\end{checkpoint}
+
+\subsection{Verify plans against task meaning}
+A plan can be syntactically valid and still solve the wrong problem. A topological order proves that the declared dependencies can be respected; it does not prove that all necessary dependencies were declared. A graph that omits approval before reservation may be acyclic but inappropriate. A graph that writes a brief before current verification may communicate too much certainty.
+
+Review the plan from the requested outcome backward. What evidence must the final brief contain? Which operation creates that evidence? Which prerequisites authorize and validate that operation? This backward reasoning is a useful design technique even when forward execution is straightforward. It connects the graph to the user's actual goal instead of treating graph validity as sufficient correctness.

@@ -1,0 +1,20 @@
+\chapter{An Integrated Knowledge-Assistant Project}
+\label{chap:ch15}
+\chapterquote{A complex system that works is invariably found to have evolved from a simple system that worked.}{John Gall, \emph{Systemantics} (1975)}
+\begin{learning}
+You will turn a small assistant's requirements into explicit interfaces and acceptance checks. You will connect evidence retrieval, optional generated excerpts, trusted task routing, and approved tool execution without confusing their responsibilities. You will interpret full traces, compare controlled variants, and prepare a reproducible report whose claims match its evidence.
+\end{learning}
+A student asks how far ahead a study room can be booked. The assistant returns the current seven-day rule with a source excerpt. The student then requests an accessible room for six people tomorrow morning. Answering the first question requires evidence. Completing the second request requires a permitted operation, approval of its details, a successful state change, and a check that the resulting reservation matches the request.
+
+Now suppose the booking service creates the reservation, but its reply is lost. A fluent answer cannot resolve that uncertainty. The assistant must inspect the operation's outcome and the current reservation. If its budget ends before verification, it must preserve the distinction between an effect that may exist and a completion it can report.
+
+This chapter builds that complete path using the book's Northbridge campus example. The result is an executable offline application with typed requests, a frozen corpus, deterministic extraction, an optional model-output adapter, an approved booking workflow, and an acceptance report. The project is deliberately small enough to inspect. Its value comes from connecting the components and making their obligations visible, rather than hiding them inside a broad claim that the system is intelligent.
+\input{book/chapters/ch15/01-requirements}
+\input{book/chapters/ch15/02-architecture}
+\input{book/chapters/ch15/03-evidence}
+\input{book/chapters/ch15/04-actions}
+\input{book/chapters/ch15/05-acceptance}
+\input{book/chapters/ch15/06-comparisons}
+\input{book/chapters/ch15/07-reproduction}
+\input{book/chapters/ch15/08-extension}
+\input{book/chapters/ch15/09-lab-exercises}

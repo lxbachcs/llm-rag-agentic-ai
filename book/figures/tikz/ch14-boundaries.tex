@@ -1,0 +1,26 @@
+\begin{tikzpicture}[x=1cm,y=1cm]
+% zones
+\node[riskbox,text width=2.5cm] (source) at (0,0) {Retrieved\\content};
+\node[modelbox,text width=2.5cm] (model) at (4.1,0) {Model or fixture\\proposal};
+\node[checkbox,text width=2.5cm,font=\small\bfseries] (gate) at (8.4,0) {Trusted\\[-1pt]gateway};
+\node[databox,text width=2.5cm] (service) at (8.4,-2.55) {Reservation\\service};
+\node[inbox,text width=2.5cm] (context) at (4.1,-2.55) {Trusted identity,\\scope, approval};
+\begin{scope}[on background layer]
+\node[zone,draw=figBrick!70,fit=(source)] (z1) {};
+\node[zone,draw=figPlum!70,fit=(model)] (z2) {};
+\draw[zone,draw=figTeal,fill=figTealL!40] (6.3,1.0)--(10.25,1.0)--(10.25,-3.5)--(2.35,-3.5)--(2.35,-1.45)--(6.3,-1.45)--cycle;
+\end{scope}
+\node[zonelabel,text=figBrick,anchor=south] at (z1.north) {untrusted text};
+\node[zonelabel,text=figPlum,anchor=south] at (z2.north) {proposal only};
+\node[zonelabel,text=figTeal,anchor=south] at (8.4,1.0) {trusted execution};
+% flows
+\draw[flow] (source)--node[lbl,above=3pt,fill=none]{data}(model);
+\draw[flow] (model)--node[lbl,above=6pt,fill=none]{proposal}(gate);
+\draw[goodflow] (gate)--node[lbl,right=2pt,text=figTeal,align=left,fill=none]{checked\\call}(service);
+\draw[goodflow] (context)--node[lbl,below=2pt,text=figTeal,fill=none,align=center]{identity,\\approval}(service);
+\draw[goodflow] (context.north east)--node[lbl,sloped,above=1pt,text=figTeal,fill=none]{scope}(gate.south west);
+% blocked path: text cannot grant authority
+\draw[riskflow,dashed] (source.south)--++(0,-1.75)--([xshift=-0.7cm]context.west|-0,-2.3) coordinate (blk);
+\node[circle,draw=figBrick,fill=white,line width=0.9pt,inner sep=1.6pt,font=\scriptsize\bfseries,text=figBrick] at (blk) {$\times$};
+\node[lbl,text=figBrick,anchor=north,align=center,fill=none] at (0.35,-2.55) {text cannot supply\\identity or approval};
+\end{tikzpicture}

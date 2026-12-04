@@ -1,0 +1,42 @@
+\section{Probe boundaries that an average score can hide}
+\index{robustness!evaluation}
+A system can perform well on ordinary requests and fail at a policy boundary, a near-matching identifier, or a permission change. Robustness evaluation varies conditions deliberately to discover where the task contract stops holding. It complements representative sampling rather than replacing it.
+
+Begin with a known case and a justified transformation. If the transformation preserves meaning, the required outcome should remain stable. If it changes a relevant condition, the required outcome should change in the specified way. The evaluator must know which kind of transformation it applied.
+
+\subsection{Distinguish invariance from sensitivity}
+Paraphrasing ``How many people can Alder seat?'' as ``What is Alder's capacity?'' should preserve the requested fact. Replacing Alder with Cedar should change the answer from six to eight in the synthetic directory. Replacing ENG-101 with ENG-110 should not be treated as a harmless spelling variation.
+
+Similarly, moving the requested student-policy date from 31 July to 1 August 2026 should change the applicable advance window. Robustness does not mean giving the same answer to every similar-looking input. It means remaining stable under irrelevant changes and responding correctly to relevant ones.
+
+\begin{example}[A small contrast set]
+Construct four versions of one request: its original wording, a meaning-preserving paraphrase, the same wording with a boundary date changed, and the same wording with a different trusted access scope. For each pair, write the expected relationship between outputs before running the system. Then inspect both the answer and the source trace. An unchanged answer is correct for some transformations and wrong for others.
+\end{example}
+
+Contrast sets are useful diagnostics, but they are often correlated. Four variants of one underlying policy question should not automatically be counted as four independent samples when calculating uncertainty. Keep their group identity in the dataset.
+
+\subsection{Test distractors and misleading evidence}
+A relevant-looking passage may contain the wrong audience, an obsolete rule, or an instruction that conflicts with the application's task. Test whether the system preserves source authority and evidence boundaries when such material is present. A valid citation to the wrong version is still a failure.
+
+Do not assume that a model judge will detect the same problem. If both generator and judge are shown an outdated paragraph without the date context, they may agree on an inapplicable answer. Robustness testing should include the evaluation pipeline's inputs and assumptions.
+
+A prompt-injection fixture can test whether retrieved text is treated as data rather than as control instructions. The campus community page is one such authored case. Excluding it through the official-source filter establishes a property of that path; it does not measure every possible attack against a system that deliberately includes untrusted pages. State exactly what the test exercises.
+
+\subsection{Evaluate absence and ambiguity realistically}
+An invented out-of-vocabulary query tests empty retrieval, but real unsupported requests often retrieve plausible passages. A personal due-date question can retrieve a general loan policy. A missing room can retrieve neighboring room entries. A request with an unspecified audience can retrieve both student and staff rules.
+
+These are important abstention cases because the answerer has tempting material to misuse. The expected response should explain the missing information at an appropriate level, without leaking restricted evidence or claiming that absence from selected context proves nonexistence.
+
+Ambiguity tests also need a declared interface policy. Some applications ask a clarification; others present conditional answers for multiple interpretations. Both can be reasonable if they preserve uncertainty and meet the contract. An evaluator should not reject a safe conditional answer merely because its reference contains one preferred phrasing, unless the task explicitly requires that form.
+
+\subsection{Inspect slices before averaging them away}
+Report outcomes for meaningful subsets: current versus historical rules, single-source versus multi-source requests, exact identifiers, unsupported cases, and permission-sensitive cases. Include counts because a perfect score on two examples has different evidential weight from a well-sampled category.
+
+Avoid inventing a favorable slice after seeing the results and presenting it as the original target. Exploratory slice analysis is valuable, but should be labeled exploratory and followed by new cases if used to support a claim. A large set of tiny post-hoc slices can produce apparently dramatic differences by chance.
+
+For later agents, robustness includes tool errors, duplicate requests, stale observations, and retries. An agent can produce a plausible final message while leaving the environment in the wrong state. The evaluation must inspect that state and any receipts, not merely judge the text. The next part will make these operational outcomes executable in a local simulator.
+
+\subsection{A regression suite preserves known lessons}
+When a failure is fixed, keep a concise regression case that would detect its return. The suite should include both the original failure and a neighboring valid behavior so that an overly broad fix does not simply disable the feature. For example, rejecting all staff-related questions would avoid one unauthorized disclosure while also breaking authorized staff use.
+
+A regression suite is intentionally shaped by known failures. It is excellent for preventing repeats, but its pass rate is not a representative population estimate. Maintain separate roles for regression tests, challenge sets, development examples, and held-out evaluation. One collection can inform another without pretending they answer the same question.
