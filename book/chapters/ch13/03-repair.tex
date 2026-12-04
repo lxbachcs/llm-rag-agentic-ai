@@ -3,7 +3,7 @@
 A conflict does not invalidate every earlier result. The student's group size may remain six, and the applicable booking window may remain seven days, even though Alder is no longer available. Selective repair starts by identifying which assumptions failed and which outputs depend on them.
 
 \subsection{Dependency closure gives a conservative repair set}
-If an output from node $v$ becomes invalid, a conservative repair set includes $v$ and every node reachable from it by dependency edges. Define
+If an output from node $v$ becomes invalid, a conservative repair set includes $v$ and every node reachable from it by dependency edges. Because edges point from a prerequisite to the task that needs it, these are the nodes that directly or indirectly consume $v$'s output. Define
 \[
  R(v)=\{v\}\cup\{w:\text{there is a directed path from }v\text{ to }w\}.
 \]
@@ -34,7 +34,7 @@ Conflict, repair disabled & 6 & 2 & 0 & failed \\
 Conflict, eight-step budget & 8 & 3 & 0 & stopped \\
 \bottomrule
 \end{tabularx}
-\caption{Actual deterministic task-graph results. Conflict cases also contain one separately counted staff fixture reservation.}
+\caption{Actual deterministic task-graph results. Steps are node attempts; calls are the student's service calls. Conflict cases also contain one separately counted staff fixture reservation.}
 \label{tab:ch13:repair-results}
 \end{table}
 

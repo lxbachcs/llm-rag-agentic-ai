@@ -27,7 +27,7 @@ Unnecessary abstentions & 2 & 1\\
 \end{tabular}
 \end{center}
 
-A's answer coverage is $19/24\approx0.792$, and B's is $18/24=0.75$. Their answer precisions are $12/19\approx0.632$ and $13/18\approx0.722$. B answers fewer total requests but more of the answerable ones: fifteen of sixteen versus A's fourteen. A's larger total coverage partly comes from answering requests that should not receive a factual answer.
+The incorrect row includes factual answers to requests that required abstention or clarification: five for A and three for B. A's answer coverage is $19/24\approx0.792$, and B's is $18/24=0.75$. Their answer precisions are $12/19\approx0.632$ and $13/18\approx0.722$. B answers fewer total requests but more of the answerable ones: fifteen of sixteen versus A's fourteen. A's larger total coverage partly comes from answering requests that should not receive a factual answer.
 
 Task-success fraction counts correct answers and appropriate abstentions under this contract. It is $(12+3)/24=0.625$ for A and $(13+5)/24=0.75$ for B. This is why task success, answer precision, and answer coverage should not be used interchangeably.
 
@@ -61,20 +61,20 @@ A confidence of 0.8 is calibrated for a specified correctness event if, over com
 
 The event must be defined. Probability of the next token, probability that a multiple-choice selection is correct, probability that every claim in a paragraph is supported, and probability that a tool action will succeed are different targets. A model's average token probability is not automatically a confidence score for factual correctness.
 
-A reliability diagram groups predictions into bins and compares each bin's mean confidence with its observed accuracy. In our fixture, bins $[0,0.5)$, $[0.5,0.8)$, and $[0.8,1]$ contain three, three, and four cases. Their mean confidences are $0.30$, approximately $0.6167$, and $0.875$; their observed accuracies are zero, $2/3$, and $3/4$.
+A reliability diagram groups predictions into bins and compares each bin's mean confidence with its observed accuracy. In our fixture, bins $[0,0.5)$, $[0.5,0.8)$, and $[0.8,1]$ contain three, three, and four cases. Their mean confidences are $0.30$, approximately $0.6167$, and $0.875$; their observed accuracies are zero, $2/3$, and $3/4$. The right panel of Figure~\ref{fig:ch11:evaluation}, later in the chapter, plots these three bins.
 
 One summary is expected calibration error under the declared bins:
 \begin{equation}
  \operatorname{ECE}=\sum_b\frac{n_b}{n}
- \left|\operatorname{accuracy}(b)-\operatorname{confidence}(b)\right|.
+ \left|\operatorname{accuracy}(b)-\operatorname{confidence}(b)\right|,
 \end{equation}
-The fixture gives $0.155$. This bin-based statistic depends on bin choices and sample size. Empty bins contribute nothing; small bins can fluctuate greatly. A low ECE also does not imply a useful classifier: predicting the same base rate for every case can be calibrated while failing to distinguish easy and hard requests.
+where $n_b$ is the number of predictions in bin $b$, so each bin's gap is weighted by its share of the $n$ predictions. The fixture gives $0.155$. This bin-based statistic depends on bin choices and sample size. Empty bins contribute nothing; small bins can fluctuate greatly. A low ECE also does not imply a useful classifier: predicting the same base rate for every case can be calibrated while failing to distinguish easy and hard requests.
 
 The Brier score instead averages squared probability error:
 \begin{equation}
- \operatorname{Brier}=\frac1n\sum_{i=1}^n(p_i-y_i)^2.
+ \operatorname{Brier}=\frac1n\sum_{i=1}^n(p_i-y_i)^2,
 \end{equation}
-It is $0.17175$ for the fixture. Lower values reward probabilistic predictions that align with observed binary outcomes. The score combines aspects of calibration and discrimination; it is not simply another name for accuracy.
+where $y_i$ is one if proposal $i$ is correct and zero otherwise. It is $0.17175$ for the fixture. Lower is better: inside the sum, a confident correct proposal ($p_i=0.95$, $y_i=1$) contributes only $0.0025$, whereas a confident wrong one ($p_i=0.85$, $y_i=0$) contributes $0.7225$. The score combines aspects of calibration and discrimination; it is not simply another name for accuracy.
 
 \subsection{Choose thresholds from consequences and evidence}
 Suppose a correct answer has utility one, an incorrect answer utility minus five, and abstention utility zero. If $p$ is a trustworthy probability of correctness, expected answer utility is $p-5(1-p)=6p-5$. Answering is preferable under this simplified model when $p>5/6$.

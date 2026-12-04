@@ -66,8 +66,8 @@ def plot_learning(history,X,y,X_test,y_test,W,b):
     markers=['o','s','^']
     for k,marker in enumerate(markers):
         ax.scatter(X[y==k,0],X[y==k,1],marker=marker,s=42,color=colors[k],edgecolor='white',linewidth=0.8,zorder=3,label=f'Class {k}')
-        ax.scatter(X_test[y_test==k,0],X_test[y_test==k,1],marker=marker,s=42,facecolor='white',edgecolor=colors[k],linewidth=1.3,zorder=3)
-    ax.scatter([],[],marker='o',s=36,facecolor='white',edgecolor=fs.MUTED,linewidth=1.2,label='held out')
+        ax.scatter(X_test[y_test==k,0],X_test[y_test==k,1],marker=marker,s=30,facecolor='white',edgecolor=colors[k],linewidth=1.3,zorder=3)
+    ax.scatter([],[],marker='o',s=36,facecolor='white',edgecolor=fs.MUTED,linewidth=1.2,label='evaluation')
     ax.set(xlabel='Feature 1',ylabel='Feature 2',xlim=(-2.6,2.6),ylim=(-0.7,2.6))
     ax.grid(False)
     ax.set_title('Learned decision regions',loc='left',pad=17)

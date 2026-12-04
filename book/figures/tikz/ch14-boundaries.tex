@@ -2,20 +2,20 @@
 % zones
 \node[riskbox,text width=2.5cm] (source) at (0,0) {Retrieved\\content};
 \node[modelbox,text width=2.5cm] (model) at (4.1,0) {Model or fixture\\proposal};
-\node[checkbox,text width=2.5cm,font=\small\bfseries] (gate) at (8.4,0) {Trusted\\[-1pt]gateway};
-\node[databox,text width=2.5cm] (service) at (8.4,-2.55) {Reservation\\service};
+\node[checkbox,text width=2.5cm,font=\small\bfseries] (gate) at (9.3,0) {Trusted\\[-1pt]gateway};
+\node[databox,text width=2.5cm] (service) at (9.3,-2.55) {Reservation\\service};
 \node[inbox,text width=2.5cm] (context) at (4.1,-2.55) {Trusted identity,\\scope, approval};
 \begin{scope}[on background layer]
 \node[zone,draw=figBrick!70,fit=(source)] (z1) {};
 \node[zone,draw=figPlum!70,fit=(model)] (z2) {};
-\draw[zone,draw=figTeal,fill=figTealL!40] (6.3,1.0)--(10.25,1.0)--(10.25,-3.5)--(2.35,-3.5)--(2.35,-1.45)--(6.3,-1.45)--cycle;
+\draw[zone,draw=figTeal,fill=figTealL!40] (7.35,1.0)--(11.15,1.0)--(11.15,-3.5)--(2.35,-3.5)--(2.35,-1.45)--(7.35,-1.45)--cycle;
 \end{scope}
 \node[zonelabel,text=figBrick,anchor=south] at (z1.north) {untrusted text};
 \node[zonelabel,text=figPlum,anchor=south] at (z2.north) {proposal only};
-\node[zonelabel,text=figTeal,anchor=south] at (8.4,1.0) {trusted execution};
+\node[zonelabel,text=figTeal,anchor=south] at (9.3,1.0) {trusted execution};
 % flows
 \draw[flow] (source)--node[lbl,above=3pt,fill=none]{data}(model);
-\draw[flow] (model)--node[lbl,above=6pt,fill=none]{proposal}(gate);
+\draw[flow] (model)--node[lbl,above=3pt,pos=0.42,fill=none]{proposal}(gate);
 \draw[goodflow] (gate)--node[lbl,right=2pt,text=figTeal,align=left,fill=none]{checked\\call}(service);
 \draw[goodflow] (context)--node[lbl,below=2pt,text=figTeal,fill=none,align=center]{identity,\\approval}(service);
 \draw[goodflow] (context.north east)--node[lbl,sloped,above=1pt,text=figTeal,fill=none]{scope}(gate.south west);

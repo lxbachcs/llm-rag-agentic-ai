@@ -10,7 +10,7 @@
 \draw[goodflow] (exec)--node[lbl,right=2pt,text=figTeal]{accepted call}(env);
 \draw[flow] (env)--node[lbl,below=2pt]{observe $o_{t+1}$}(upd);
 \draw[flow] (upd.west)-|node[lbl,pos=0.25,above=2pt]{$s_{t+1}$}(state.south);
-\draw[riskflow] (exec.south west)--node[lbl,sloped,below=1pt,pos=0.45,text=figBrick,fill=none]{rejected: no call}(upd.north east);
+\draw[riskflow] (exec.south west)--node[lbl,sloped,above=2pt,pos=0.45,text=figBrick,fill=none]{rejected: no call}(upd.north east);
 \node[riskbox,font=\scriptsize,text width=5.0cm,anchor=north] (lost) at (8.6,-3.75) {A lost response can hide $o_{t+1}$ even\\though $e_{t+1}$ has already changed.};
 \draw[riskflow,dashed] (env.south)--(lost.north);
 \end{tikzpicture}

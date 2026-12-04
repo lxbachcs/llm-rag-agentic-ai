@@ -10,9 +10,9 @@ This statement concerns the specified unmasked operation. A causal mask already 
 \subsection{Learned absolute positions}
 One straightforward approach stores a position table $P_{\mathrm{pos}}\in\R^{T_{\max}\times d}$. At position $t$, add its row to the token embedding:
 \[
-\vect{h}_t^{(0)}=\vect{e}_{x_t}+\vect{p}_t.
+\vect{h}_t^{(0)}=\vect{e}_{x_t}+\vect{p}_t,
 \]
-The model can learn different position vectors during training. The table defines which position indices are available. A request beyond that range needs a documented adaptation; simply indexing past the table is not a meaningful extrapolation method.
+where $\vect{e}_{x_t}$ is the embedding row of token $x_t$ and $\vect{p}_t$ is row $t$ of $P_{\mathrm{pos}}$. The model can learn different position vectors during training. The table defines which position indices are available. A request beyond that range needs a documented adaptation; simply indexing past the table is not a meaningful extrapolation method.
 
 \begin{example}[Separating token and position]
 Suppose a token embedding is $(1,0)$ and position vectors are $(0,0.1)$ and $(0,0.3)$. The same token begins as $(1,0.1)$ at the first position and $(1,0.3)$ at the second. The shared token row preserves identity, while the added vectors distinguish positions. These coordinates are synthetic and illustrate the addition rather than a trained semantic decomposition.

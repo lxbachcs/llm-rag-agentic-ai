@@ -15,3 +15,7 @@ These are citations consulted online, not additional files in the thirty-documen
 - **Unicode Standard Annex 15: Unicode Normalization Forms**, Unicode 18.0.0, revision 58, August 12, 2026. [Versioned official annex](https://www.unicode.org/reports/tr15/tr15-58.html). Consulted 2026-12-03 during the deep audit: canonical versus compatibility equivalence and NFC/NFD/NFKC/NFKD. Chapter 3's explanation is linked directly to the standard; no additional local research download.
 
 - **Unicode Standard Annex 29: Unicode Text Segmentation**, Unicode 18.0.0, revision 49, September 1, 2026. [Versioned official annex](https://www.unicode.org/reports/tr29/tr29-49.html). Consulted 2026-12-03 during the deep audit: grapheme clusters and default segmentation boundaries. The lab demonstrates code-point and byte counts, not a complete implementation of this annex; no additional local research download.
+
+- **The Curious Case of Neural Text Degeneration**, Ari Holtzman, Jan Buys, Li Du, Maxwell Forbes, and Yejin Choi, ICLR 2020. [arXiv:1904.09751](https://arxiv.org/abs/1904.09751). Metadata checked against arXiv 2026-12-04. Selected consultation: definition of nucleus (top-$p$) sampling. Chapter 6 uses its own four-candidate example.
+
+- **Scaling Laws for Neural Language Models**, Jared Kaplan et al., 2020. [arXiv:2001.08361](https://arxiv.org/abs/2001.08361). Metadata checked against arXiv 2026-12-04. Selected consultation: the $C\approx 6ND$ training-compute estimate. Chapter 5 cites it with Chinchilla for orders of magnitude only.

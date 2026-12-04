@@ -29,7 +29,7 @@ A pipeline that retrieves passages and concatenates them into a prompt is a comm
 \index{latent variable!retrieved document}
 Let $x$ denote the input (for us, the question), $z$ a retrieved document, and $y=(y_1,\ldots,y_T)$ an answer sequence. A latent variable is a variable used inside a model whose value is not supplied as the observed output. We observe the answer, but need not label which document should be responsible for it.
 
-For a fixed retrieved set $Z$, let $w_z$ be nonnegative retrieval weights summing to one over $Z$. For this teaching calculation, we explicitly normalize within the retrieved set. The probability assigned by document-conditioned generator $z$ to the whole answer is
+For a fixed retrieved set $Z$, let $w_z$ be nonnegative retrieval weights summing to one over $Z$. For this teaching calculation, we explicitly normalize within the retrieved set. The probability that the generator, conditioned on document $z$, assigns to the whole answer is
 \begin{equation}
  P_z(y\mid x)=\prod_{t=1}^{T}p_\theta(y_t\mid x,z,y_{<t}).
 \end{equation}

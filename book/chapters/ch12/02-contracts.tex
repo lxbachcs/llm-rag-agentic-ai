@@ -11,7 +11,7 @@ Operation & Main input & Result meaning \\
 \midrule
 \code{search\_rooms} & Interval, minimum capacity, accessibility filter & Matching rooms at an observed version \\
 \code{get\_reservation} & Reservation ID & Current record visible to the caller \\
-\code{get\_operation} & Idempotency key & Stored receipt for this caller and key, if found \\
+\code{get\_operation} & Operation key & Stored receipt for this caller and key, if found \\
 \code{reserve\_room} & Exact room, interval, group, key & Receipt for an accepted reservation operation \\
 \code{cancel\_reservation} & Reservation ID and key & Receipt for an accepted cancellation operation \\
 \bottomrule

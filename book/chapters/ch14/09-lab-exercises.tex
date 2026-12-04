@@ -5,7 +5,7 @@ Run
 \end{lstlisting}
 The report is \path{audit/ch14-security.json}; the contract is \path{code/SECURITY_LAB.md}. The inputs are authored local fixtures. No model is called, no network request is sent, and the original campus corpus is not changed.
 
-Inspect all thirteen proposal cases. For the eleven denied cases, compare reservation snapshots and operation counts before and after. Some begin with seeded records. Identify which boundary rejects each proposal: size/schema, task capability, service approval, ownership, or operation identity. Confirm that the read and approved-write controls still succeed.
+Inspect all thirteen proposal cases. For the eleven denied cases, compare reservation snapshots and operation counts before and after. Some begin with seeded records. Identify which boundary rejects each proposal: size, schema or unknown tool, task capability, service approval, ownership, or operation identity. Confirm that the read and approved-write controls still succeed.
 
 Next inspect retrieval and cache results. Student candidate lists exclude the staff and community sources under the declared policy. The copied official passage with an appended instruction does reach context, but the exact extractor returns only the seven-day claim and creates no booking. The naive cache returns a staff answer on a student lookup; the scoped key produces a miss. These observations establish different properties and should not be collapsed into one security score.
 

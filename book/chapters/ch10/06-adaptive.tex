@@ -16,7 +16,7 @@ The lab executes an authored plan with three useful searches: Alder's capacity a
 The plan is fixed in code, so this demonstration tests budget enforcement and deduplication rather than learned planning. A model-generated plan could use the same execution boundary, but would need tests for query relevance, unsupported assumptions, and missing constraints.
 
 \subsection{Use more than one stopping condition}
-A maximum call count guarantees a finite number of retrieval calls if each call returns. It does not by itself guarantee a finite wall time: an external search could stall. A deployed loop also needs timeouts, cancellation behavior, and a total deadline. The offline lab uses local search and does not simulate network timeouts.
+A maximum call count bounds the number of retrieval calls; the loop as a whole terminates only if each call also returns. The count does not by itself guarantee a finite wall time: an external search could stall. A deployed loop also needs timeouts, cancellation behavior, and a total deadline. The offline lab uses local search and does not simulate network timeouts.
 
 Other useful stopping conditions include a satisfied evidence contract, no new evidence, repeated queries, an exhausted context budget, or an unresolved ambiguity requiring user input. These conditions serve different purposes. ``No new evidence'' says recent searches did not add information; it does not prove that the answer is absent from the entire corpus.
 

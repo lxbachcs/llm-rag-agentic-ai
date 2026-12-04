@@ -29,7 +29,7 @@ Total & 26 & 74 & 100\\\bottomrule
 Among relevant pairs, the flag rate is $8/10=0.8$. Among flagged pairs, the relevant fraction is $8/26\approx0.308$. The values differ because the second calculation includes the 18 false flags. An 80\% flag rate on relevant items does not imply that 80\% of flagged items are relevant.
 \end{example}
 
-Let $R$ mean relevant and $F$ mean flagged. Bayes' rule rewrites the second calculation as
+Let $R$ mean relevant, $\neg R$ not relevant, and $F$ flagged. Bayes' rule rewrites the second calculation as
 \[
 P(R\mid F)=\frac{P(F\mid R)P(R)}{P(F)}.
 \]
@@ -37,7 +37,7 @@ Using the partition into relevant and irrelevant cases,
 \[
 P(F)=P(F\mid R)P(R)+P(F\mid \neg R)P(\neg R).
 \]
-Here $P(R)=0.1$, $P(F\mid R)=0.8$, and $P(F\mid\neg R)=0.2$, so the denominator is $0.08+0.18=0.26$. The symbol $\neg R$ means not relevant. This calculation highlights the \emph{base rate}, the prevalence of relevance before observing the flag.
+Here $P(R)=0.1$, $P(F\mid R)=0.8$, and $P(F\mid\neg R)=0.2$, so the denominator is $0.08+0.18=0.26$ and $P(R\mid F)=0.08/0.26\approx0.308$, matching the table. This calculation highlights the \emph{base rate}, the prevalence of relevance before observing the flag.
 
 The table uses finite counts, so its fractions are empirical frequencies. If we use them as estimates for future queries, we add a generalization assumption. A different query distribution or corpus can change the base rate and the error rates. Later evaluation must specify which population the sample is intended to represent.
 

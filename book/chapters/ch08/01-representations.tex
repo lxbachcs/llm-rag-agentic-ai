@@ -2,7 +2,7 @@
 \index{dense retrieval}\index{dual encoder}\index{bi-encoder}
 A dense retriever represents a query and each candidate passage by vectors of a fixed width. A similarity function then scores the pair. Unlike a sparse lexical vector with one coordinate per term, a dense vector usually has many nonzero coordinates whose meanings are learned jointly rather than assigned to visible words.
 
-Let $f_\theta(q)\in\R^d$ encode a query and $g_\phi(p)\in\R^d$ encode a passage. A simple score is
+Let $f_\theta(q)\in\R^d$ encode a query and $g_\phi(p)\in\R^d$ encode a passage; in this chapter we write $p$ for a passage because $d$ denotes the vector width. A simple score is
 \[
 s(q,p)=f_\theta(q)^\mathsf T g_\phi(p).
 \]

@@ -2,10 +2,7 @@
 \index{agent!budget}\index{stopping condition}
 A controller needs a limit on how much work it may attempt. Without one, a sequence of failed searches, retries, or model revisions can continue indefinitely. The lab uses a maximum number of tool calls and a separate maximum of two write attempts. These limits are simple enough to audit, while exposing several important choices about what to count and how to stop.
 
-Let $B$ be the initial call budget and $c_t$ the number of attempted calls so far. Before dispatching another operation, the controller requires $c_t<B$. It increments the count before the transport call, including an attempt whose response is lost. Thus the remaining budget is
-\[
- b_t=B-c_t\geq 0.
-\]
+Let $B$ be the initial call budget and $c_t$ the number of attempted calls so far. Before dispatching another operation, the controller requires $c_t<B$. It increments the count before the transport call, including an attempt whose response is lost. Thus the remaining budget $B-c_t$ never becomes negative.
 Counting only successful calls would allow repeated timeouts to bypass the limit. Counting only writes would ignore the potentially large cost of repeated searches or verification queries.
 
 \subsection{A budget limits work, not uncertainty}
@@ -24,7 +21,7 @@ Write lost before dispatch & 5 & 1 & completed \\
 Budget two, normal transport & 2 & 1 & uncertain \\
 \bottomrule
 \end{tabularx}
-\caption{Actual outcomes from the deterministic Chapter 12 lab. Each row uses a fresh service.}
+\caption{Actual outcomes from this chapter's deterministic lab. Each row uses a fresh service.}
 \label{tab:ch12:outcomes}
 \end{table}
 
@@ -37,7 +34,7 @@ This result is not a failed reservation creation. It is a failure to complete th
 With a zero-call budget, the controller stops before search and changes nothing. With a one-call budget and an approving callback, it can obtain a proposal and grant after search, but the write is blocked by the budget. The grant is not itself a reservation. These boundary cases help distinguish planning effort, authorization state, and environmental effects.
 
 \subsection{Finite calls do not guarantee finite wall time}
-A call-count limit guarantees that the controller will not dispatch more than $B$ calls, assuming control returns from each attempted call and from the trusted callback. It does not impose a wall-clock deadline on a hanging service or an indefinitely waiting approval interface. Our local transport returns or raises immediately, so this distinction is not hidden by real network behavior in the lab.
+A call-count limit guarantees that the controller will not dispatch more than $B$ calls. The whole run terminates only if, in addition, control returns from each attempted call and from the trusted callback. The limit does not impose a wall-clock deadline on a hanging service or an indefinitely waiting approval interface. Our local transport returns or raises immediately, so this distinction is not hidden by real network behavior in the lab.
 
 A deployed controller commonly needs separate per-call timeouts and an overall deadline. The overall deadline should include retries, model calls, queueing, and required verification. A timeout can create an unknown outcome, so adding one does not eliminate recovery logic. Cancellation of the local wait also does not necessarily cancel the remote operation; that behavior must be part of the service contract.
 

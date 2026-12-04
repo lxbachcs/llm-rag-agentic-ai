@@ -2,7 +2,7 @@
 \index{precision}\index{recall}\index{reciprocal rank}\index{average precision}\index{nDCG}
 A ranking is useful when relevant items appear where a user or downstream system will inspect them. Evaluation therefore needs both relevance labels and a depth cutoff. No single metric answers every question: finding one answer, gathering all supporting documents, and ordering graded evidence are different objectives.
 
-Let the ranked list contain unique document IDs $d_1,d_2,\ldots$, and let $R$ be the set of relevant documents for the query. We first treat relevance as binary, with $\operatorname{rel}_i=1$ when $d_i\in R$. State how duplicate results and unjudged items are handled. Our lab rejects duplicate IDs and uses a complete toy judgment convention in which unlisted documents are nonrelevant.
+Let the ranked list contain unique document IDs $d_1,d_2,\ldots$, and let $R$ be the set of relevant documents for the query. We first treat relevance as binary, with $\operatorname{rel}_i=1$ when $d_i\in R$ and $\operatorname{rel}_i=0$ otherwise; with graded labels, $R$ contains the documents of positive grade, so for our main query $R=\{\mathrm{D1},\mathrm{D5}\}$. State how duplicate results and unjudged items are handled. Our lab rejects duplicate IDs and uses a complete toy judgment convention in which unlisted documents are nonrelevant.
 
 \subsection{Precision and recall at a cutoff}
 Precision at $k$ is the fraction of the first $k$ result slots that contain relevant items:

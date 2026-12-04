@@ -90,9 +90,14 @@ def plot_bm25(index):
         ax.axhline(k1+1,color=color,lw=.6,ls=':')
     pts=np.array([1,2,4]);vals=bm25_factor(pts)
     ax.plot(pts,vals,'o',color=fs.OCHRE,ms=4.5,mec='white',mew=.8,zorder=4)
-    for x,v in zip(pts,vals):ax.annotate(f'{v:.3f}' if x>1 else '1',(x,v),xytext=(4,-11),textcoords='offset points',fontsize=7.2,color=fs.OCHRE)
+    for x,v in zip(pts,vals):
+        if x==4:  # below the k1=0.5 curve, with a leader, to keep clear of k1=1.2
+            ax.annotate(f'{v:.3f}',(x,v),xytext=(4.6,.78),fontsize=7.2,color=fs.OCHRE,
+                        arrowprops=dict(arrowstyle='-',color=fs.OCHRE,lw=.6,shrinkA=1,shrinkB=3))
+        else:
+            ax.annotate(f'{v:.3f}' if x>1 else '1',(x,v),xytext=(4,-11),textcoords='offset points',fontsize=7.2,color=fs.OCHRE)
     ax.text(9.8,.25,'dotted lines: limits $k_1+1$',ha='right',va='bottom',fontsize=7,color=fs.MUTED)
-    ax.set(xlabel='Term frequency $f(t,d)$',ylabel='Factor multiplying IDF',xlim=(0,10),ylim=(0,3.65))
+    ax.set(xlabel='Term frequency $f(t,d)$',ylabel='Factor multiplying IDF',xlim=(0,10),ylim=(0,4.0))
     ax.set_title('Saturation at average length',loc='left')
     ax.legend(loc='upper left',ncol=3,columnspacing=1.0,handlelength=1.3)
     ax=axes[1];r=np.linspace(0.2,3,300)

@@ -47,7 +47,7 @@ For query \texttt{student room}, the nonzero weights are 1.0986 for student and 
 \texttt{booking}:0.6931,\quad
 \texttt{student}:1.0986),
 \]
-and norm approximately 1.7506. Only student and room contribute to the numerator:
+and norm approximately 1.7506. Only student and room contribute to the numerator; student occurs once in both the query and D1, so its query and document weights are both 1.0986:
 \[
 \operatorname{score}(q,\mathrm{D1})
 =\frac{1.0986^2+0.6931(1.1736)}{1.2990(1.7506)}

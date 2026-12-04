@@ -18,6 +18,4 @@
 % terminal stops
 \draw[riskflow] (reconcile)--node[lbl,right=2pt,text=figBrick,align=left]{unresolved or\\retries spent}(stop);
 \draw[riskflow] (verify)--node[lbl,below=3pt,text=figBrick,align=center]{differs or\\unchecked}(stop);
-% budget note
-\node[font=\scriptsize,text=figMuted,anchor=north west,align=left] at (-1.2,-1.45) {Every attempted call\\consumes budget.};
 \end{tikzpicture}

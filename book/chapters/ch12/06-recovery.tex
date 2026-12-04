@@ -7,7 +7,7 @@ The fault transport in the lab creates both cases explicitly. A \code{before} fa
 \subsection{Give the intended operation a stable identity}
 An \emph{idempotency key} names one intended operation across repeated submissions. In our service, the lookup key is the pair $(u,k)$, with trusted user $u$ and caller-supplied operation key $k$. The stored value contains a digest of the normalized tool and arguments, plus the original receipt.
 
-If a submission repeats $(u,k)$ with the same digest, the service returns the stored receipt and performs no new mutation. If the digest differs, it returns \code{idempotency\_conflict}. Reusing a key for a different room or interval is therefore an error, rather than an instruction to edit the old booking. A new intended operation needs its own key and authorization.
+If a submission repeats $(u,k)$ with the same digest, the service returns the stored receipt and performs no new mutation. If the digest differs, it rejects the submission with \code{idempotency\_conflict}. Reusing a key for a different room or interval is therefore an error, rather than an instruction to edit the old booking. A new intended operation needs its own key and authorization.
 
 \begin{definition}[Idempotent effect under a key]
 For a fixed caller, key, and normalized operation, repeated accepted submissions have the same reservation-state effect as the first accepted submission, while the service retains that operation record. The returned metadata may indicate a replay. This property concerns the service effect, not the number of transport attempts.

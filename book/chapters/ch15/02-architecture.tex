@@ -7,7 +7,7 @@ Figure~\ref{fig:ch15:architecture} shows the main separation. Both routes can re
 \begin{figure}[!htbp]
 \centering
 \input{book/figures/tikz/ch15-architecture}
-\caption{Two routes with different capabilities. The question route can read evidence and may use a model; only the booking route reaches the gateway and reservation service.}
+\caption{Two routes with different capabilities. The question route can read evidence and may use a model; only the booking route reaches the gateway and reservation service. In that route the gateway checks the task's tool scope, and the service behind it checks identity and exact approval.}
 \label{fig:ch15:architecture}
 \end{figure}
 

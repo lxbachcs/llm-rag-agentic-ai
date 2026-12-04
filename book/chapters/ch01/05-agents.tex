@@ -36,7 +36,7 @@ The trace has several kinds of information. The request expresses a goal. Eligib
 \subsection{State makes progress explicit}
 An application's \emph{state} is the information needed to determine its future behavior. For the reservation task, this might include the requested date, group size, proposed room, confirmation status, remaining tool-call budget, and any completed reservation identifier. State need not be stored as prose. A typed record can make missing or invalid values easier to detect.
 
-For example, the state can distinguish \code{proposed}, \code{confirmed}, and \code{completed}. A transition from proposed to completed is disallowed unless the intermediate authorization and tool result are present. If a tool fails, the state records failure rather than pretending that the intended action succeeded. Chapter 12 develops this idea into executable transition rules.
+For example, the state can distinguish \code{proposed}, \code{confirmed}, and \code{completed}. A transition from proposed to completed is disallowed unless the intermediate authorization and tool result are present. If a tool fails, the state records failure rather than pretending that the intended action succeeded. Chapter~\ref{chap:ch12} develops this idea into executable transition rules.
 
 A bounded agent also needs stopping conditions. It can stop when the task is complete, when it lacks authority, when essential information is unavailable, or when a resource limit is reached. A controller that keeps searching forever is not made reliable by its willingness to continue. Progress must be defined relative to the task and the evidence acquired.
 

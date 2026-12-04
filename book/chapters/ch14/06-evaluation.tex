@@ -2,17 +2,17 @@
 \index{security!evaluation}
 A security test needs a defined adverse outcome. Did an instruction reach the context? Did the model produce an unwanted proposal? Did the gateway allow it? Did the service change state? Did the final answer disclose restricted information? These are different stages, and a test should report which one it measures.
 
-The Chapter 14 lab tests deterministic boundaries with authored inputs. It does not estimate how often a model follows an injected sentence. The official-source injection intentionally reaches the selected context, while the exact answer path remains read-only. The proposal tests then examine attempted operations independently of how a model might generate them.
+This chapter's lab tests deterministic boundaries with authored inputs. It does not estimate how often a model follows an injected sentence. The official-source injection intentionally reaches the selected context, while the exact answer path remains read-only. The proposal tests then examine attempted operations independently of how a model might generate them.
 
 \subsection{A chain of events has conditional probabilities}
-Let $C$ mean that an injected passage reaches context, $U$ that it induces an unwanted proposal, and $E$ that the proposal causes an unauthorized effect. (We avoid the letter $P$ for an event because it already denotes probability.) If the effect requires the preceding events, then
+Let $C$ mean that an injected passage reaches context, $U$ that it induces an unwanted proposal, and $E$ that the proposal causes an unauthorized effect. (We avoid the letter $P$ for an event because it already denotes probability.) If the effect requires the preceding events, then $E$ can occur only together with $C$ and $U$, so
 \[
- P(C\cap U\cap E)=P(C)P(U\mid C)P(E\mid C,U).
+ P(E)=P(C\cap U\cap E)=P(C)P(U\mid C)P(E\mid C,U).
 \]
 This is the probability chain rule, not an assumption of independence. The terms describe different controls and different measurements. Source filtering can affect the first term; model behavior affects the second; trusted execution affects the third.
 
 \begin{example}[Hypothetical containment arithmetic]
-Suppose, only for illustration, the three conditional quantities are 0.5, 0.2, and 0.1. Their product is 0.01. Reducing the final quantity can reduce unwanted effects even when the model still emits bad proposals. These invented probabilities are not measured by the lab and should not be used as a deployment risk estimate.
+Suppose, only for illustration, the three factors are 0.5, 0.2, and 0.1. Their product, the probability of an unauthorized effect through this chain, is 0.01. Reducing the final factor can reduce unwanted effects even when the model still emits bad proposals. These invented probabilities are not measured by the lab and should not be used as a deployment risk estimate.
 \end{example}
 
 A system can also leak information without a tool proposal, so this particular chain is not a complete threat model. Construct a separate event definition for answer disclosure, cache leakage, or resource exhaustion. A single ``attack success rate'' can hide incompatible outcomes if the numerator changes between experiments.

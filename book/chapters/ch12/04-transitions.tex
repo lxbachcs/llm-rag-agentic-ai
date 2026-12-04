@@ -1,13 +1,13 @@
 \section{A controller is an explicit state machine}
 \index{state machine}
-The controller begins with a structured intention: an interval, group size, accessibility requirement, and idempotency key. Natural-language interpretation is outside this lab. Given that intention, the controller searches, chooses the smallest matching room, obtains a scoped grant through the trusted callback, attempts the write, and verifies the resulting reservation. Failure branches are part of the design, rather than exceptions hidden behind a generic ``try again.''
+The controller begins with a structured intention: an interval, group size, accessibility requirement, and operation key. Natural-language interpretation is outside this lab. Given that intention, the controller searches, chooses the smallest matching room, obtains a scoped grant through the trusted callback, attempts the write, and verifies the resulting reservation. Failure branches are part of the design, rather than exceptions hidden behind a generic ``try again.''
 
 The controller's local state includes its stage, proposal, grant, receipt, call count, and write-attempt count. These fields have different lifetimes. The proposal remains stable across a retry. The receipt is absent until returned by a write or recovered from operation lookup. The call count increases even when an attempted call loses its response. The grant is not copied into the model-controlled proposal.
 
 \begin{figure}[htbp]
 \centering
 \input{book/figures/tikz/ch12-controller}
-\caption{The successful path (teal) and the recovery path (ochre) share verification; red edges end the episode without verified completion, though a reservation may still exist. For readability the diagram omits the early exits at search and approval, and a definite write rejection. Every attempted call consumes budget. Table~\ref{tab:ch12:transitions} lists all branches.}
+\caption{After the write, the successful path (teal) and the recovery path (ochre) share verification; red edges end the episode without verified completion, though a reservation may still exist. For readability the diagram omits the early exits at search and approval, and a definite write rejection. Every attempted call consumes budget. Table~\ref{tab:ch12:transitions} lists the omitted branches.}
 \label{fig:ch12:controller}
 \end{figure}
 
@@ -42,7 +42,7 @@ The implementation permits at most two write attempts for this operation. An unc
 
 The table abstracts away a few entry details that the code records. If the budget is exhausted before a write call can be made, the controller stops without a new mutation. If it is exhausted while reconciling or verifying a potentially completed write, the controller returns uncertain. A search response that is unavailable also ends the run without a write. These distinctions let the final message reflect how far execution progressed.
 
-Before presenting the chosen operation for approval, the controller validates its complete proposal, including fields such as the idempotency key that the earlier search did not use. Invalid proposals and controlled approval-interface errors end with a failed status and reason. They do not become an uncaught exception or a request to approve malformed arguments.
+Before presenting the chosen operation for approval, the controller validates its complete proposal, including fields such as the operation key that the earlier search did not use. Invalid proposals and controlled approval-interface errors end with a failed status and reason. They do not become an uncaught exception or a request to approve malformed arguments.
 
 \subsection{Trace the ordinary case}
 Use a fixed service time of 3 December 2026 at 09:00 UTC+7. Student \code{student-001} requests an accessible room for six people on 4 December from 10:00 to 11:00. The service initially has no reservations and state version zero. The application supplies a five-call budget and the trusted fixture approval callback.

@@ -1,7 +1,7 @@
 \section{Log loss, entropy, and prediction quality}
 \label{sec:ch02:loss}
 \index{cross-entropy}\index{negative log likelihood}\index{entropy}\index{perplexity}
-A training objective translates the desired prediction behavior into a numerical quantity. For a categorical outcome whose observed class is $y$, a common per-example loss is
+A training objective translates the desired prediction behavior into a numerical quantity. Suppose a model predicts a probability vector $\vect{p}$ over the classes of a categorical outcome, and the observed class is $y$. A common per-example loss is
 \begin{equation}
 \ell(\vect{p},y)=-\log p_y.
 \label{eq:ch02:nll}

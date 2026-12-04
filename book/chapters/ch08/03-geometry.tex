@@ -2,7 +2,7 @@
 \index{cosine similarity!dense retrieval}\index{maximum inner product search}\index{Euclidean distance}
 A vector index needs a comparison rule. Dot product, cosine similarity, and Euclidean distance can induce different rankings when vector norms vary. Using a metric different from the one intended by the encoder changes the retrieval system even if the stored numbers are unchanged.
 
-For vectors $q,p\in\R^d$, the dot product is $q^\mathsf Tp$. Cosine similarity is
+In this section, $q,p\in\R^d$ denote the query and passage vectors themselves, that is, the encoder outputs. Their dot product is $q^\mathsf Tp$. Cosine similarity is
 \[
 \cos(q,p)=\frac{q^\mathsf Tp}{\|q\|_2\|p\|_2},
 \]

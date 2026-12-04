@@ -1,6 +1,6 @@
 \section{Learning from comparisons and rewards}
 \index{preference learning}\index{reward model}\index{RLHF}\index{reward hacking}
-Writing a perfect target response can be difficult. Comparing two candidate responses may be easier: one is clearer, follows the requested format, or handles missing evidence more responsibly. A preference dataset contains a prompt $x$, a preferred response $y_w$, and a dispreferred response $y_l$, together with the conditions under which the judgment was made.
+Writing a perfect target response can be difficult. Comparing two candidate responses may be easier: one is clearer, follows the requested format, or handles missing evidence more responsibly. A preference dataset contains a prompt $x$, a preferred response $y_w$, and a dispreferred response $y_l$ (subscripts for ``win'' and ``lose''), together with the conditions under which the judgment was made.
 
 A comparison is not an absolute certificate. The preferred answer can still be wrong. The judgment might concern style while ignoring factual accuracy. The candidates may differ in several ways, making the reason for the preference ambiguous. Define the rubric and record enough context to understand what the label means.
 

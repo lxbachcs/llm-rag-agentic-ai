@@ -13,7 +13,7 @@ p_j=\softmax(\vect{z})_j
 Each entry is positive and the entries sum to one. The exponential $e^z$ uses the natural base $e\approx2.71828$.
 \end{definition}
 
-The exponential preserves order: a larger logit produces a larger probability. The denominator couples all outcomes. Increasing one logit changes its probability and the probabilities of other classes. This coupling will appear directly in the loss gradient.
+The exponential preserves order: a larger logit produces a larger probability. The denominator couples all outcomes. Increasing one logit raises its probability and lowers the probability of every other class, because all classes share the denominator. This coupling will appear directly in the loss gradient.
 
 \begin{example}[A three-token predictor]
 \label{ex:ch02:softmax}
@@ -69,7 +69,7 @@ The function $\sigma(a)=1/(1+e^{-a})$ is called the \emph{sigmoid}. It maps any 
 For a binary linear predictor, set $a=\vect{w}^\mathsf T\vect{x}+b$ and $p=\sigma(a)$. This is logistic regression when its parameters are fitted with the usual log-loss objective. The name regression is historical; here the model supplies a probability for a binary outcome. A decision rule may classify as one when $p$ exceeds a threshold, but the threshold is a separate choice from the probability model.
 
 \begin{example}[Probability and decision threshold]
-Suppose a toy classifier assigns probability $0.6$ to the event that a request concerns a booking. A threshold of $0.5$ routes it to the booking workflow; a threshold of $0.8$ does not. Neither threshold changes the model probability. The appropriate routing threshold depends on the consequences of a missed booking request and an incorrect routing decision, which should be assessed on development data.
+Suppose a toy classifier assigns probability $0.6$ to the event that a request concerns a booking. A threshold of $0.5$ routes it to the booking workflow; a threshold of $0.8$ does not. Neither threshold changes the model probability. The appropriate routing threshold depends on the relative costs of missing a booking request and of sending a non-booking request to the booking workflow, which should be assessed on development data.
 \end{example}
 
 Softmax and sigmoid ensure valid numerical ranges under their assumptions. They do not ensure calibration. A model can repeatedly assign 0.9 to events that occur much less often. Calibration is an empirical relationship between predicted probabilities and observed frequencies, examined later in the book. Normalization and calibration solve different problems.

@@ -28,7 +28,7 @@ Summary & Condensed conversation history & Preserve conditions and uncertainty \
 A preference is not authority for every related action. ``I usually like Alder'' may help rank rooms, but it does not override capacity or approve a particular booking under an exact-operation contract. An episode is not a universal rule: a conflict yesterday does not imply that the room is unavailable tomorrow. A successful procedure is not guaranteed to transfer to a tool with different retry semantics.
 
 \subsection{Store the basis of a claim}
-A useful policy memory record includes the claim, source ID, source-content hash, and the context in which it is intended to be used. Its source metadata supplies effective dates and access rules. A private user-scoped memory additionally records its owner. At recall time, the application checks that the source still exists, its content matches, its effective interval covers the requested date, and the current caller may access both source and memory.
+A useful policy memory record includes the claim, source ID, source-content hash, and the context in which it is intended to be used. Its source metadata supplies effective dates and access rules. A private user-scoped memory additionally records its owner. At recall time, the application checks that the source still exists, its content matches, its effective interval covers the date on which the request is submitted (not the later event date), and the current caller may access both source and memory.
 
 The lab's policy memory has the following conceptual structure:
 \begin{lstlisting}[language={}]

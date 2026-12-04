@@ -11,7 +11,7 @@ An assistant retrieves a policy allowing students to book seven days ahead. It r
 The RAG pipeline from Chapter~\ref{chap:ch09} remains useful. It can explain conditions and identify missing information before a proposal is made. Live service observations play a different role. A current availability query reports something about the service at one moment; a receipt records an accepted operation; a later status query reports a reservation's current state. Mixing these forms of evidence produces common action errors.
 
 \subsection{Workflow and agent are architectural choices}
-Terminology varies. In this book, a \emph{workflow} follows control paths largely specified by its developer, including explicit branches for expected outcomes. An \emph{agent} uses a policy, often an LLM, to choose actions in response to observations over multiple steps. A workflow can contain LLM calls, and an agent can be constrained by a fixed controller. The distinction is about where action selection occurs, not whether a system has a chat interface.
+Terminology varies. In this book, a \emph{workflow} follows control paths largely specified by its developer, including explicit branches for expected outcomes. An \emph{agent} uses a policy, often an LLM, to choose actions in response to observations over multiple steps. A workflow can contain LLM calls, and an agent can be constrained by a fixed controller. The distinction is about where action selection occurs, not whether a system has a chat interface. Chapter~\ref{chap:ch01}'s broad definition of an agent also covers small rule-based controllers; this chapter separates the two by where the next action is decided.
 
 Anthropic's engineering discussion distinguishes predefined orchestration from model-directed processes~\cite{effectiveagents}. We use that distinction as a design vocabulary, not as a universal classification or a claim about any current framework. A three-step booking workflow can be a better fit for a well-defined task than an open-ended loop. Adding a model is useful when interpretation or action selection requires flexibility; it does not remove the need for a service contract.
 
@@ -31,7 +31,7 @@ Here $\pi$ may be a deterministic rule or a learned policy. $F$ describes the se
 \begin{figure}[htbp]
 \centering
 \input{book/figures/tikz/ch12-loop}
-\caption{One controller step. The policy proposes, the executor decides whether the proposal runs, and only an accepted call can change the environment. The update $U$ folds the observation into the next controller state.}
+\caption{One controller step. The policy proposes, the executor decides whether the proposal runs, and only an accepted call can change the environment. A rejected proposal makes no call and passes straight to the update $U$, which folds whatever was observed into the next controller state.}
 \label{fig:ch12:loop}
 \end{figure}
 

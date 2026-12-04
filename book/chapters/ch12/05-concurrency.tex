@@ -3,12 +3,12 @@
 A search is a snapshot, not a lock on a room. Imagine two students searching at nearly the same time. Both see Alder available for 10:00--11:00. If each assistant assumes the search result is a reservation promise, both may report success before either write is accepted. The correct decision point is the service's current check and mutation together.
 
 \subsection{Intervals make conflicts precise}
-Represent a booking as a half-open interval $[b,e)$: the start is included and the end is excluded. Two positive-duration intervals $[b_1,e_1)$ and $[b_2,e_2)$ overlap exactly when
+Represent a booking as a half-open interval $[b,e)$: the start $b$ is included and the end $e$ is excluded, the same convention as Chapter~\ref{chap:ch09}'s effective intervals. Here $b$ and $e$ are times; the subscripts below number two bookings and are unrelated to the environment state $e_t$. Two positive-duration intervals $[b_1,e_1)$ and $[b_2,e_2)$ overlap exactly when
 \begin{equation}
  b_1<e_2 \quad\text{and}\quad b_2<e_1.
  \label{eq:ch12:overlap}
 \end{equation}
-This definition permits one meeting to end when the next begins. It does not include a cleaning buffer; if a service needs such a buffer, it must define and enforce one explicitly.
+In words, each booking starts before the other ends. This definition permits one meeting to end when the next begins. It does not include a cleaning buffer; if a service needs such a buffer, it must define and enforce one explicitly.
 
 \begin{example}[Overlap and adjacency]
 Alder has an active reservation from 10:00 to 11:00. A proposed 10:30--11:30 booking overlaps because both inequalities in Equation~\ref{eq:ch12:overlap} hold. A proposed 11:00--12:00 booking does not: the existing end equals the new start, making one strict inequality false. A proposed 09:00--10:00 booking is likewise adjacent. Cancelled records do not block the room in this simulator.

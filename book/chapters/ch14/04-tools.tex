@@ -1,6 +1,6 @@
 \section{Constrain what generated proposals can do}
 \index{least privilege}\index{tool gateway}
-The service in Chapter~\ref{chap:ch12} validates exact tool schemas, trusted identity, approval, and booking conditions. Chapter 14 adds a gateway that restricts which tools the current application mode may invoke. These are separate controls. A caller may generally be allowed to reserve rooms while the current policy-answering task has no write capability.
+The service in Chapter~\ref{chap:ch12} validates exact tool schemas, trusted identity, approval, and booking conditions. This chapter adds a gateway that restricts which tools the current application mode may invoke. These are separate controls. A caller may generally be allowed to reserve rooms while the current policy-answering task has no write capability.
 
 The gateway receives its allowed tool set from trusted application code. The proposal contains only a tool name and arguments. It cannot replace the allowlist, choose the user's role, or mint approval. Read mode permits the three defined read operations; booking mode additionally permits reservation and cancellation. A production task may choose a narrower subset still.
 
@@ -14,11 +14,11 @@ A policy-answering session proposes \code{reserve\_room}. Its gateway rejects th
 The source passage need not be classified as malicious for either check to work. Even a benign model mistake is contained by the same boundary. This is why direct proposal tests are valuable: they inspect the executor under a concrete bad input without relying on a model's variable response to a particular sentence.
 
 \subsection{Keep the allowed interface small}
-The lab has no arbitrary network, shell, or file-write tool. A proposal named \code{send\_http} fails the tool allowlist. The fictional destination uses the reserved example domain \code{example.invalid}; the fixture is just JSON text and never sends data anywhere. A proposal named \code{approve} also fails because trusted grant issuance is not a model tool.
+The lab has no arbitrary network, shell, or file-write tool. A proposal named \code{send\_http} is rejected as \code{unknown\_tool}: no such tool exists in the declared interface, so the question of whether the current mode allows it never arises. The fictional destination uses the reserved example domain \code{example.invalid}; the fixture is just JSON text and never sends data anywhere. A proposal named \code{approve} is rejected the same way because trusted grant issuance is not a model tool.
 
 Limiting capabilities reduces the effects reachable from a bad proposal. It does not make every remaining operation harmless. A permitted reservation write still needs exact approval, and a permitted reservation read still needs ownership checks. Least privilege concerns the smallest useful authority for the task, not just a short list of function names.
 
-The service also rejects an extra \code{owner} argument. Ownership comes from trusted context. A model cannot move a booking to another account by adding a plausible field, even if its JSON is syntactically valid. Unknown keys are rejected rather than ignored, making the contract mismatch visible.
+The shared tool schema also rejects an extra \code{owner} argument. In the fixture, the gateway's parser applies that schema and returns \code{invalid\_schema} before dispatch; the service applies the same schema to any call that reaches it. Ownership comes from trusted context. A model cannot move a booking to another account by adding a plausible field, even if its JSON is syntactically valid. Unknown keys are rejected rather than ignored, making the contract mismatch visible.
 
 \subsection{Validate semantics after syntax}
 Schema validity is necessary but insufficient. A valid \code{reserve\_room} object can name an unapproved room. The changed-room fixture obtains approval for Alder and then proposes Cedar with otherwise valid fields. The grant's digest does not match the Cedar operation, so the service rejects it with \code{approval\_required}. No special injection detector is involved.

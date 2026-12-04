@@ -1,15 +1,15 @@
 # Introduction to Large Language Models, RAG, and Agentic AI
 
-A complete English undergraduate textbook first draft: **428 student-book pages**, **15 chapters in three parts**, three appendices, 300 exercises, 45 selected answers, and fifteen offline labs. The parts are Large Language Models (1–6), Retrieval-Augmented Generation (7–11), and Agentic AI (12–15). The explanations use intuition, worked calculations, failure cases, and a running fictional campus-assistant project.
+A complete English undergraduate textbook first draft: **431 student-book pages**, **15 chapters in three parts**, three appendices, 300 exercises, 45 selected answers, and fifteen offline labs. The parts are Large Language Models (1–6), Retrieval-Augmented Generation (7–11), and Agentic AI (12–15). The explanations use intuition, worked calculations, failure cases, and a running fictional campus-assistant project.
 
-- [Student book](output/pdf/llm-rag-agentic-ai.pdf)
-- [Companion solutions — 47 pages, 300 sketches](output/pdf/companion-solutions.pdf)
-- [Editable source archive](output/release/llm-rag-agentic-ai-source.zip)
+- Book source: [`book/main.tex`](book/main.tex); companion solutions (47 pages, 300 sketches): [`book/solutions/main.tex`](book/solutions/main.tex). Build the PDFs with `make pdf` and `make solutions` (see below).
 - [Plan](PLAN.md), [completion record](PROGRESS.md), and [release/reproduction instructions](RELEASE.md)
 - [Research catalogue — 30 verified local documents](references/CATALOG.md)
-- [Whole-book review](audit/FINAL_REVIEW.md)
+- [Whole-book review](audit/FINAL_REVIEW.md) and [two-round chapter audit](audit/CHAPTER_AUDIT.md)
 
-The source archive excludes downloaded third-party originals/text and local environments. The full local research library remains in `references/`. No author identity or distribution license has been assigned.
+This repository excludes downloaded third-party originals/text, build outputs, and local environments; `references/` keeps only catalogue metadata and reading notes.
+
+**License.** Book text and figures: [CC BY 4.0](LICENSE-TEXT). Code, scripts, tests, and synthetic data: [MIT](LICENSE). See [LICENSE](LICENSE) for the split.
 
 ## Build and run
 
@@ -19,7 +19,6 @@ Repository: <https://github.com/lxbachcs/llm-rag-agentic-ai>. The book's title p
 git clone https://github.com/lxbachcs/llm-rag-agentic-ai.git
 cd llm-rag-agentic-ai
 ```
-
 
 Prerequisites: Python 3.10+ with the listed dependencies, and a LaTeX distribution with `latexmk`/`pdflatex` for PDFs. The recorded construction environment is in `requirements-lock.txt`; cross-platform package availability is not guaranteed.
 

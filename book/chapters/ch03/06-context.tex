@@ -7,7 +7,7 @@ A contextual representation is a function of both a token position and its avail
 \[
 \vect{h}_i=f_\theta(x_1,\ldots,x_T,i).
 \]
-The exact permitted dependence is architecture-specific. A bidirectional encoder can use tokens on both sides. A causal decoder at position $i$ must not use future tokens when it is intended to predict them autoregressively. Chapter 4 explains how attention masks enforce these constraints within the computation.
+The exact permitted dependence is architecture-specific. A bidirectional encoder can use tokens on both sides. A causal decoder at position $i$ must not use future tokens when it is intended to predict them autoregressively. Chapter~\ref{chap:ch04} explains how attention masks enforce these constraints within the computation.
 
 The distinction between input and contextual embeddings matters when inspecting models. Reading an embedding-table row tells us about a parameter associated with an ID. Reading a hidden state tells us about one occurrence after processing its context. Calling both simply ``the embedding of the word'' can conceal a substantial difference.
 

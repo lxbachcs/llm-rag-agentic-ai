@@ -7,7 +7,7 @@ A subword tokenizer supplies a finite vocabulary for a neural model. A search an
 \subsection{Case and punctuation can carry meaning}
 Lowercasing helps match ``Room'' and ``room.'' It can also merge strings whose capitalization matters in a specialized domain. Splitting at punctuation can separate useful words, but it can damage codes such as ENG-101, programming-language names such as C++, or decimal values. Test the analyzer on the actual kinds of identifiers in the collection.
 
-The teaching analyzer lowercases and extracts ASCII letters and digits, retaining internal hyphens. Thus \texttt{ENG-101} becomes \texttt{eng-101}. It deliberately does not claim to handle all languages, mathematical notation, email addresses, or source code correctly. A Unicode-aware or domain-specific analyzer would be needed for a broader collection.
+The teaching analyzer lowercases and extracts runs of ASCII letters and digits, retaining internal hyphens; every other character, including an accented letter, acts as a separator and is discarded. Thus \texttt{ENG-101} becomes \texttt{eng-101}. It deliberately does not claim to handle all languages, mathematical notation, email addresses, or source code correctly. A Unicode-aware or domain-specific analyzer would be needed for a broader collection.
 
 \begin{example}[A tokenization decision changes a match]
 If a query asks for ENG-101 and the index retains that code as one token, an exact lookup is straightforward. If indexing splits it into ENG and 101 but querying retains the hyphenated form, the query can miss the document entirely. Consistency between query and document analysis is a basic invariant, even when the chosen analysis is imperfect.

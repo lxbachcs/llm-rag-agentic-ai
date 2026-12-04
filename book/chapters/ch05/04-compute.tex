@@ -3,12 +3,12 @@
 A training budget limits more than the number of parameters. It constrains how much data can be processed, how many experiments can be compared, which sequence lengths fit memory, and how long the project can wait. A larger model trained on fewer examples may not be the best use of a fixed budget. Conversely, a small model can reach a capacity limit even when more data is available.
 
 \subsection{A first-order work estimate}
-For a conventional dense Transformer, a commonly used rough training estimate~\cite{chinchilla} is
+For a conventional dense Transformer, a commonly used rough training estimate~\cite{scalinglaws,chinchilla} is
 \begin{equation}
 C\approx6ND,
 \label{eq:ch05:compute}
 \end{equation}
-where $N$ is the parameter count (not the vocabulary size of Chapter~\ref{chap:ch04}) and $D$ the number of training tokens processed. The approximation counts a forward and backward computation under simplifying assumptions. It is useful for orders of magnitude, not a universal law. Attention costs at long sequences, vocabulary operations, activation recomputation, sparsity, and architectural details can change the accounting.
+where $N$ is the parameter count (not the vocabulary size of Chapters~\ref{chap:ch03} and~\ref{chap:ch04}) and $D$ the number of training tokens processed. The factor six counts about two operations (a multiply and an add) per parameter per token in the forward pass and about twice that in the backward pass, under simplifying assumptions. It is useful for orders of magnitude, not a universal law. Attention costs at long sequences, vocabulary operations, activation recomputation, sparsity, and architectural details can change the accounting.
 
 \begin{example}[An idealized training budget]
 Take $N=10^9$ and $D=20\times10^9$. Equation~\ref{eq:ch05:compute} gives $C\approx1.2\times10^{20}$ floating-point operations. At an assumed sustained rate of $10^{14}$ operations per second, this corresponds to $1.2\times10^6$ seconds, or about 13.9 days. The rate is a hypothetical effective rate for the calculation, not a product specification. Data loading, checkpoints, failed runs, and validation can add time.

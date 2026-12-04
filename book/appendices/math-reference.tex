@@ -19,9 +19,9 @@ For example,
 \]
 The product has shape $3\times1$. The reverse product $xA$ is not defined under these column-vector dimensions. A programming library may use a one-dimensional array with different broadcasting rules; the mathematical operation should be decided before relying on those rules.
 
-In the book's transformer convention, token representations are rows of $H\in\R^{T\times d}$. A projection $W\in\R^{d\times r}$ acts on the right, giving $HW\in\R^{T\times r}$. There are still $T$ token rows, but each row now has $r$ features. This convention is compatible with the column-vector formula after transposing the relevant expressions; mixing the conventions halfway through a derivation is the problem.
+In the book's Transformer convention, token representations are rows of $H\in\R^{T\times d}$. A projection $W\in\R^{d\times r}$ acts on the right, giving $HW\in\R^{T\times r}$. There are still $T$ token rows, but each row now has $r$ features. This convention is compatible with the column-vector formula after transposing the relevant expressions; mixing the conventions halfway through a derivation is the problem.
 
-A useful shape ledger for one attention head is
+A useful shape ledger for one self-attention head over $T$ positions is
 \[
 \begin{array}{c|c}
 \text{Quantity}&\text{Shape}\\\hline
@@ -31,7 +31,7 @@ QK^{\mathsf T}&T\times T\\
 \operatorname{softmax}(QK^{\mathsf T}/\sqrt{d_k})V&T\times d_v
 \end{array}
 \]
-The softmax is row-wise. A row describes how one query position weights key positions. Causal masking changes which entries may receive weight; it does not change the matrix dimensions.
+The softmax is row-wise. A row describes how one query position weights key positions. If queries and keys come from sequences of different lengths $T_q$ and $T_k$, as in cross-attention or the example of Figure~\ref{fig:ch04:shapes}, $QK^{\mathsf T}$ is $T_q\times T_k$ and the output is $T_q\times d_v$. Causal masking changes which entries may receive weight; it does not change the matrix dimensions.
 
 \section{Dot products, norms, and distance}
 For equal-length vectors,

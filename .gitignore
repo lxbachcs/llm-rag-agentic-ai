@@ -11,3 +11,4 @@ output/
 # Old local build snapshot and logs containing local machine paths
 audit/deep-review/baseline/
 audit/deep-review/original-freeze-rejection.log
+.vscode/

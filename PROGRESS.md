@@ -2,7 +2,7 @@
 
 Updated 2026-12-03: complete first draft with chapter-by-chapter technical audit and fixes.
 
-The book contains **416 student pages**, **15 chapters in three parts**, three appendices, 300 exercises, 45 selected answers, fifteen offline labs, and a separate **47-page complete solutions supplement**. The local library has **30 verified downloads**: three books, 26 papers/tutorials/surveys, and one engineering article. Seven additional online sources bring the bibliography to 37 entries. PLAN.md preceded manuscript construction; its 534-page allocation was a plan, not a measured count.
+The book contains **431 student pages**, **15 chapters in three parts**, three appendices, 300 exercises, 45 selected answers, fifteen offline labs, and a separate **47-page complete solutions supplement**. The local library has **30 verified downloads**: three books, 26 papers/tutorials/surveys, and one engineering article. Nine additional online sources bring the bibliography to 39 entries. PLAN.md preceded manuscript construction; its 534-page allocation was a plan, not a measured count.
 
 The technical audit reviewed every chapter's prose, mathematical arguments, examples, tables, plots, twenty exercises/solutions, code and fixtures. It corrected numerical cancellation/overflow, mask and index validation, proposal/time error handling, normalized approval digests, ambiguous probability/proof conditions, and citation coverage. All fifteen chapter reports and the completion ledger are in `audit/deep-review/`. The mathematical appendix now uses centered log probabilities and explicit Bayes-rule conditions. Selected answers were cross-checked against the full supplement.
 

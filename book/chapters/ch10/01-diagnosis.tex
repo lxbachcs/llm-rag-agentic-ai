@@ -2,7 +2,7 @@
 \index{retrieval!diagnosis}
 Suppose a system gives an incomplete answer about Alder. The final response states its capacity but omits the student booking window. Several explanations are possible: the policy was absent, filtered out, ranked too low, excluded by the evidence budget, or ignored by the answerer. ``Use a better model'' does not identify which explanation is true.
 
-Start by naming the missing claim and its required support. For the synthetic current-student question, one source section states Alder's attributes and another states the seven-day advance window. These sections provide a concrete diagnostic target. We can inspect whether both survive each stage before changing the system.
+Start by naming the missing claim and its required support. For this synthetic current-student question, one source section (the room directory's Alder entry) states Alder's attributes and another (the current student booking policy) states the seven-day advance window. These sections provide a concrete diagnostic target. We can inspect whether both survive each stage before changing the system.
 
 \subsection{Separate candidate coverage from selected coverage}
 Let $G(q)$ be a declared set of required evidence units for request $q$, $R_k(q)$ its retrieved candidates, and $E(q)\subseteq R_k(q)$ the selected context. Define required-unit coverage as
@@ -37,4 +37,4 @@ A baseline is a fixed configuration against which changes are compared. For our 
 
 Changing several components at once can produce a better final number without explaining why. For instance, an expanded query with twice the candidate depth and twice the context budget may succeed because of any of those changes. An ablation holds most choices fixed while adding or removing one component. We will use small controlled comparisons first, then consider interactions.
 
-The eight new requests are development examples authored to expose mechanisms. Their labels and failures are visible while constructing the lab. Success on them is useful evidence that the implementation behaves as intended, but not an unbiased estimate of generalization. A held-out evaluation requires separate requests chosen independently of the tuning process. Chapter 11 will make that distinction operational.
+The eight new requests are development examples authored to expose mechanisms. Their labels and failures are visible while constructing the lab. Success on them is useful evidence that the implementation behaves as intended, but not an unbiased estimate of generalization. A held-out evaluation requires separate requests chosen independently of the tuning process. Chapter~\ref{chap:ch11} will make that distinction operational.

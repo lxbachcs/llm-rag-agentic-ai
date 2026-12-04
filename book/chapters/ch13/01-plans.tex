@@ -7,7 +7,7 @@ For a short task, a list can be sufficient. For a longer task, a dependency grap
 \subsection{A directed acyclic graph of tasks}
 Let $G=(V,E)$ be a directed graph. Each node $v\in V$ is a task with a declared output. An edge $(u,v)\in E$ means that $v$ requires a result from $u$. A \emph{directed acyclic graph}, or DAG, contains no directed cycle. It admits a topological order in which every prerequisite appears before the task that depends on it.
 
-Our event workflow uses eight nodes. The policy node reads the current student booking window from the synthetic corpus. The requirements node records the structured request. Availability uses the requested interval, group size, and accessibility requirement. Selection chooses a room. Approval binds the exact proposal. Reservation writes to the service. Verification checks current status. The brief combines the verified record and policy provenance.
+Our event workflow uses eight nodes. The policy node reads the current student booking window from the synthetic corpus. The requirements node records the structured request. Availability uses the requested interval, group size, and accessibility requirement; it also waits for the policy node, which rejects a request outside the booking window before any room search. Selection chooses a room. Approval binds the exact proposal. Reservation writes to the service. Verification checks current status. The brief combines the verified record and policy provenance.
 
 \begin{figure}[htbp]
 \centering

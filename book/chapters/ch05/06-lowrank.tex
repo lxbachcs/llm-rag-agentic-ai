@@ -21,7 +21,7 @@ Then $hW=hW_0+s(hB)A$. The change first compresses the input into $r$ coordinate
 
 Figure~\ref{fig:ch05:lora} shows the two paths. The narrow middle of the lower path is the rank restriction: whatever the input, the correction passes through only $r$ numbers.
 
-Each column of $B$ supplies an input-direction response, and the corresponding row of $A$ specifies an output-direction change. The product is a sum of $r$ outer products. Its rank is at most $r$, meaning that its columns cannot span more than $r$ independent directions. This restriction can be useful when a task requires a structured change, but it can also prevent a desired update from being represented.
+Column $k$ of $B$ turns the input into one number, $(hB)_k$, and row $k$ of $A$ says in which output direction that number pushes. The product $BA$ is therefore a sum of $r$ outer products, one per column--row pair. Its rank is at most $r$, meaning that its columns cannot span more than $r$ independent directions. This restriction can be useful when a task requires a structured change, but it can also prevent a desired update from being represented.
 
 \begin{example}[One adaptation direction]
 Let
@@ -75,12 +75,12 @@ For a fixed linear update, one can compute $W_0+sBA$ and use the resulting matri
 Keeping adapters separate can make task switching and storage management easier when several tasks share one base. It also introduces configuration responsibilities. The base identity, target module names, shape conventions, scaling, and tokenizer must match. Adding two separately trained adapter products is algebraically possible, but their behavioral effects can interact through nonlinear downstream layers. Useful performance does not follow from addition alone.
 
 \subsection{What the matrix lab establishes}
-The companion lab creates an $8\times6$ target update as the product of two rank-two factors. A rank-two fit therefore has enough capacity to represent it. With the stated initialization and 3,000 updates, its mean squared residual divided by two falls from approximately 0.6350 to below $10^{-12}$. A rank-one fit stops near 0.09650. Figure~\ref{fig:ch05:adaptation} records the actual computed curves.
+The companion lab creates an $8\times6$ target update as the product of an $8\times2$ and a $2\times6$ random matrix, so the target has rank two. A rank-two fit therefore has enough capacity to represent it. With the stated initialization and 3,000 updates, its mean squared residual divided by two falls from approximately 0.6350 to below $10^{-12}$. A rank-one fit stops near 0.09650. Figure~\ref{fig:ch05:adaptation} records the actual computed curves.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=.84\linewidth]{book/figures/ch05-adaptation.pdf}
-\caption{A rank-two update fits the synthetic target; rank one retains residual error.}
+\caption{Training loss (mean squared residual divided by two, log scale) for the synthetic $8\times6$ target. Rank two falls to a floating-point floor; rank one stops at the best possible rank-one residual, about 0.0965.}
 \label{fig:ch05:adaptation}
 \end{figure}
 

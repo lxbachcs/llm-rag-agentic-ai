@@ -2,7 +2,7 @@
 \index{ablation}
 An ablation adds, removes, or replaces a component while holding other choices fixed. It tests the proposed explanation for an improvement: a complex pipeline can succeed for reasons different from its designer's expectations.
 
-Our comparison uses the same source snapshot, eligibility rules, chunks, analyzer, BM25 settings, candidate depth of eight, evidence budget of 150 whitespace words, and maximum of two selected blocks. Four variants differ in query expansion and selection: the original query with rank selection; expanded query with rank selection; expanded query with MMR; and expanded query with a one-chunk-per-document cap.
+Our comparison keeps Chapter~\ref{chap:ch09}'s source snapshot, eligibility rules, chunks, analyzer, and BM25 settings. Every variant uses a candidate depth of eight, a smaller evidence budget of 150 whitespace words, and at most two selected blocks, so that selection choices become visible. Four variants differ in query expansion and selection: the original query with rank selection; expanded query with rank selection; expanded query with MMR; and expanded query with a one-chunk-per-document cap.
 
 The word budget includes source labels. MMR uses maximum-normalized BM25, body-token Jaccard similarity, $\lambda=0.5$, and chunk-ID tie-breaking. These choices define the reproducible comparison.
 
@@ -27,9 +27,9 @@ Expansion + parent cap & $5/7$ & $0.8571$\\
 \end{tabular}
 \end{center}
 
-Mean coverage averages required-section recall equally across the seven scored requests. Complete evidence counts fully covered requirements. These development fixtures demonstrate evidence selection, not answer accuracy or held-out generalization.
+Mean coverage averages required-section recall equally across the seven scored requests. Complete evidence counts the requests whose required sections are all selected. These development fixtures demonstrate evidence selection, not answer accuracy or held-out generalization.
 
-The differences have traceable causes. Expansion recovers the renewal paragraph for the borrowed-book paraphrase. MMR adds the missing booking section for Alder's room-and-rule question. The parent cap loses one of two required sections in the same student policy. It therefore has the same complete-case count as the baseline but a different mean coverage. Aggregate equality does not imply identical behavior.
+The differences have traceable causes. Expansion recovers the renewal paragraph for the borrowed-book paraphrase. MMR adds the missing booking section for Alder's room-and-rule question. The parent cap keeps the expansion gain but loses one of two required sections in the same student policy. It therefore has the same complete-case count as the baseline but fails on different requests: the baseline misses the renewal section entirely (coverage $0$) and half of the Alder pair, giving $5.5/7$, whereas the parent cap misses half of two pairs, giving $6/7$. Aggregate equality does not imply identical behavior.
 
 \subsection{Inspect what the metric does not reward or penalize}
 For the projector question, expansion retains the required equipment section but also adds a library passage. Coverage stays perfect, so the table does not penalize that distraction. For the exact-course-code question, every variant selects both ENG-101 and ENG-110, although only the first is required. A generator could still confuse them.

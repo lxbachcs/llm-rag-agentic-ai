@@ -9,16 +9,16 @@ Symbol & Meaning \\\midrule
 $x_1,\ldots,x_T$ & A sequence of $T$ tokens; $x_{<t}$ is the prefix before position $t$.\\
 $\mathcal V$ & A vocabulary of token types; $|\mathcal V|$ is its size.\\
 $p_\theta$ & A model probability distribution with parameters $\theta$.\\
-$\vect{x}\in\R^d$ & A vector with $d$ real entries.\\
+$\vect{x}\in\R^d$ & A vector with $d$ real entries (bold in Chapters 2--4, often plain later).\\
 $H\in\R^{T\times d}$ & A matrix with one representation row per token.\\
-$Q,K,V$ & Query, key, and value matrices in an attention calculation; these are locally defined and $V$ is not the vocabulary $\mathcal V$.\\
-$q,d_i,\mathcal D$ & A retrieval query, document or passage, and corpus.\\
-$s(q,d_i)$ & A retrieval score; it need not be a probability.\\
+$Q,K,V$ & Attention query, key, and value matrices; $V$ is not the vocabulary $\mathcal V$.\\
+$q,d,\mathcal D$ & A retrieval query, document or passage ($p$ in Chapter~\ref{chap:ch08}), and corpus.\\
+$s(q,d)$ & A retrieval score, such as BM25; not necessarily a probability.\\
 $k$ & A stated retrieval or ranking cutoff.\\
-$s_t,a_t,o_t$ & Agent state, action, and observation at step $t$.\\
+$e_t,s_t,a_t,o_t$ & Environment state, controller state, action, observation at step $t$.\\
 $\log$ & Natural logarithm, unless another base is written.\\
 $\E[X]$ & Expected value of a random variable $X$.\\
 \bottomrule
 \end{longtable}
-A few letters are reused with a local meaning that is always defined on the spot. The most common are $N$ (vocabulary size, parameter count, number of documents, or number of chunk windows), $d$ (vector width or a document), $s$ (a score, a similarity between passages, or the controller state $s_t$), $b$ (the BM25 length parameter or an interval endpoint), $B$ (a batch size or a context budget), and $X$ (a design matrix or a random variable). When in doubt, read the definition in the surrounding paragraph.
+A few letters are reused with a local meaning that is always defined on the spot. The most common are $N$ (vocabulary size, parameter count, or a count of documents, vectors, requests, or cases), $d$ (vector width, a document, or search depth), $p$ (a probability or a passage), $s$ (a score, a similarity, a LoRA scale, or controller state $s_t$), $b$ (a bias, the BM25 length parameter, bytes per number, a branching factor, or an interval endpoint), $B$ (a batch size, a context or call budget, or a LoRA factor), $D$ (a token count, unlike the corpus $\mathcal D$), $H$ (hidden states, an entropy, or history tokens), and $X$ (a design matrix or a random variable). When in doubt, read the definition in the surrounding paragraph.
 We distinguish token probabilities, retrieval scores, evaluator judgments, and application success rates. Their numerical values cannot be compared as if they measured the same thing. All reported denominators, units, and experimental conditions should accompany the corresponding quantities.

@@ -33,7 +33,7 @@ For nonzero vectors, cosine similarity is the cosine of the angle between them a
 \label{fig:ch02:geometry}
 \end{figure}
 
-Figure~\ref{fig:ch02:geometry} shows why the two quantities differ. Multiplying a vector by a positive constant moves its endpoint along the same ray. Its angle remains unchanged, while its distance from another endpoint may grow. In a learned representation, magnitude may carry useful information or may be an unwanted effect. Choose the metric in conjunction with the training objective and evaluate it on the task.
+Figure~\ref{fig:ch02:geometry} shows why the two quantities differ. Multiplying a vector by a positive constant moves its endpoint along the same ray. Its angle remains unchanged, while its distance from another endpoint generally changes. In a learned representation, magnitude may carry useful information or may be an unwanted effect. Choose the metric in conjunction with the training objective and evaluate it on the task.
 
 \subsection{Normalization connects common scores}
 Normalizing a nonzero vector gives $\widehat{\vect{x}}=\vect{x}/\|\vect{x}\|_2$, whose norm is one. For two unit vectors,
@@ -46,7 +46,7 @@ Normalizing a nonzero vector gives $\widehat{\vect{x}}=\vect{x}/\|\vect{x}\|_2$,
 Thus maximizing cosine similarity is equivalent to minimizing Euclidean distance when all compared vectors are normalized. The numerical scores are different, but their rankings agree apart from ties and numerical effects. Without normalization, the equivalence need not hold.
 
 \begin{example}[A ranking reversal]
-Let the query be $\vect{q}=(1,0)^\mathsf T$, and compare documents represented by $\vect{a}=(2,2)^\mathsf T$ and $\vect{b}=(1,0.1)^\mathsf T$. Dot products are $2$ for $a$ and $1$ for $b$, so dot-product ranking prefers $a$. Cosines are $1/\sqrt2\approx0.707$ and $1/\sqrt{1.01}\approx0.995$, so cosine ranking prefers $b$. Neither ranking can be declared correct without a task-specific notion of relevance.
+Let the query be $\vect{q}=(1,0)^\mathsf T$, and compare documents represented by $\vect{a}=(2,2)^\mathsf T$ and $\vect{b}=(1,0.1)^\mathsf T$. Dot products are $2$ for $\vect{a}$ and $1$ for $\vect{b}$, so dot-product ranking prefers $\vect{a}$. Cosines are $1/\sqrt2\approx0.707$ and $1/\sqrt{1.01}\approx0.995$, so cosine ranking prefers $\vect{b}$. Dot product rewards the larger magnitude of $\vect{a}$; cosine rewards $\vect{b}$'s closer alignment with $\vect{q}$. Neither ranking can be declared correct without a task-specific notion of relevance.
 \end{example}
 
 \subsection{Geometry does not supply semantics by itself}

@@ -1,6 +1,6 @@
 \section{From logits to the next token}
 \index{decoding}\index{temperature}\index{top-k sampling}\index{nucleus sampling}
-At one generation step, a language model produces a vector of logits $z\in\R^N$. A decoding rule converts those scores into a token choice. The rule can select a maximum, transform the probability distribution, restrict the candidate set, or sample. It is part of the system's behavior and should be recorded with an experiment.
+At one generation step, a language model produces a vector of logits $z\in\R^N$, one score for each of the $N=|\mathcal V|$ vocabulary tokens. A decoding rule converts those scores into a token choice. The rule can select a maximum, transform the probability distribution, restrict the candidate set, or sample. It is part of the system's behavior and should be recorded with an experiment.
 
 \subsection{Greedy selection}
 Greedy decoding chooses
@@ -32,13 +32,13 @@ p_{0.5}=\frac{(0.25,0.0625,0.0225,0.01)}{0.345}
 At $\tau=2$, take square roots and renormalize:
 \[
 p_2\approx(0.37009,0.26169,0.20271,0.16551).
-\] The rank order is unchanged, while the probability mass becomes less concentrated.
+\] The rank order is unchanged, while the probability mass becomes less concentrated. Figure~\ref{fig:ch06:temperature} plots the three distributions side by side.
 \end{example}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=.86\linewidth]{book/figures/ch06-temperature.pdf}
-\caption{Temperature changes concentration while preserving the order of the four candidates in the example.}
+\caption{The four-candidate example at $\tau=0.5$, the original $\tau=1$, and $\tau=2$. Temperature changes concentration while preserving the order of the candidates.}
 \label{fig:ch06:temperature}
 \end{figure}
 
@@ -56,7 +56,7 @@ Sampling can then select either A or B according to that restricted distribution
 The fixed count is easy to understand but ignores distribution shape. In a sharply peaked context, ten candidates may include many very unlikely tokens. In a flat context, ten may cover only a small fraction of the model's mass. Top-$k$ is a candidate-count rule, not a fixed confidence threshold.
 
 \subsection{\texorpdfstring{Top-$p$}{Top-p} sampling keeps enough probability mass}
-Nucleus, or top-$p$, sampling sorts candidates by decreasing probability and takes the smallest prefix whose cumulative mass is at least a threshold $p\in(0,1]$. It then renormalizes within that set~\cite{slp}. The retained count changes with the shape of the distribution.
+Nucleus, or top-$p$, sampling sorts candidates by decreasing probability and takes the smallest prefix whose cumulative mass is at least a threshold $p\in(0,1]$. It then renormalizes within that set~\cite{nucleus,slp}. The retained count changes with the shape of the distribution.
 
 \begin{example}[The threshold-crossing token stays]
 For $(0.50,0.25,0.15,0.10)$ and threshold 0.8, the cumulative masses are $0.50,0.75,0.90,1.00$. The first two candidates are insufficient, so retain A, B, and C. Renormalization by 0.90 gives $(5/9,5/18,1/6,0)$. Removing the candidate that crosses the threshold would retain only 0.75 of the original mass and implement a different rule.
@@ -85,4 +85,4 @@ A configuration name is insufficient if two implementations apply filters in dif
 \subsection{Sampling produces frequencies, not exact proportions}
 A random draw chooses one token from the final distribution. Across many independent draws from the same fixed distribution, observed frequencies fluctuate around its probabilities. Generation is different: after each sampled token, the context changes and the next distribution is recomputed. Repeatedly sampling one fixed vector is a useful sampler test, not a complete text-generation experiment.
 
-The lab draws 10,000 samples from the threshold-0.8 distribution with seed 42. The counts are 5,595 for A, 2,767 for B, 1,638 for C, and zero for D. The counts need not equal their expectations exactly. D's zero count is required because filtering assigned it zero probability, whereas a low-probability retained token could simply be absent from a small random sample.
+The lab draws 10,000 samples from the threshold-0.8 distribution with seed 42. The counts are 5,595 for A, 2,767 for B, 1,638 for C, and zero for D. Their expectations are about 5,556, 2,778, and 1,667, and the observed counts need not equal them exactly. D's zero count is required because filtering assigned it zero probability, whereas a low-probability retained token could simply be absent from a small random sample.

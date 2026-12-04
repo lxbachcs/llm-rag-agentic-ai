@@ -51,7 +51,7 @@ The distinction is procedural rather than metaphysical. One can build an outer a
 Early stopping chooses a checkpoint before training runs indefinitely, often using a development metric. It can act as regularization by limiting fitting to the training sample. The selected epoch is a development choice. Report the selected checkpoint's final test result rather than repeatedly selecting the best test epoch.
 
 \subsection{What optimization does not prove}
-A low objective value proves only that the stated quantity is low at the evaluated parameters, up to numerical error. It does not prove that the data is representative, the labels are correct, the global optimum was reached, or the application is reliable. For a nonconvex neural-network objective, many different parameter settings can have different local properties.
+A low objective value proves only that the stated quantity is low at the evaluated parameters, up to numerical error. It does not prove that the data is representative, the labels are correct, the global optimum was reached, or the application is reliable. For a nonconvex neural-network objective, training can end at one of many parameter settings that reach similar training loss yet behave differently on new inputs.
 
 A gradient norm near zero indicates little first-order change locally. It can occur at a minimum, maximum, saddle point, or a flat region. A training curve that decreases smoothly is encouraging evidence about optimization, but it is not a substitute for held-out evaluation. We will use training curves to diagnose behavior while keeping their scope explicit.
 

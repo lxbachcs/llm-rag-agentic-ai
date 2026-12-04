@@ -7,11 +7,13 @@ local_verified=0
 omitted=[]
 package_file=ROOT/'package-manifest.json'
 packaged=package_file.exists() and json.loads(package_file.read_text()).get('third_party_downloads')=='intentionally excluded'
+# A public clone has no references/originals/ (gitignored); treat those downloads as excluded.
+excluded=packaged or not (ROOT/'references/originals').is_dir()
 manifest=json.loads((ROOT/'references/manifest.json').read_text())
 for d in manifest:
     if d['status']!='verified_download':issues.append('Unverified source '+d['id']);continue
     p=ROOT/d['file']
-    if not p.exists() and packaged:
+    if not p.exists() and excluded:
         omitted.append(d['id'])
     elif not p.exists() or hashlib.sha256(p.read_bytes()).hexdigest()!=d['sha256']:
         issues.append('Source integrity '+d['id'])

@@ -5,7 +5,7 @@ A citation is a pointer, and a pointer can be correct while the associated claim
 It helps to separate four questions. Does the source identifier resolve? Does the quoted text occur at the reported location? Does that text support the claim? Does the source apply to this question, date, and user? These checks move from mechanical consistency to interpretation and applicability. Passing the first does not imply passing the rest.
 
 \subsection{What the exact-span verifier proves}
-The lab's extract answer contains one claim and one citation. The citation includes a chunk ID, document ID, source URI, full source hash, character start and end within the chunk, and the quoted text. The verifier checks that the cited chunk was actually selected, that the identifiers and hash match it, that the span is valid, and that
+The lab's extract answer contains one claim and one citation. The citation includes a chunk ID, document ID, source URI, full source hash, character start $r$ and end $r'$ within the chunk, and the quoted text. The verifier checks that the cited chunk was actually selected, that the identifiers and hash match it, that the span is valid, and that
 \begin{equation}
  \text{claim}=\text{quote}=\text{chunk text}[r:r'].
  \label{eq:ch09:quotecheck}

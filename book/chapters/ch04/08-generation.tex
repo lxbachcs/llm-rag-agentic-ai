@@ -5,7 +5,7 @@ After the final Transformer block, each position has a hidden vector of width $d
 \[
 Z=H_{\mathrm{final}}W_U+\vect1\vect b_U^\mathsf T.
 \]
-The logit matrix has shape $T\times N$. Applying softmax along the vocabulary axis gives one next-token distribution per input position. At generation time, the final prefix position's distribution is used to choose the next token.
+where $\vect1\in\R^T$ is a vector of ones that adds the bias to every row. The logit matrix has shape $T\times N$. Applying softmax along the vocabulary axis gives one next-token distribution per input position. At generation time, the final prefix position's distribution is used to choose the next token.
 
 \subsection{One forward pass, end to end}
 The teaching decoder follows this sequence:

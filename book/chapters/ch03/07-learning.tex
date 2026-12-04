@@ -32,7 +32,7 @@ and the loss is approximately $0.407606$. If all three scores are zero, the prob
 The sampled negatives determine what distinctions the model practices. Random unrelated passages can be easy negatives. A passage about the same room but a different date can be a hard negative. A passage marked negative may actually contain a valid answer that was missed during annotation. Such a \emph{false negative} can push apart representations that should be useful together.
 
 \subsection{A triplet view}
-Another objective compares an anchor, a positive, and a negative through distances. A margin-based triplet loss can be written
+Another objective compares an anchor (here the query $q$), a positive, and a negative through distances. A margin-based triplet loss can be written
 \[
 \ell=\max\{0,\operatorname{dist}(q,d^+)-\operatorname{dist}(q,d^-)+\gamma\},
 \]

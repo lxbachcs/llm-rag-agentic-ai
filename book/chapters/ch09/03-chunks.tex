@@ -42,9 +42,9 @@ Repeated passages are also not independent corroboration. Two overlapping chunks
 \index{provenance!character offsets}
 The lab locates each word using a non-whitespace regular expression, then slices the original section text between the first and last word boundaries. It does not rebuild the chunk by joining words with single spaces. This matters because rebuilding would change tabs, repeated spaces, and newlines, invalidating character offsets.
 
-Each chunk stores zero-based half-open word and character intervals within its section. If its character interval is $[a,b)$, then
+Each chunk stores zero-based half-open word and character intervals within its section. If its character interval is $[a,a')$, then
 \begin{equation}
- \text{chunk text}=\text{section text}[a:b].
+ \text{chunk text}=\text{section text}[a:a'].
 \end{equation}
 A citation span $[r,r')$ inside that chunk maps back to $[a+r,a+r')$ inside the original section. The source record also supplies the section index, so the location is unambiguous within the document.
 

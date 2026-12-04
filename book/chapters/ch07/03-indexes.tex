@@ -54,7 +54,7 @@ The index stores a dictionary of terms plus postings and associated document inf
 For a query with a few terms, candidate documents can be obtained from their postings rather than by examining every document's text. Ranked retrieval can accumulate term contributions only for matching candidates. Our small lab still initializes a score for every document for clarity, then uses postings for BM25 contributions. It is an educational implementation, not a production throughput claim.
 
 \subsection{Updates change statistics as well as content}
-Adding a document changes $N$, may change document frequencies, and changes average length. Deleting or replacing a document requires removing its old contributions as well as adding new ones. An index that keeps stale postings can return deleted text or compute incorrect scores.
+Adding a document changes the number of documents $N$, may change document frequencies, and changes average length. Deleting or replacing a document requires removing its old contributions as well as adding new ones. An index that keeps stale postings can return deleted text or compute incorrect scores.
 
 Use stable document identifiers with explicit versions or replacement rules. A policy update might replace a current version while retaining the previous text in an archive. The retrieval layer must distinguish historical availability from current eligibility. Simply storing both versions under different IDs does not ensure that the current one ranks first.
 

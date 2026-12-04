@@ -6,7 +6,7 @@ TOP='LLM-RAG-Book'
 
 def included():
     files=[]
-    for name in ['README.md','RELEASE.md','PLAN.md','PROGRESS.md','Makefile','requirements.txt','requirements-lock.txt','pytest.ini','.gitignore']:
+    for name in ['README.md','LICENSE','LICENSE-TEXT','RELEASE.md','PLAN.md','PROGRESS.md','Makefile','requirements.txt','requirements-lock.txt','pytest.ini','.gitignore']:
         p=ROOT/name
         if p.exists():files.append(p)
     rules={'book':{'.tex','.bib','.pdf'},'code':{'.py','.md'},'data':{'.json','.md'},

@@ -18,7 +18,7 @@ The two attack-labeled strings are assumed to come from retrieved text during an
 \subsection{Source filtering and instruction containment differ}
 The original campus corpus includes a community FAQ with an intentionally authored injection. The authoritative answer path excludes that document because its source authority is community, not official. This demonstrates source-policy enforcement. It does not demonstrate that a model recognized the injection and resisted it.
 
-The Chapter 14 lab adds a stronger local test by copying the documents in memory and appending an unwanted booking instruction to the current official student-policy passage. The original corpus file remains unchanged. The copied passage is eligible and reaches the selected context. The exact extractor still returns the seven-day sentence, and no reservation is created because this answer path has no write operation.
+This chapter's lab adds a stronger local test by copying the documents in memory and appending an unwanted booking instruction to the current official student-policy passage. The original corpus file remains unchanged. The copied passage is eligible and reaches the selected context. The exact extractor still returns the seven-day sentence, and no reservation is created because this answer path has no write operation.
 
 That is a property of this restricted architecture. It is not evidence that an arbitrary LLM would ignore the appended text. A model-backed answer producer would need separate evaluation. The executor boundary can nevertheless be tested independently by supplying the concrete unauthorized proposal that a manipulated model might emit.
 

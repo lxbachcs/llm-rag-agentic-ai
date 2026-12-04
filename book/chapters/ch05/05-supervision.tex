@@ -1,6 +1,6 @@
 \section{Supervised adaptation and demonstrations}
 \index{supervised fine-tuning}\index{response-only loss}\index{catastrophic forgetting}
-Supervised fine-tuning provides examples of desired behavior. For a prompt $x$ and response $y=(y_1,\ldots,y_T)$, a response-only objective is
+Supervised fine-tuning provides examples of desired behavior. For a batch of examples, each with a prompt $x_i$ and a response $y_i=(y_{i,1},\ldots,y_{i,T_i})$, a response-only objective is
 \begin{equation}
 L_{\mathrm{SFT}}=-\frac{1}{M}\sum_{i,t}
 \log p_\theta(y_{i,t}\mid x_i,y_{i,<t}),
@@ -22,7 +22,7 @@ Suppose a packed training record has eight target positions. The first five belo
 \[
 (0.2,0.4,0.7,0.1,0.8,0.3,0.9,0.6),
 \]
-the response-only mean is $(0.3+0.9+0.6)/3=0.6$. Dividing by eight instead gives 0.225 and changes the gradient scale relative to examples with different prompt lengths.
+the response-only mean is $(0.3+0.9+0.6)/3=0.6$. Dividing the same response-loss sum by all eight positions instead gives 0.225 and changes the gradient scale relative to examples with different prompt lengths.
 
 The causal input shift still applies. The state that predicts the first response token must see the prompt but not that target response token as an already observed answer. Inspecting labels after tokenization is essential because role markers, separators, and end markers can alter indices. A correct-looking text record can become an incorrectly masked tensor.
 

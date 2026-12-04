@@ -9,7 +9,7 @@ Because the teaching index is rebuilt after filtering, its document frequencies 
 
 A larger service might maintain a shared index and enforce filtering inside search. Its scoring statistics could be computed globally while its returned hits remain restricted. That is a different scoring configuration and should be recorded. Comparing raw scores across these configurations as if they were calibrated confidence values would be misleading.
 
-The candidate count $k$ is also a search parameter, not the number of citations an answer must use. Six candidates can contain one useful passage and five weak matches. For the current student booking question, the first candidate is the advance-reservations section. The remaining hits include library-loan and other campus text sharing common words. The extractor can still find the right sentence, but a generator would have to ignore irrelevant material.
+The candidate count $k$ (six here) is a search parameter, not the number of citations an answer must use. Six candidates can contain one useful passage and five weak matches. For the current student booking question, the first candidate is the advance-reservations section. The remaining hits include library-loan and other campus text sharing common words. The extractor can still find the right sentence, but a generator would have to ignore irrelevant material.
 
 \subsection{Budget the complete input}
 For a model with context capacity $C$, a useful planning inequality is

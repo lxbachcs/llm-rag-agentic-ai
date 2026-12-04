@@ -119,7 +119,7 @@ def plot_truncation(variants):
             for xi,v,k,b0 in zip(x,probs,kept,base):
                 ax.text(xi,(v if k else b0)+.025,f'{v:.3f}' if k else 'removed',ha='center',va='bottom',
                         fontsize=7 if k else 6.5,color=fs.INK if k else fs.MUTED,style='normal' if k else 'italic')
-        ax.set(xticks=x,xticklabels=labels,ylim=(0,1.12))
+        ax.set(xticks=x,xticklabels=labels,ylim=(0,1.12),xlim=(-.8,3.5))
         ax.set_title(title,loc='left',fontsize=8.8)
         ax.grid(axis='x',visible=False)
     axes[0].set_ylabel('Probability')

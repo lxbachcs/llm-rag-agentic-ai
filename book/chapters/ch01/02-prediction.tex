@@ -1,7 +1,7 @@
 \section{Language modeling as conditional prediction}
 \label{sec:ch01:prediction}
 \index{token}\index{conditional probability}\index{autoregressive model}
-A computer does not directly process a sentence as a single unit of meaning. A \emph{tokenizer} converts text into a sequence of units called tokens. Depending on the tokenizer, a token might represent a word, part of a word, a punctuation mark, or a sequence of bytes. For now, imagine a small vocabulary in which the words in our example are separate tokens. Chapter 3 examines the consequences of that simplification.
+A computer does not directly process a sentence as a single unit of meaning. A \emph{tokenizer} converts text into a sequence of units called tokens. Depending on the tokenizer, a token might represent a word, part of a word, a punctuation mark, or a sequence of bytes. For now, imagine a small vocabulary in which the words in our example are separate tokens. Chapter~\ref{chap:ch03} examines the consequences of that simplification.
 
 Write a token sequence as $x_1,x_2,\ldots,x_T$, where $T$ is its length and $x_t$ is the token at position $t$. The prefix before position $t$ is written $x_{<t}$. Thus $x_{<4}$ means $x_1,x_2,x_3$. A next-token model assigns a probability to each possible continuation given the prefix.
 
@@ -31,7 +31,7 @@ The probability of this particular three-token sequence is
 \[
 0.2\times0.5\times0.1=0.01.
 \]
-This is the probability of the specified prefix of length three. If we require the text to end immediately afterward, we must also include the probability of an end-of-sequence token. If that probability is $0.4$, the probability of the complete terminated sequence is $0.004$.
+This is the probability that generated text begins with these three tokens, whatever follows them. If we require the text to end immediately afterward, we must also include the probability of an end-of-sequence token. If that probability is $0.4$, the probability of the complete terminated sequence is $0.004$.
 \end{example}
 
 The multiplication follows the chain rule of probability:
@@ -40,10 +40,10 @@ p_\theta(x_1,\ldots,x_T)
 =\prod_{t=1}^{T}p_\theta(x_t\mid x_{<t}).
 \label{eq:ch01:chain}
 \end{equation}
-The product symbol $\prod$ means multiply the terms for all listed positions. At the first position, the prefix is empty or consists of a designated beginning token. In a chat application, the initial context may already contain instructions, conversation history, and retrieved passages; the model generates a continuation conditional on that context.
+The product symbol $\prod$ means multiply the terms for all listed positions. If $x_T$ is the end-of-sequence token, the product is the probability of the complete text; otherwise it is the probability of a prefix, as in Example~\ref{ex:ch01:sequence}. At the first position, the prefix is empty or consists of a designated beginning token. In a chat application, the initial context may already contain instructions, conversation history, and retrieved passages; the model generates a continuation conditional on that context.
 
 \subsection{From a distribution to text}
-A distribution is not yet an output token. A \emph{decoding rule} chooses a token from the distribution. Greedy decoding picks a token with maximum probability. Sampling draws a token according to a chosen distribution, possibly modified by temperature or filtering. After selecting a token, the program appends it to the prefix and asks for the next distribution. The process continues until an end condition or output limit is reached.
+A distribution is not yet an output token. A \emph{decoding rule} chooses a token from the distribution. Greedy decoding picks a token with maximum probability. Sampling draws a token at random according to the model's distribution, possibly after modifying it by temperature or filtering. After selecting a token, the program appends it to the prefix and asks for the next distribution. The process continues until an end condition or output limit is reached.
 
 Greedy selection is easy to understand but does not generally find the most probable complete sequence. A locally attractive first token can lead to less probable later tokens. Suppose the first choice is $A$ with probability $0.6$ or $B$ with probability $0.4$. The best second token after $A$ has probability $0.4$, while the best second token after $B$ has probability $0.9$. The best two-token continuation starting with $A$ has probability $0.24$, whereas the one starting with $B$ has probability $0.36$. Greedy decoding starts with $A$ and misses the latter.
 

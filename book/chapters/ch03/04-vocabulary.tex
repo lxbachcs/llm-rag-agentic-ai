@@ -19,7 +19,7 @@ M=\begin{bmatrix}1&1&1\\1&1&0\end{bmatrix}.
 The mask $M$ identifies real positions. Padding should not be treated as ordinary evidence when pooling representations or as an observed target in a loss unless the objective explicitly calls for that behavior. An end token, in contrast, can be a meaningful prediction target.
 \end{example}
 
-The word \emph{mask} is overloaded. A padding mask identifies positions added for batching. A causal mask controls which earlier positions can influence a prediction. A loss mask identifies which output targets contribute to the objective. They can be related, but they are not interchangeable. Chapter 4 introduces their matrix forms and shows where each is applied.
+The word \emph{mask} is overloaded. A padding mask identifies positions added for batching. A causal mask controls which earlier positions can influence a prediction. A loss mask identifies which output targets contribute to the objective. They can be related, but they are not interchangeable. Chapter~\ref{chap:ch04} introduces their matrix forms and shows where each is applied.
 
 \subsection{Chat formatting is part of the input}
 A chat interface may display a list of messages with roles such as user and assistant. Before inference, the system converts those messages into the model's expected representation. This may involve special tokens, separators, tool definitions, and serialized arguments. The visible message text is therefore only part of the input.

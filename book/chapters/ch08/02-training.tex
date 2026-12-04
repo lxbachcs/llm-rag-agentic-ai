@@ -16,7 +16,7 @@ Suppose the positive score is two and the negative scores are one and zero, with
 \[
 (0.66524,0.24473,0.09003),
 \]
-so the loss is $-\log0.66524\approx0.407606$. The score gradients are approximately $(-0.33476,0.24473,0.09003)$. Gradient descent pushes the positive score upward and the negative scores downward, with the harder negative receiving the larger pressure in this example.
+so the loss is $-\log0.66524\approx0.407606$. The score gradients are approximately $(-0.33476,0.24473,0.09003)$. Gradient descent pushes the positive score upward and the negative scores downward, with the higher-scoring, harder negative receiving the larger pressure in this example.
 \end{example}
 
 More generally, index all $m+1$ candidates, positive included, by $j$. If $s_j$ is candidate $j$'s score, $a_j$ its softmax probability, and $y_j$ equals one for the positive candidate and zero otherwise, then

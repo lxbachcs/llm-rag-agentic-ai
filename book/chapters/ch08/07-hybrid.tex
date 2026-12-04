@@ -13,7 +13,7 @@ Reciprocal rank fusion combines ranking positions rather than raw score magnitud
 \operatorname{RRF}(d)=\sum_{j:d\in L_j}\frac{1}{c+r_j(d)},
 \label{eq:ch08:rrf}
 \end{equation}
-where ranks start at one and $c\ge0$ controls how sharply early ranks differ. Our truncated-list convention gives no contribution from a list in which the item is absent. A document may appear once in each list; duplicates within one list are rejected. We use $c=10$ for transparent arithmetic, not as a tuned recommendation.
+where ranks start at one and $c\ge0$ controls how sharply early ranks differ. Our truncated-list convention gives no contribution from a list in which the item is absent. A document may appear once in each list; duplicates within one list are rejected. We use $c=10$ for transparent arithmetic, not as a tuned recommendation; the original study fixed the constant at 60.
 
 \begin{example}[Fuse two short rankings]
 Let the lexical list be A, C, B and the dense list be B, A, D. The scores are

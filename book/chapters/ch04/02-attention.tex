@@ -18,7 +18,7 @@ Then compute $\vect{o}_i=\sum_j a_{ij}\vect{v}_j$. In matrix form,
 The row subscript is essential: each query receives its own distribution over keys. Normalizing columns would implement a different operation.
 
 \subsection{Why divide by a square root?}
-A useful scale calculation assumes that query and key coordinates are independent, have mean zero and variance one, and that the coordinate products are independent. Under those assumptions, a sum of $d_k$ products has variance $d_k$. Dividing by $\sqrt{d_k}$ produces variance one. This motivates keeping the typical score scale from growing automatically with representation width.
+A useful scale calculation assumes that query and key coordinates are independent, have mean zero and variance one, and that the coordinate products are independent. Under those assumptions, a sum of $d_k$ products has variance $d_k$. Dividing by $\sqrt{d_k}$ produces variance one. For example, at $d_k=64$ the unscaled scores would have standard deviation eight, and a gap of eight between two scores already gives a weight ratio of $e^8\approx2981$. This motivates keeping the typical score scale from growing automatically with representation width.
 
 These assumptions are an explanatory approximation, not a theorem that trained coordinates remain independent or standardized. The point is that large score gaps can make softmax highly concentrated and its derivatives small in many directions. Scaling controls one source of such growth. Learned parameter scales, normalization, and other design choices also matter.
 
@@ -29,7 +29,7 @@ Let $Q$ have shape $4\times2$, $K$ have shape $6\times2$, and $V$ have shape $6\
 \begin{figure}[htbp]
 \centering
 \input{book/figures/tikz/ch04-attention-shapes}
-\caption{Shapes in Equation~\eqref{eq:ch04:attention} for the example \emph{Dimensions before arithmetic}: $Q$ is $4\times2$, $K$ is $6\times2$, and $V$ is $6\times3$. Each query row of $A$ is a distribution over the six keys. No mask is applied, and the weight shading is illustrative.}
+\caption{Shapes in Equation~\ref{eq:ch04:attention} for the example \emph{Dimensions before arithmetic}: $Q$ is $4\times2$, $K$ is $6\times2$, and $V$ is $6\times3$. Each query row of $A$ is a distribution over the six keys. No mask is applied, and the weight shading is illustrative.}
 \label{fig:ch04:shapes}
 \end{figure}
 

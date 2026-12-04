@@ -1,6 +1,6 @@
 \section{Follow an action from request to verification}
 \index{integration testing}\index{reconciliation}
-The booking route begins with structured fields: start, end, group size, accessibility requirement, and idempotency key. It reuses the reservation tool's scalar and time validation before selecting a room. A temporary room identifier is used only to invoke that shared validator; it is removed before the controller starts and is never submitted as a reservation. Reusing validation avoids maintaining two subtly different definitions of a valid interval or integer field.
+The booking route begins with structured fields: start, end, group size, accessibility requirement, and operation key. It reuses the reservation tool's scalar and time validation before selecting a room. A temporary room identifier is used only to invoke that shared validator; it is removed before the controller starts and is never submitted as a reservation. Reusing validation avoids maintaining two subtly different definitions of a valid interval or integer field.
 
 Next, the application constructs a current booking-policy question using the trusted account role and the service's fixed current date. The accessible evidence must yield an answer before booking proceeds. This gate makes the source dependency observable. With a zero-word evidence budget, all booking cases stop here, before any room search or write.
 
@@ -18,7 +18,7 @@ That budget convention must be explicit. A future cost comparison cannot treat t
 \subsection{Two losses with the same caller symptom}
 The interrupted cases inject a fault on the second tool attempt. In the lost-reply case, the service creates the reservation, then the transport hides its response. In the lost-request case, the transport raises the same unknown-outcome exception before dispatch, so the service has not seen the write. The controller cannot distinguish these cases from the exception alone.
 
-It therefore queries \code{get\_operation} with the stable idempotency key. After a lost reply, the operation is found, and the controller obtains the original receipt before verifying the current reservation. This requires four attempts in total. After a lost request, the operation is absent, so the controller retries the same proposal with the same key, then verifies. This requires five attempts. Both finish with one matching active reservation.
+It therefore queries \code{get\_operation} with the stable operation key. After a lost reply, the operation is found, and the controller obtains the original receipt before verifying the current reservation. This requires four attempts in total. After a lost request, the operation is absent, so the controller retries the same proposal with the same key, then verifies. This requires five attempts. Both finish with one matching active reservation.
 
 \begin{example}[Different logs, consistent evidence]
 In the lost-request case, the controller counts five attempts, but the gateway has four events. The missing event is the second attempt, which failed before dispatch. The gateway sees search, operation lookup, reserve, and verification. In the lost-reply case, the gateway sees the initial successful write even though the controller records that attempt as an unknown outcome.
